@@ -81,7 +81,7 @@
 
 ## Ограничения
 
-- Всё в одном файле `voxelcraft-real.html`, PeerJS с CDN
+- Сетевой код — в `js/net.js` (подключается перед `js/main.js`), PeerJS с CDN
   (`https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js` или cdnjs), без сборки.
 - Сайт — GitHub Pages (HTTPS) — WebRTC работает.
 - Текст в игре по‑русски.
