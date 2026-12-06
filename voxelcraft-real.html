@@ -109,6 +109,8 @@ body.touch #stick,body.touch #btns{display:flex}body.touch #stick{display:block}
 <label>Поле зрения<input id="rFov" type="range" min="60" max="110" value="75"></label>
 <label>Дальность<input id="rDist" type="range" min="40" max="150" value="95"></label>
 <label>Громкость<input id="rVol" type="range" min="0" max="1" step=".1" value="1"></label>
+<div class="mi" id="padSw" style="text-align:center">🎮 Джойстик: вкл</div><div id="padSt" style="font-size:13px;text-align:center;color:#ccc"></div>
+<div id="padHelp" style="font-size:12px;color:#bbb;line-height:1.45">Левый стик — идти, правый — смотреть<br>A — прыжок (2 раза — полёт), B — вниз / закрыть меню<br>RT — ломать, LT — ставить, LB/RB — слот<br>Y — инвентарь, нажать левый стик — бег, View — вид сбоку</div>
 <div class="mi" id="setX" style="text-align:center">Назад</div></div></div></div>
 <div id="wq"><div id="wqBox"><h3 id="wqT">Хочешь заготовку? 🗺</h3><div id="wqAsk"><div class="wqB" id="wqYes">✅ Да</div><div class="wqB no" id="wqNo">❌ Нет</div></div><div id="wqList"></div><div class="wqB" id="wqGo" style="display:none;margin-top:12px">🌍 Создать мир</div><div class="wqB no" id="wqBack" style="display:none;margin-top:12px">↩ Назад</div></div></div>
 <div id="look"><div id="lookBox"><div style="font-weight:700;font-size:17px;margin-bottom:8px">✏ Мой персонаж</div><div id="lkTop"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><canvas id="lkCv" width="240" height="330"></canvas><div style="font-size:12px;color:#bbb">крути пальцем 👆</div></div><div id="lkSide"><div id="lkTabs"></div><div id="lkPane"></div></div></div><div class="wqB" id="lkDone">✅ Готово</div></div></div>
@@ -1818,6 +1820,26 @@ function tapJump(){const t=performance.now();if(mode==='creative'&&t-lastSp<320)
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&e.target.tagName!=='INPUT')tapJump()});
 bj.addEventListener('touchstart',tapJump);
 {const bd=document.getElementById('bDown');bd.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();downHeld=true},{passive:false});bd.addEventListener('touchend',()=>downHeld=false);bd.addEventListener('touchcancel',()=>downHeld=false)}
+// ---- gamepad (Xbox and similar, "standard" mapping)
+const pad={x:0,z:0,run:false,jump:false,down:false,prev:[],on:false,use:(()=>{try{return localStorage.getItem('vc_pad')!=='0'}catch(e){return true}})()};
+function padStop(){pad.x=pad.z=0;pad.jump=pad.down=pad.run=false;holding=false}
+function padUI(){document.getElementById('padSw').textContent='🎮 Джойстик: '+(pad.use?'вкл':'выкл');
+ const g=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g&&g.connected):null;
+ document.getElementById('padSt').textContent=g?'✅ Подключён: '+g.id.replace(/\s*\(.*$/,'').slice(0,40):'Не подключён — включи джойстик и нажми на нём любую кнопку'}
+document.getElementById('padSw').onclick=()=>{pad.use=!pad.use;try{localStorage.setItem('vc_pad',pad.use?'1':'0')}catch(e){}if(!pad.use)padStop();padUI()};
+addEventListener('gamepadconnected',()=>{pad.on=true;padUI();if(pad.use){msg.style.display='none';say('🎮 Джойстик подключён!')}});
+addEventListener('gamepaddisconnected',()=>{pad.on=false;padStop();padUI();say('🎮 Джойстик отключён')});
+padUI();
+function padTick(dt){if(!pad.on||!pad.use||!navigator.getGamepads)return;const g=[...navigator.getGamepads()].find(g=>g&&g.connected);if(!g)return;
+ const dz=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82,A=i=>dz(g.axes[i]||0),B=i=>!!(g.buttons[i]&&g.buttons[i].pressed),P=i=>B(i)&&!pad.prev[i];
+ const menu=invOpen||crOpen||chOpen;
+ if(menu){pad.x=pad.z=0;pad.jump=false;holding=false;if(P(1)||P(3)){if(invOpen)toggleInv(false);if(crOpen)toggleCraft(false);if(chOpen)closeChest()}}
+ else{pad.x=A(0);pad.z=A(1);const lx=A(2),ly=A(3);yaw-=lx*Math.abs(lx)*3.2*SENS*dt;pitch=Math.max(-1.5,Math.min(1.5,pitch-ly*Math.abs(ly)*2.4*SENS*dt));
+  pad.jump=B(0);pad.down=B(1);if(P(10))pad.run=!pad.run;if(Math.hypot(pad.x,pad.z)<.2)pad.run=false;
+  if(P(0))tapJump();
+  if(!dead){if(P(7)){holding=true;act('break')}if(pad.prev[7]&&!B(7))holding=false;if(P(6))act('place')}
+  if(P(4))pick((cur+8)%9);if(P(5))pick((cur+1)%9);if(P(3))toggleInv(true);if(P(8))toggleView()}
+ pad.prev=g.buttons.map(b=>b.pressed)}
 setMode('creative');
 // ---- loop
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
@@ -1908,16 +1930,17 @@ let growT=0;function growCrops(dt){growT+=dt;if(growT<.1)return;growT=0;const pc
 function loop(now){requestAnimationFrame(loop);
  const dt=Math.min(.05,(now-last)/1000);last=now;
  const LQ=o=>{const t=get(Math.floor(p.x),Math.floor(p.y+o),Math.floor(p.z));return t===9||t===XB.lava},inL=[.1,.6,1.4].some(o=>get(Math.floor(p.x),Math.floor(p.y+o),Math.floor(p.z))===XB.lava),inW=LQ(.6)||inL;
- let fx=(keys.KeyW?1:0)-(keys.KeyS?1:0)-mv.z,sx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+mv.x;
+ padTick(dt);
+ let fx=(keys.KeyW?1:0)-(keys.KeyS?1:0)-mv.z-pad.z,sx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+mv.x+pad.x;
  if(dead)fx=sx=0;
  const m=Math.hypot(fx,sx);if(m>1){fx/=m;sx/=m}
- const run=!fly&&(keys.ShiftLeft||m>.95&&touchMode)&&fx>0,sp=fly?11:(run?7:4.4)*(inL?.35:inW?.55:1),s=Math.sin(yaw),c=Math.cos(yaw);
+ const run=!fly&&(keys.ShiftLeft||pad.run||m>.95&&touchMode)&&fx>0,sp=fly?11:(run?7:4.4)*(inL?.35:inW?.55:1),s=Math.sin(yaw),c=Math.cos(yaw);
  const dx=(-s*fx+c*sx)*sp*dt,dz=(-c*fx-s*sx)*sp*dt;
  const bX=hit(p.x+dx,p.y,p.z),bZ=hit(p.x,p.y,p.z+dz);if(!bX)p.x+=dx;if(!bZ)p.z+=dz;
  // auto-jump: walking into a single block hops onto it (2 blocks stay too high)
  if(!fly&&p.ground&&!inW&&m>.3&&(bX&&!hit(p.x+dx,p.y+1.05,p.z)||bZ&&!hit(p.x,p.y+1.05,p.z+dz))&&!hit(p.x,p.y+1.05,p.z)){p.vy=9;p.ground=false}
- const jump=!dead&&(keys.Space||jumpHeld);
- if(fly)p.vy=((jump?1:0)-(keys.ShiftLeft||keys.ShiftRight||downHeld?1:0))*8;
+ const jump=!dead&&(keys.Space||jumpHeld||pad.jump);
+ if(fly)p.vy=((jump?1:0)-(keys.ShiftLeft||keys.ShiftRight||downHeld||pad.down?1:0))*8;
  else if(inW){const top=!LQ(1.4);if(jump&&top)p.vy=8.5;else{p.vy+=(jump?(inL?11:14):(inL?-5:-8))*dt;p.vy*=inL?.85:.92}}else{p.vy-=26*dt;if(jump&&p.ground){p.vy=9;p.ground=false}}
  const ny=p.y+p.vy*dt;
  if(hit(p.x,ny,p.z)){if(p.vy<0){p.ground=true;p.y=Math.floor(ny)+1}p.vy=0}else{p.y=ny;p.ground=false}
@@ -1961,7 +1984,7 @@ const pausev=document.getElementById('pause'),sopts=document.getElementById('sop
 document.getElementById('icSet').onclick=()=>{pausev.style.display='flex';sopts.style.display='none';document.getElementById('vers').style.display='none';document.getElementById('wopts').style.display='none';setp.style.display='flex';document.exitPointerLock&&document.exitPointerLock()};
 document.getElementById('setX').onclick=()=>{sopts.style.display='none';pausev.style.display='flex'};
 document.getElementById('pCont').onclick=()=>{setp.style.display='none';if(!touchMode)cv.requestPointerLock&&cv.requestPointerLock()};
-document.getElementById('pSet').onclick=()=>{pausev.style.display='none';sopts.style.display='flex'};
+document.getElementById('pSet').onclick=()=>{pausev.style.display='none';sopts.style.display='flex';padUI()};
 document.getElementById('pSave').onclick=()=>{const ok=saveGame();setp.style.display='none';showWorlds(ok)};
 msg.addEventListener('click',()=>{msg.style.display='none'});
 {const a=document.getElementById('avatar').getContext('2d');[['#e0b08a',40,10,40,40],['#4a2f1a',40,10,40,14],['#1a1a1a',50,30,6,6],['#1a1a1a',66,30,6,6],['#a0574a',54,42,12,3],['#2aa198',35,52,50,56],['#2aa198',19,52,16,40],['#2aa198',85,52,16,40],['#e0b08a',19,92,16,16],['#e0b08a',85,92,16,16],['#3b4cc0',35,108,25,50],['#2f3ca0',60,108,25,50],['#333',35,158,25,10],['#333',60,158,25,10]].forEach(([c,x,y,w,h])=>{a.fillStyle=c;a.fillRect(x,y,w,h)})}
@@ -2126,6 +2149,7 @@ document.getElementById('mwX').onclick=()=>document.getElementById('mobw').style
 document.getElementById('mobw').onclick=e=>{if(e.target.id==='mobw')e.target.style.display='none'};
 // ---- versions: what changed (newest first)
 const VERS=[
+ ['1.16','Джойстик',['🎮 Можно играть с джойстиком Xbox (и похожими)','⚙ В «Настройках» видно, подключён ли джойстик, и можно его выключить','📋 Там же подсказка, какая кнопка что делает']],
  ['1.15','Мечи, лава и сердца мобов',['⚔ Мечи, топоры, мотыги и лопаты: деревянные, каменные, железные, золотые, алмазные, рубиновые, радужные, сырные, конфетные и другие','❤ У мобов 9 сердец, они видны над головой. Удар рукой — одно сердце, мечом и топором — намного больше','🔥 Лава жидкая и жжётся — не падай в неё!','😋 Еду можно есть в любом режиме. И торт, если нажать на него']],
  ['1.14','Отдельные меню и ещё блоки',['🧱 Блоки, 🍞 Еда, 🥚 Яйца и 🛠 Крафт — теперь четыре отдельные кнопки в меню ⋯','🧱 41 новый блок: плитка, шахматный пол, клетки, узоры, драгоценные блоки, пончик, радужная плитка…','💡 Ещё три светильника и лунный камень светят ночью']],
  ['1.13','Своя пшеница и много блоков',['🌾 В каждом биоме своя пшеница: радужная, шоколадная, лавовая…','🍞 Из каждой пшеницы: хлеб, пирожное, печенье, сноп и торт','🧱 28 новых блоков: цветные доски и кирпичи, мрамор, светильники, вафля, зефир, соты, звёздный блок','💡 Светокамень и светильники светят ночью']],
