@@ -53,6 +53,10 @@ const NEWB2=[['Белые доски','#ece4d4',.08,'plank','#b8ac98'],['Чёр�
  ['Облачный кирпич','#f4f8ff',.05,'brick'],['Неоновая плитка','#1a1030',.05,'tile','#ff40d0'],['Кристальный кирпич','#9ff0ff',.06,'brick'],['Ледяной кирпич','#b8dcf4',.05,'brick'],['Золотая плитка','#f0c840',.05,'tile','#b08a20'],
  ['Радужная плитка','#ffffff',.04,'rtile']];
 const NB1=10+EX.length;NEWB2.forEach(([n,...e])=>EX.push(e));[27,28,29,30].forEach(i=>GLOWB.add(NB1+i));
+// v1.17: six more blocks. These use the last free ids (the highest becomes 299): more blocks need a new id range first
+const NEWB3=[['Синие доски','#3a5ab8',.08,'plank','#24408a'],['Фиолетово-белые клетки','#ffffff',.04,'check','#9050c0'],['Изумрудный узор','#1a6a3a',.05,'dia','#60e090'],
+ ['Топазовый блок','#f0a020',.05,'gem'],['Красный светильник','#ff4040',.03,'led'],['Шоколадная плитка','#6b3d22',.04,'tile','#3a2010']];
+const NB2=10+EX.length;NEWB3.forEach(([n,...e])=>EX.push(e));GLOWB.add(NB2+4);
 // door style per biome: frame, panel, pattern colour, pattern, window glass
 const DSTY={meadow:['#6a4a2a','#a9834d',null,'','#a8d4f2'],forest:['#33200f','#4a2f19','#8edb5a','leaf','#a8d4f2'],autumn:['#6b4a2a','#b8602f','#c0392b','leaf','#f0c060'],
  jungle:['#4a321a','#c8b84a','#3a8a3a','leaf','#a8e0a0'],desert:['#a89c68','#d4c28a','#d8702a','zig','#f7e6b0'],snow:['#5a3a22','#6b4a2a','#ffffff','flake','#9cc8ee'],

@@ -39,7 +39,7 @@ const inv=document.getElementById('inv'),grid=document.getElementById('grid');le
 const invCell=(t,n)=>{const d=document.createElement('div');d.className='cell';setIcon(d,t);d.onclick=e=>{e.stopPropagation();if(HB[cur]){HB[cur]=0;CNT[cur]=0}else{HB[cur]=t;CNT[cur]=n}refresh(cur);toggleInv(false)};return d};
 // three separate lists: blocks, food, eggs (each opens from its own button in the ⋯ menu)
 const FOODL=[...CROPS.flatMap((c,k)=>k?[GRAIN(k),BREAD(k),PIE(k),COOK(k)]:[PIE(0),COOK(0)]),302,300,301,XB.wheat,...CAKE];
-const BLKL=[XB.torch,...NEWB2.map((b,i)=>NB1+i),...NEWB.map((b,i)=>NB0+i),...BALE.slice(1),XB.door,XB.bed,XB.chest,XB.bench,...BEDV.map(b=>BEDOF[b[0]])];
+const BLKL=[XB.torch,...NEWB3.map((b,i)=>NB2+i),...NEWB2.map((b,i)=>NB1+i),...NEWB.map((b,i)=>NB0+i),...BALE.slice(1),XB.door,XB.bed,XB.chest,XB.bench,...BEDV.map(b=>BEDOF[b[0]])];
 for(let t=1;t<10+EX.length;t++){if(t===9||HIDE.has(t)||BLKL.includes(t)||FOODL.includes(t))continue;BLKL.push(t)}
 const EGGL=MOBS.map((m,i)=>eggId(i)),INVT={blocks:['🧱 Блоки',BLKL],food:['🍞 Еда',FOODL],eggs:['🥚 Яйца мобов',EGGL],tools:['⚔ Инструменты',TOOLL]};let invTab='blocks',invBuilt='';
 function fillInv(){if(invBuilt===invTab)return;invBuilt=invTab;grid.innerHTML='';grid.scrollTop=0;const f=document.createDocumentFragment();INVT[invTab][1].forEach(t=>f.appendChild(invCell(t,isTool(t)?1:t<300?64:16)));grid.appendChild(f)}
@@ -150,6 +150,8 @@ CROPS.forEach(([b,a],k)=>{const G=GRAIN(k);RECIPES.push({g:'🌾 '+ADJ(a,'f')+' 
  RECIPES.push({g:'🧱 Новые блоки'});NEWB.forEach((b,i)=>RECIPES.push({nm:b[0],p:[DYE[i]],o:NB0+i,n:4}))}
 {const D2=[[4,33],[4,48],[4,47],[4,46],[4,34],[10,34],[10,36],[10,46],[10,40],[10,45],[5,33],[5,36],[5,39],[5,38],[5,37],[33,48],[33,39],[47,33],[44,37],[46,38],[43,37],[44,42],[34,37],[3,46],[3,47],[3,44],[3,43],[20,38],[20,43],[20,34],[8,36],[XB.candy,5],[XB.candy,42],[XB.orangeB,37],[47,38],[XB.cloud,10],[XB.nground,5],[XB.crystal,10],[XB.ice,10],[15,5],[47,37,44]];
  RECIPES.push({g:'🧱 Ещё блоки'});NEWB2.forEach((b,i)=>RECIPES.push({nm:b[0],p:[D2[i]],o:NB1+i,n:4}))}
+{const D3=[[4,44],[33,43],[46,37],[3,34],[20,47],[5,45]];
+ RECIPES.push({g:'🧱 Новые блоки 1.17'});NEWB3.forEach((b,i)=>RECIPES.push({nm:b[0],p:[D3[i]],o:NB2+i,n:4}))}
 // tools: the blade from a material, the handle from logs (7)
 TMAT.forEach(([nm,,M],i)=>{RECIPES.push({g:'⚔ '+ADJ(nm,'n').replace(/ое$/,'ые').replace(/ее$/,'ие')+' инструменты'});const H=7,o=TOOL0+i*4;
  [[[M],[M],[H]],[[M,M],[M,H],[0,H]],[[M,M],[0,H],[0,H]],[[M],[H],[H]]].forEach((p,k)=>RECIPES.push({nm:INAME[o+k],p,o:o+k,n:1}))});
