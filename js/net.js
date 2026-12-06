@@ -1,0 +1,61 @@
+// js/net.js: friends by nickname (PeerJS): pick your nick, add friends, see who is online and in which world
+// Peer id = 'vxc-' + hex(UTF-8(lowercase nick)), so a nick can be Russian. The PeerJS server refuses an id that is
+// already online: that is how a taken nick is found. Test hooks: ?nick=A&friends=B,C (not saved).
+const NET={peer:null,nick:'',ok:false,fr:[],st:{},cn:{},w:undefined,test:false};
+const nk=n=>n.trim().toLowerCase();
+const nickId=n=>'vxc-'+[...new TextEncoder().encode(nk(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const nickOk=n=>n.trim().length>=2&&n.trim().length<=16;
+{const q=new URLSearchParams(location.search);NET.test=q.has('nick');
+ if(NET.test){NET.nick=q.get('nick');NET.fr=(q.get('friends')||'').split(',').filter(Boolean)}
+ else{NET.nick=LS.get('vc_nick')||'';try{NET.fr=JSON.parse(LS.get('vc_friends')||'[]')}catch(e){NET.fr=[]}}}
+const frSave=()=>{if(!NET.test)LS.set('vc_friends',JSON.stringify(NET.fr))};
+// where am I: the name of the open world, or null on the home screen
+const myWorld=()=>shown('exitScr')?null:((WLIST.find(w=>w.id===curW)||{}).n||'Мир');
+function netStart(n,cb){
+ if(typeof Peer==='undefined'){cb&&cb(false,'Нет интернета — друзья недоступны');return}
+ if(NET.peer){NET.peer.destroy();NET.peer=null;NET.ok=false}
+ const p=new Peer(nickId(n));NET.peer=p;
+ const done=(ok,m)=>{if(cb){const f=cb;cb=null;f(ok,m)}};
+ p.on('open',()=>{NET.ok=true;NET.nick=n.trim();console.log('[net] online as '+NET.nick);done(true);frPoll();frUI()});
+ p.on('error',e=>{
+  if(e.type==='unavailable-id'){console.log('[net] nick taken');p.destroy();if(NET.peer===p){NET.peer=null;NET.ok=false}done(false,'Такой ник уже занят — придумай другой');frUI()}
+  else if(e.type==='peer-unavailable'){const id=(String(e.message).match(/vxc-[0-9a-f]+/)||[])[0];const f=NET.fr.find(f=>nickId(f)===id);if(f&&NET.st[nk(f)]){NET.st[nk(f)]=null;frUI()}}
+  else done(false,'Не получилось подключиться — проверь интернет')});
+ p.on('disconnected',()=>setTimeout(()=>{if(!p.destroyed&&p.disconnected)p.reconnect()},3000));
+ p.on('connection',frConn)}
+// one data connection per friend; both sides send {t:'st', nick, w} when it opens and whenever their world changes
+function frConn(c){
+ c.on('open',()=>c.send({t:'st',nick:NET.nick,w:myWorld()}));
+ c.on('data',d=>{if(!d||d.t!=='st'||typeof d.nick!=='string'||!nickOk(d.nick))return;const k=nk(d.nick);c.k=k;NET.cn[k]=c;
+  NET.st[k]={w:typeof d.w==='string'?d.w.slice(0,40):null};console.log('[net] '+k+' online, world: '+NET.st[k].w);frUI()});
+ c.on('close',()=>{if(c.k&&NET.cn[c.k]===c){delete NET.cn[c.k];NET.st[c.k]=null;console.log('[net] '+c.k+' offline');frUI()}});
+ c.on('error',()=>{})}
+function frPoll(){if(!NET.ok)return;NET.fr.forEach(f=>{const c=NET.cn[nk(f)];if(c&&c.open)return;frConn(NET.peer.connect(nickId(f),{reliable:true}))})}
+setInterval(frPoll,10000);
+setInterval(()=>{const w=myWorld();if(w===NET.w)return;NET.w=w;Object.values(NET.cn).forEach(c=>{if(c.open)c.send({t:'st',nick:NET.nick,w})})},1500);
+// ---- the friends corner on the home screen
+const frEl=id=>document.getElementById(id);let frMode='',frSel=null;
+function frUI(){const row=frEl('frRow');[...row.querySelectorAll('.frF')].forEach(e=>e.remove());
+ NET.fr.forEach(f=>{const b=document.createElement('div');b.className='frB frF';const s=NET.st[nk(f)];b.textContent=f+(s?' 🟢':' ⚪');
+  b.onclick=e=>{e.stopPropagation();frSel=frSel===f?null:f;frBoxOpen('');frCard()};row.appendChild(b)});
+ frEl('frMe').textContent=typeof Peer==='undefined'?'Нет интернета — друзья недоступны':NET.nick?'Ты: '+NET.nick+(NET.ok?' 🟢 в сети':' ⚪ подключаюсь…'):'';
+ frCard()}
+function frCard(){const el=frEl('frCard');if(!frSel||!NET.fr.includes(frSel)){el.style.display='none';return}el.style.display='flex';
+ const s=NET.st[nk(frSel)];el.querySelector('.t').textContent=frSel+(s?(s.w?' — 🟢 в сети, играет в мире «'+s.w+'»':' — 🟢 в сети, выбирает мир'):' — ⚪ не в сети')}
+function frBoxOpen(m){frMode=m;frEl('frBox').style.display=m?'flex':'none';const i=frEl('frIn');i.value='';i.classList.remove('bad');frEl('frErr').textContent='';
+ if(m){i.placeholder=m==='me'?'Твой ник':'Ник друга';frEl('frGo').textContent=m==='me'?'✓':'+';frEl('frHint').textContent=m==='me'?'Сначала придумай свой ник:':'Напиши ник друга:';setTimeout(()=>i.focus(),50)}}
+const frBad=t=>{frEl('frIn').classList.add('bad');frEl('frErr').textContent=t};
+frEl('frAdd').onclick=e=>{e.stopPropagation();frSel=null;frCard();const m=NET.nick&&NET.ok?'friend':'me';frBoxOpen(frMode===m?'':m)};
+frEl('frGo').onclick=e=>{e.stopPropagation();const i=frEl('frIn'),n=i.value.trim();i.classList.remove('bad');frEl('frErr').textContent='';
+ if(!nickOk(n))return frBad('Ник — от 2 до 16 букв');
+ if(frMode==='me'){frEl('frErr').textContent='Проверяю ник…';netStart(n,(ok,m)=>{if(!ok)return frBad(m);if(!NET.test)LS.set('vc_nick',NET.nick);frBoxOpen('');say('👫 Твой ник: '+NET.nick)});return}
+ if(nk(n)===nk(NET.nick))return frBad('Это твой ник');
+ if(NET.fr.some(f=>nk(f)===nk(n)))return frBad('Этот друг уже есть');
+ NET.fr.push(n);frSave();frBoxOpen('');frUI();frPoll()};
+frEl('frIn').onkeydown=e=>{if(e.key==='Enter')frEl('frGo').click()};
+frEl('frDel').onclick=e=>{e.stopPropagation();NET.fr=NET.fr.filter(f=>f!==frSel);frSave();frSel=null;frUI()};
+frEl('fr').onclick=e=>e.stopPropagation();
+frUI();
+// on start, use the saved nick; right after a reload the server may still hold the old id for a few seconds, so retry
+{let tries=0;const go=()=>netStart(NET.nick,(ok,m)=>{if(ok)return;if(++tries<4&&typeof Peer!=='undefined')setTimeout(go,5000);else frEl('frMe').textContent='⚠ '+m});
+ if(NET.nick&&nickOk(NET.nick))go()}

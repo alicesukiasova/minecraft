@@ -87,3 +87,16 @@ body.touch #stick,body.touch #btns{display:flex}body.touch #stick{display:block}
 .mini{display:grid;grid-template-columns:repeat(3,16px);gap:1px}.mini i,.rcp .res{width:16px;height:16px;background-color:#222;background-size:100% 100%;image-rendering:pixelated;display:block}.rcp .res{width:26px;height:26px;position:relative}.rcp .nm{font-size:13px;flex:1}
 .cell{aspect-ratio:1;border:3px solid #555;border-radius:4px;background-color:#222;image-rendering:pixelated}
 .cell:active{border-color:#fff}
+#fr{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));max-width:calc(100vw - 220px);display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:2}
+#frRow{display:flex;flex-wrap:wrap;gap:6px}
+.frB{padding:10px 14px;border-radius:8px;background:#3a3a3a;border:2px solid #888;color:#fff;font-weight:600;font-size:15px;cursor:pointer;user-select:none}
+#frAdd{background:#2f5f8a;border-color:#8ac0f0}
+#frMe{font-size:13px;color:#eee}
+#frBox{display:none;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(30,30,30,.9);border-radius:10px;padding:8px}
+#frHint{width:100%;color:#fff;font-size:14px}
+#frIn{font-size:16px;padding:9px;border-radius:8px;border:2px solid #888;width:170px}
+#frIn.bad{border-color:#e02020;background:#ffe0e0;color:#b00000}
+#frGo{width:44px;height:44px;border-radius:50%;background:#2fa02f;border:2px solid #9fe08a;color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+#frErr{width:100%;color:#ff5050;font-weight:700;font-size:14px}
+#frCard{display:none;flex-direction:column;gap:8px;background:rgba(30,30,30,.95);border:2px solid #888;border-radius:10px;padding:10px;color:#fff;font-size:15px;max-width:280px}
+#frDel{background:#7a2a2a;border-color:#d07070;font-size:14px}
