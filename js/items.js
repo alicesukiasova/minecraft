@@ -36,13 +36,40 @@ const dots=document.createElement('div');dots.className='slot dots';dots.textCon
 const mi=(id,f)=>document.getElementById(id).onclick=()=>{menu.style.display='none';f()};
 mi('mBlocks',()=>toggleInv(true,'blocks'));mi('mFood',()=>toggleInv(true,'food'));mi('mEggs',()=>toggleInv(true,'eggs'));mi('mTools',()=>toggleInv(true,'tools'));mi('mCraft',()=>toggleCraft(true));mi('mDrop',()=>{const t=HB[cur];if(!t)return;const d=new THREE.Vector3();camera.getWorldDirection(d);drop(p.x+d.x*.6,p.y+1.4,p.z+d.z*.6,t,CNT[cur],d.clone().multiplyScalar(5).add(new THREE.Vector3(0,2,0)));HB[cur]=0;CNT[cur]=0;refresh(cur)});mi('mTime',()=>{tod=(tod+PER/2)%PER});mi('mView',()=>toggleView());mi('mShadow',()=>{sun.castShadow=!sun.castShadow;mS.textContent='🌑 Тени: '+(sun.castShadow?'вкл':'выкл')});
 const inv=document.getElementById('inv'),grid=document.getElementById('grid');let invOpen=false;
-const invCell=(t,n)=>{const d=document.createElement('div');d.className='cell';setIcon(d,t);d.onclick=e=>{e.stopPropagation();if(HB[cur]){HB[cur]=0;CNT[cur]=0}else{HB[cur]=t;CNT[cur]=n}refresh(cur);toggleInv(false)};return d};
+// every block and item gets a name shown under its picture: the cell with its label is one button
+const invCell=(t,n)=>{const w=document.createElement('div');w.className='invI';const d=document.createElement('div');d.className='cell';setIcon(d,t);
+ const l=document.createElement('div');l.className='invN';l.textContent=nameOf(t);w.append(d,l);
+ w.onclick=e=>{e.stopPropagation();if(HB[cur]){HB[cur]=0;CNT[cur]=0}else{HB[cur]=t;CNT[cur]=n}refresh(cur);toggleInv(false)};return w};
 // three separate lists: blocks, food, eggs (each opens from its own button in the ⋯ menu)
 const FOODL=[...CROPS.flatMap((c,k)=>k?[GRAIN(k),BREAD(k),PIE(k),COOK(k)]:[PIE(0),COOK(0)]),302,300,301,XB.wheat,...CAKE];
 const BLKL=[XB.torch,...NEWB3.map((b,i)=>NB2+i),...NEWB2.map((b,i)=>NB1+i),...NEWB.map((b,i)=>NB0+i),...BALE.slice(1),XB.door,XB.bed,XB.chest,XB.bench,...BEDV.map(b=>BEDOF[b[0]])];
 for(let t=1;t<10+EX.length;t++){if(t===9||HIDE.has(t)||BLKL.includes(t)||FOODL.includes(t))continue;BLKL.push(t)}
 const EGGL=MOBS.map((m,i)=>eggId(i)),INVT={blocks:['🧱 Блоки',BLKL],food:['🍞 Еда',FOODL],eggs:['🥚 Яйца мобов',EGGL],tools:['⚔ Инструменты',TOOLL]};let invTab='blocks',invBuilt='';
-function fillInv(){if(invBuilt===invTab)return;invBuilt=invTab;grid.innerHTML='';grid.scrollTop=0;const f=document.createDocumentFragment();INVT[invTab][1].forEach(t=>f.appendChild(invCell(t,isTool(t)?1:t<300?64:16)));grid.appendChild(f)}
+// names: explicit ones first, then item names, then the named block lists, then the crafting recipe that makes it
+const BNAME={1:'Трава',2:'Земля',5:'Песок',6:'Листва',7:'Бревно',8:'Снег',13:'Гравий',15:'Золотой блок',16:'Кварцевый блок',17:'Алмазный блок',19:'Красный камень',20:'Светящийся камень',
+ 27:'Угольная руда',28:'Железная руда',29:'Золотая руда',30:'Алмазная руда',31:'Рубиновая руда',32:'Сапфировая руда',38:'Салатовая шерсть',40:'Тёмно-серая шерсть',
+ 53:'Зефирный камень',56:'Бежевый камень',60:'Изумруд',62:'Рубин',67:'Сырная корка',57:'Медный блок',58:'Бирюзовый камень',61:'Сапфир',63:'Угольный блок',65:'Губка',66:'Зелёное желе',68:'Магма',73:'Утоптанная земля',75:'Торф',76:'Костяной блок',78:'Дубовые доски',
+ 84:'Оранжевый бетон',85:'Малиновый бетон',86:'Голубой бетон',87:'Жёлтый бетон',88:'Салатовый бетон',89:'Розовый бетон',90:'Тёмно-серый бетон',91:'Серый бетон',92:'Бирюзовый бетон',93:'Фиолетовый бетон',94:'Синий бетон',95:'Коричневый бетон',96:'Зелёный бетон',97:'Красный бетон',98:'Чёрный бетон'};
+{const XN={candy:'Конфетный блок',cleaf:'Конфетная листва',crystal:'Кристалл',aleaf1:'Оранжевая листва',aleaf2:'Красная листва',choc:'Шоколад',cloud:'Облако',cheese:'Сыр',nleaf1:'Бирюзовая неоновая листва',nleaf2:'Розовая неоновая листва',ntrunk:'Неоновое бревно',cactus:'Кактус',
+  pcb:'Плата',trace:'Дорожки платы',chip:'Микросхема',cap:'Конденсатор',heat:'Радиатор',fan:'Вентилятор',ram:'Память',case:'Корпус компьютера',led:'Светодиод',screen:'Экран',
+  myc:'Грибная земля',mstem:'Ножка гриба',mcapR:'Красная шляпка гриба',mcapB:'Коричневая шляпка гриба',icv:'Ванильное мороженое',icp:'Клубничное мороженое',icm:'Мятное мороженое',cone:'Вафельный рожок',
+  sleaf:'Листва сакуры',strunk:'Бревно сакуры',petal:'Трава с лепестками',basalt:'Базальт',lava:'Лава',fleaf:'Огненная листва',fleaf2:'Жёлтая огненная листва',ftrunk:'Обугленное бревно',
+  fruitlf:'Яблоневая листва',orangeB:'Апельсин',melon:'Арбуз',fbush:'Цветущий куст',wheat:'Пшеница',torch:'Факел',door:'Дверь',bed:'Кровать',chest:'Сундук',bench:'Верстак'};
+ for(const k in XN)if(XB[k]!==undefined)BNAME[XB[k]]=XN[k];
+ const BV={snow:'Снежная',desert:'Пустынная',candy:'Конфетная',choco:'Шоколадная',neon:'Неоновая',cheese:'Сырная',crystal:'Кристальная',jungle:'Тропическая',rainbow:'Радужная',
+  forest:'Лесная',autumn:'Осенняя',cloud:'Облачная',computer:'Компьютерная',meadow:'Луговая'};
+ for(const k in BV)if(BEDOF[k]!==undefined)BNAME[BEDOF[k]]=BV[k]+' кровать';
+ [[NEWB,NB0],[NEWB2,NB1],[NEWB3,NB2]].forEach(([a,b])=>a.forEach((x,i)=>{if(!BNAME[b+i])BNAME[b+i]=x[0]}))}
+let RNAME=null;
+function nameOf(t){if(isEgg(t))return'Яйцо: '+MOBS[eggMob(t)][0];if(BNAME[t])return BNAME[t];if(INAME[t])return INAME[t];
+ if(!RNAME){RNAME={};RECIPES.forEach(r=>{if(r.o!=null&&r.nm&&!RNAME[r.o])RNAME[r.o]=r.nm})}return RNAME[t]||'Блок №'+t}
+// search: with text in the box, look through every list (blocks, food, eggs, tools) by name
+const invQ=document.getElementById('invQ');let invQs='';
+function fillInv(){const q=invQ.value.trim().toLowerCase(),key=q?'?'+q:invTab;if(invBuilt===key)return;invBuilt=key;grid.innerHTML='';grid.scrollTop=0;
+ const L=q?[...BLKL,...FOODL,...EGGL,...TOOLL].filter(t=>nameOf(t).toLowerCase().includes(q)):INVT[invTab][1];
+ const f=document.createDocumentFragment();L.forEach(t=>f.appendChild(invCell(t,isTool(t)?1:t<300?64:16)));
+ if(q&&!L.length){const e=document.createElement('div');e.className='invNo';e.textContent='Ничего не нашлось 😕';f.appendChild(e)}grid.appendChild(f)}
+invQ.oninput=()=>fillInv();invQ.onclick=e=>e.stopPropagation();
 
 inv.onpointerdown=e=>{if(e.target===inv)toggleInv(false)};
 // ---- crafting: a 3x3 table; a recipe works anywhere on the table as long as the shape matches
@@ -190,6 +217,6 @@ function toggleCraft(v,big){crOpen=v;crEl.style.display=v?'flex':'none';if(v){cr
 document.getElementById('crClose').onclick=e=>{e.stopPropagation();toggleCraft(false)};
 crEl.onpointerdown=e=>{if(e.target===crEl)toggleCraft(false)};crEl.addEventListener('touchstart',e=>e.stopPropagation());
 inv.addEventListener('touchstart',e=>e.stopPropagation());addEventListener('wheel',e=>pick((cur+(e.deltaY>0?1:8))%9));
-function toggleInv(v,tab){invOpen=v===undefined?!invOpen:v;if(mode==='survival')invOpen=false;if(tab)invTab=tab;if(invOpen)fillInv();inv.style.display=invOpen?'flex':'none';document.getElementById('invTitle').textContent=INVT[invTab][0]+': '+(HB[cur]?'нажми любую клетку — то, что в руке, исчезнет':'выбери (листай вниз)');
+function toggleInv(v,tab){invOpen=v===undefined?!invOpen:v;if(invOpen&&tab)invQ.value="";if(mode==='survival')invOpen=false;if(tab)invTab=tab;if(invOpen)fillInv();inv.style.display=invOpen?'flex':'none';document.getElementById('invTitle').textContent=INVT[invTab][0]+': '+(HB[cur]?'нажми любую клетку — то, что в руке, исчезнет':'выбери (листай вниз)');
  if(invOpen){document.exitPointerLock&&document.exitPointerLock();mv.x=mv.z=0}else if(!touchMode)cv.requestPointerLock&&cv.requestPointerLock()}
 function pick(i){cur=i;[...hot.children].forEach((d,j)=>d.classList.toggle('on',j===i))}

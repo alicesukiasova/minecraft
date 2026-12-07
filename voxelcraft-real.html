@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VoxelCraft Realistic</title>
-<link rel="stylesheet" href="css/style.css?v=1.18">
+<link rel="stylesheet" href="css/style.css?v=1.19">
 </head>
 <body>
 <canvas id="c"></canvas><div id="hurt" style="position:fixed;inset:0;background:#d01010;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5"></div><div id="lavaFx" style="position:fixed;inset:0;background:radial-gradient(circle,rgba(255,150,30,.35),rgba(230,60,0,.9));opacity:0;pointer-events:none;transition:opacity .2s;z-index:5"></div><div id="cross"></div><div id="hot"></div>
@@ -28,30 +28,30 @@
 <div id="mobw"><div id="wqBox"><h3 id="mwT"></h3><div style="font-size:13px;color:#ccc">Нажми на моба, чтобы убрать его из мира или вернуть</div><div id="mwGrid"></div><div class="wqB" id="mwX">✅ Готово</div></div></div>
 <div id="menu"><div class="big"><div class="mi sq" id="mBlocks"><b>🧱</b>Блоки</div><div class="mi sq" id="mFood"><b>🍞</b>Еда</div><div class="mi sq" id="mEggs"><b>🥚</b>Яйца</div><div class="mi sq" id="mTools"><b>⚔</b>Инструменты</div><div class="mi sq" id="mCraft"><b>🛠</b>Крафт</div></div><div class="mi" id="mDrop">⬇ Выбросить</div><div class="mi" id="mView">👁 Вид: из глаз</div><div class="mi" id="mTime">🌗 Сменить время</div><div class="mi" id="mShadow">🌑 Тени: вкл</div></div>
 <div id="chest"><div class="chBox"><div style="text-align:center;font-weight:700;font-size:18px">📦 Сундук</div><div id="chGrid"></div><div class="crHint">Нажми на вещь в сундуке — она перейдёт к тебе.<br>Нажми на свою вещь внизу — она ляжет в сундук.</div><div id="chHot"></div><div class="mi" id="chClose" style="text-align:center;margin-top:8px">Закрыть</div></div></div><div id="craft"><div id="crBox"><div id="invTitle2">🛠 Крафт</div><div class="crRow"><div id="crGrid"></div><div class="arrow">➜</div><div class="cell" id="crOut"></div></div><div class="crHint" id="crHint">Выбери блок внизу и нажми на клеточку</div><div id="crHot"></div><div class="crHint">📖 Рецепты (нажми — разложится само)</div><div id="crBook"></div><div class="mi" id="crClose" style="text-align:center;margin-top:8px">Закрыть</div></div></div>
-<div id="inv"><div id="invBox"><div id="invTitle">Выбери блок (листай вниз)</div><div id="grid"></div></div></div>
+<div id="inv"><div id="invBox"><div id="invTitle">Выбери блок (листай вниз)</div><input id="invQ" placeholder="🔍 Поиск: напиши название" autocomplete="off"><div id="grid"></div></div></div>
 <div id="msg"><div><b style="font-size:26px">VoxelCraft Realistic</b><br>Нажми, чтобы играть<br><small>WASD, Shift — бег, пробел — прыжок/плыть, Y — ломать, T — ставить, 1–9 — слот, E — выбор блока, N — сменить время суток, V — посмотреть на себя со стороны, Q — освободить мышку<br>На телефоне: джойстик, свайп — обзор</small></div></div>
 <script>// if a file does not load (weak internet), say so instead of a black screen
 addEventListener("error",e=>{const t=e.target;if(t&&(t.tagName==="SCRIPT"||t.tagName==="LINK")&&!/peerjs/.test(t.src)){const m=document.getElementById("msg");m.style.display="flex";m.innerHTML="<div>😕 Не удалось загрузить игру.<br>Проверь интернет и обнови страницу.</div>"}},true);</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/world.js?v=1.18"></script>
-<script src="js/textures.js?v=1.18"></script>
-<script src="js/terrain.js?v=1.18"></script>
-<script src="js/render.js?v=1.18"></script>
-<script src="js/player.js?v=1.18"></script>
-<script src="js/mobs.js?v=1.18"></script>
-<script src="js/items.js?v=1.18"></script>
-<script src="js/input.js?v=1.18"></script>
-<script src="js/gamepad.js?v=1.18"></script>
-<script src="js/view.js?v=1.18"></script>
-<script src="js/farm.js?v=1.18"></script>
-<script src="js/loop.js?v=1.18"></script>
-<script src="js/save.js?v=1.18"></script>
-<script src="js/character.js?v=1.18"></script>
-<script src="js/menus.js?v=1.18"></script>
-<script src="js/versions.js?v=1.18"></script>
-<script src="js/net.js?v=1.18"></script>
-<script src="js/main.js?v=1.18"></script>
+<script src="js/world.js?v=1.19"></script>
+<script src="js/textures.js?v=1.19"></script>
+<script src="js/terrain.js?v=1.19"></script>
+<script src="js/render.js?v=1.19"></script>
+<script src="js/player.js?v=1.19"></script>
+<script src="js/mobs.js?v=1.19"></script>
+<script src="js/items.js?v=1.19"></script>
+<script src="js/input.js?v=1.19"></script>
+<script src="js/gamepad.js?v=1.19"></script>
+<script src="js/view.js?v=1.19"></script>
+<script src="js/farm.js?v=1.19"></script>
+<script src="js/loop.js?v=1.19"></script>
+<script src="js/save.js?v=1.19"></script>
+<script src="js/character.js?v=1.19"></script>
+<script src="js/menus.js?v=1.19"></script>
+<script src="js/versions.js?v=1.19"></script>
+<script src="js/net.js?v=1.19"></script>
+<script src="js/main.js?v=1.19"></script>
 
 </body>
 </html>

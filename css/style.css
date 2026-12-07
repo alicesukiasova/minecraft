@@ -100,3 +100,8 @@ body.touch #stick,body.touch #btns{display:flex}body.touch #stick{display:block}
 #frErr{width:100%;color:#ff5050;font-weight:700;font-size:14px}
 #frCard{display:none;flex-direction:column;gap:8px;background:rgba(30,30,30,.95);border:2px solid #888;border-radius:10px;padding:10px;color:#fff;font-size:15px;max-width:280px}
 #frDel{background:#7a2a2a;border-color:#d07070;font-size:14px}
+#invQ{font-size:16px;padding:8px 10px;border-radius:8px;border:2px solid #888;margin-bottom:10px;width:100%;box-sizing:border-box}
+.invI{display:flex;flex-direction:column;align-items:stretch;gap:3px;cursor:pointer;min-width:0}
+.invN{font-size:10px;line-height:1.15;text-align:center;color:#ddd;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.invNo{grid-column:1/-1;text-align:center;color:#ddd;padding:20px 0}
+#invBox{width:min(94vw,380px);box-sizing:border-box}
