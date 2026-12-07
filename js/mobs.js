@@ -45,6 +45,7 @@ const VLK={
  forest:{rb:'#3a6a2a',tr:'#6a4a2a',ap:null,hat:b=>{b(.5,.12,.48,['#2f5a24','cloth'],0,1.93,0);b(.04,.22,.04,'#e02828',.2,2.02,.1)}},
  mushroom:{rb:'#a890b8',tr:'#e04040',ap:'#f0e8d8',hat:b=>{b(.72,.14,.72,['#e02020','spots','#ffffff'],0,1.95,0);b(.5,.12,.5,['#e02020','spots','#ffffff'],0,2.07,0)}},// mushroom cap hat
  icecream:{rb:'#ff9ac8',tr:'#8a5a30',ap:'#fff4e0',hat:b=>{b(.46,.06,.44,'#d8a860',0,1.9,0);b(.4,.2,.38,['#fff4e0','skin'],0,2.02,0);b(.12,.12,.12,'#e02040',0,2.18,0)}},// scoop with a cherry
+ manglisi:{rb:'#2a2a2e',tr:'#c8a040',ap:null,hat:b=>{b(.5,.22,.48,['#3a3a3a','wool'],0,1.97,0)}},// dark coat and a tall woolly hat
  sakura:{rb:'#f8b8d0',tr:'#e02040',ap:null,hat:b=>{b(.44,.1,.42,['#1a1a1a','fur'],0,1.92,0);b(.16,.16,.16,['#1a1a1a','fur'],0,2.04,.08);b(.16,.06,.06,'#ff8ac0',.12,2.02,.1)}},// hair bun with a flower
  lava:{rb:'#3a3030',tr:'#ff7020',ap:'#5a4a4a',sk:'#c8845a',hat:b=>{b(.5,.12,.48,'#2a2222',0,1.92,0);b(.14,.12,.02,mGlo('#ff7020'),0,1.92,-.25)}},// fire-worker helmet with a lamp
  fruit:{rb:'#3a9a2a',tr:'#f0d040',ap:'#ff8a2a',hat:b=>{b(.46,.06,.44,'#3a9a2a',0,1.9,0);[[-.12,'#e02828'],[0,'#f08a2a'],[.12,'#f0d040']].forEach(([x,c])=>b(.12,.12,.12,c,x,1.98,0))}},// basket hat with fruit
@@ -64,6 +65,7 @@ const GLK={snow:{ir:['#e8f0f8','wool'],dk:['#b8d0e8','skin'],vn:['#9cc8ee','skin
  forest:{ir:['#6a4a2a','bone'],dk:['#4a3420','bone'],vn:['#2f8a2a','fur'],eye:'#c8f070'},// a wooden golem with moss
  mushroom:{ir:['#f0e8d8','skin'],dk:['#a890b8','fur'],vn:['#e02020','spots','#ffffff'],eye:'#60e0ff'},
  icecream:{ir:['#fff4e0','skin'],dk:['#d8a860','stripe','#b8843a'],vn:['#ff9ac8','skin']},
+ manglisi:{ir:['#e8e4dc','bone'],dk:['#b8b0a0','bone'],vn:['#c0392b','skin']},
  sakura:{ir:['#e8dcd8','bone'],dk:['#5a3a3a','bone'],vn:['#ff8ac0','wool']},
  lava:{ir:['#3a3030','bone'],dk:['#2a2222','bone'],vn:mGlo('#ff7020'),eye:'#ffd040'},
  fruit:{ir:['#3a9a2a','stripe','#1e6a1a'],dk:['#ff5060','skin'],vn:['#f0d040','skin']},

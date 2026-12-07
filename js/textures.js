@@ -64,7 +64,7 @@ const DSTY={meadow:['#6a4a2a','#a9834d',null,'','#a8d4f2'],forest:['#33200f','#4
  crystal:['#a678a6','#5fd0f0','#ffffff','spark','#d9a6ff'],neon:['#1a1030','#3a2a5a','#30f0e0','grid','#ff40d0'],rainbow:['#f2f2f2','#e04040',null,'rainbow','#ffffff'],
  cloud:['#a8d4f2','#ffffff','#c8d8f0','dots','#f8d040'],computer:['#3a3d44','#202430','#40ff80','grid','#2a6ad8'],mushroom:['#ece4d4','#c8302a','#f4f0e8','dots','#d8c8e8'],
  icecream:['#d8a050','#f5a8b8','#ffffff','dots','#a8e8c8'],sakura:['#5a3a3a','#7a2f4f','#f4a8c8','dots','#ffd1ea'],lava:['#2a2426','#3a3034','#ff7020','zig','#ffc030'],
- fruit:['#7a502a','#c8b84a','#e02828','dots','#a8d4f2']},DKEYS=Object.keys(DSTY);
+ fruit:['#7a502a','#c8b84a','#e02828','dots','#a8d4f2'],manglisi:['#3a2414','#6b3a1f','#c8a040','grid','#a8d4f2']},DKEYS=Object.keys(DSTY);
 const isDoor=t=>t===XB.door||t===XB.dooro;
 SEE[21]=1;BEDS.forEach(t=>SEE[t]=3);SEE[XB.wheatY]=SEE[XB.wheat]=2;SEE[XB.bed]=3;NOSOL[XB.wheatY]=NOSOL[XB.wheat]=1;NOSOL[XB.dooro]=1;SEE[XB.dooro]=1;NOSOL[XB.torch]=1;NOSOL[XB.lava]=1;SEE[XB.torch]=1;CAKE.forEach(t=>SEE[t]=3);// a cake is a low block, like a bed
 const HIDE=new Set([XB.dooro,XB.chipT,XB.capT,XB.chestT,XB.benchT,XB.bedT,XB.wheatY,...BEDV.map(b=>BEDOF[b[0]+'T'])]);// picture-only tiles and young wheat: not in the blocks menu

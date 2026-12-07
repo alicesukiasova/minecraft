@@ -8,14 +8,14 @@ function unrle(s,B){const a=atob(s);let k=0;for(let i=0;i<a.length;){let v=a.cha
 function snap(){const c=document.createElement('canvas');c.width=c.height=96;try{renderer.render(scene,camera);const s=Math.min(cv.width,cv.height);c.getContext('2d').drawImage(cv,(cv.width-s)/2,(cv.height-s)/2,s,s,0,0,96,96);return c.toDataURL('image/jpeg',.7)}catch(e){return ''}}
 // only chunks the player changed are saved; everything else is regenerated from the world seed WO
 function saveChunks(){const o={};CH.forEach((c,k)=>{if(c.mod)o[k]=rle(c.b)});return o}
-function loadChunks(d){if(d.v===2){WO=d.wo;BS=d.bs||1;BF=d.bf||'';HM=d.hm||null;PC=d.pc||0;genWorld();for(const k in d.ch){const c={b:new Uint16Array(CSZ),w:new Uint8Array(CSZ),mod:true};unrle(d.ch[k],c.b);CH.set(+k,c)}return}
+function loadChunks(d){if(d.v===2){WO=d.wo;BS=d.bs||1;BF=d.bf||'';HM=d.hm||null;PC=d.pc||0;MG=d.mg||0;genWorld();for(const k in d.ch){const c={b:new Uint16Array(CSZ),w:new Uint8Array(CSZ),mod:true};unrle(d.ch[k],c.b);CH.set(+k,c)}return}
  // old fixed 96x96 world: keep it as chunks 0..5, the endless world grows around it
- WO=0;BS=1;BF='';HM=null;PC=0;genWorld();const A=new Uint8Array(W*H*D);if(d.r)unrle(d.r,A);else{const s=atob(d.b);for(let i=0;i<s.length;i++)A[i]=s.charCodeAt(i)}
+ WO=0;BS=1;BF='';HM=null;PC=0;MG=0;genWorld();const A=new Uint8Array(W*H*D);if(d.r)unrle(d.r,A);else{const s=atob(d.b);for(let i=0;i<s.length;i++)A[i]=s.charCodeAt(i)}
  for(let cx=0;cx<W/CS;cx++)for(let cz=0;cz<D/CS;cz++){const c={b:new Uint16Array(CSZ),w:new Uint8Array(CSZ),mod:true};
   for(let y=0;y<H;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++)c.b[x+16*(z+16*y)]=A[(cx*CS+x)+W*((cz*CS+z)+D*y)];CH.set(ck(cx,cz),c)}}
 function saveList(){LS.set('vcw',JSON.stringify({c:curW,l:WLIST}))}
 function saveGame(){let w=WLIST.find(w=>w.id===curW);if(!w){w={id:curW,n:'Мир '+curW};WLIST.push(w)}w.m=snap();saveList();
- return LS.set('vc_'+curW,JSON.stringify({v:2,e2:1,wo:WO,bs:BS,bf:BF,hm:HM,pc:PC,ch:saveChunks(),hb:HB,cn:CNT,p:[p.x,p.y,p.z],t:tod,a:avI,md:mode,hp,fd:food,cs:CHESTS,bd:bedPt,ws:WS,sp:wSpawn}))}
+ return LS.set('vc_'+curW,JSON.stringify({v:2,e2:1,wo:WO,bs:BS,bf:BF,hm:HM,pc:PC,mg:MG,ch:saveChunks(),hb:HB,cn:CNT,p:[p.x,p.y,p.z],t:tod,a:avI,md:mode,hp,fd:food,cs:CHESTS,bd:bedPt,ws:WS,sp:wSpawn}))}
 function clearLive(){mobs.forEach(m=>scene.remove(m.g));mobs.length=0;items.forEach(o=>scene.remove(o.m));items.length=0;wq.length=0;brk=null;crack.visible=false}
 function applyWorld(d){clearLive();loadChunks(d);
 // old saves kept mob eggs as 200..299: move them to 1000+ (once; e2 marks saves made after the move)
@@ -35,7 +35,7 @@ function showWorlds(ok){const box=document.getElementById('worlds');box.innerHTM
  document.getElementById('exitTxt').textContent=ok===false?'⚠ Мало места — мир не сохранился':WLIST.length?'Нажми на мир, чтобы продолжить':'Создай свой первый мир! 👆';document.getElementById('verTag').textContent='Версия '+VERS[0][0];
  exitScr.style.display='flex'}
 // new world: first ask about a preset; a preset world is made of one biome only
-const BIOMES=[['meadow','🌼 Луг'],['forest','🌳 Лес'],['autumn','🍁 Осенний лес'],['jungle','🌴 Джунгли'],['desert','🏜 Пустыня'],['snow','❄ Снежный'],['candy','🍭 Конфетный'],['choco','🍫 Шоколадный'],['cheese','🧀 Сырный'],['crystal','💎 Кристальный'],['neon','💜 Неоновый'],['rainbow','🌈 Радужный'],['cloud','☁ Облачный'],['computer','💻 Компьютерный'],['mushroom','🍄 Грибной'],['icecream','🍦 Мороженый'],['sakura','🌸 Сакуровый'],['lava','🌋 Лавовый'],['fruit','🍓 Фруктовый']];
+const BIOMES=[['meadow','🌼 Луг'],['forest','🌳 Лес'],['autumn','🍁 Осенний лес'],['jungle','🌴 Джунгли'],['desert','🏜 Пустыня'],['snow','❄ Снежный'],['candy','🍭 Конфетный'],['choco','🍫 Шоколадный'],['cheese','🧀 Сырный'],['crystal','💎 Кристальный'],['neon','💜 Неоновый'],['rainbow','🌈 Радужный'],['cloud','☁ Облачный'],['computer','💻 Компьютерный'],['mushroom','🍄 Грибной'],['icecream','🍦 Мороженый'],['sakura','🌸 Сакуровый'],['lava','🌋 Лавовый'],['fruit','🍓 Фруктовый'],['manglisi','🏡 Манглиси']];
 {const wq=document.getElementById('wq'),ask=document.getElementById('wqAsk'),list=document.getElementById('wqList'),back=document.getElementById('wqBack'),tt=document.getElementById('wqT');
  const go=document.getElementById('wqGo');let st='bio',pick=null,rm=[];
  const make=()=>{wq.style.display='none';newWorld(pick?pick[0]:'',pick?pick[1]:'',rm)};
@@ -55,7 +55,7 @@ const BIOMES=[['meadow','🌼 Луг'],['forest','🌳 Лес'],['autumn','🍁 
  document.getElementById('wqNo').onclick=()=>{if(st==='bio'){pick=null;show('mob')}else{rm=[];make()}};
  wq.onclick=e=>{if(e.target===wq)wq.style.display='none'}}
 function newWorld(bf,bn,rm){curW=WLIST.reduce((a,w)=>Math.max(a,w.id),0)+1;
- WO=Math.random()*400;BS=3;BF='';PC=1;HM=bf?{b:bf,x:8,z:8}:null;WS=wsNew({rm});seed=1+Math.floor(Math.random()*2e9);clearLive();genWorld();
+ WO=Math.random()*400;BS=3;BF='';PC=1;MG=1;HM=bf?{b:bf,x:8,z:8}:null;WS=wsNew({rm});seed=1+Math.floor(Math.random()*2e9);clearLive();genWorld();
  HB.fill(0);CNT.fill(0);for(let i=0;i<9;i++)refresh(i);
  CHESTS={};bedPt=null;spawnPt(bf);wSpawn=[p.x,p.z];yaw=pitch=0;hp=food=20;dead=false;fly=false;document.body.classList.remove("fly");shownStats="";tod=PER*.12;
  saveGame();play();say('🌍 Новый мир создан!'+(bn?' Ты в биоме: '+bn:'')+(rm&&rm.length?' Убрано мобов: '+rm.length:''))}

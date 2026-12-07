@@ -4,7 +4,8 @@ const hs=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floo
 const vn=(x,z)=>{const xi=Math.floor(x),zi=Math.floor(z),fx=x-xi,fz=z-zi,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);
  return hs(xi,zi)*(1-u)*(1-v)+hs(xi+1,zi)*u*(1-v)+hs(xi,zi+1)*(1-u)*v+hs(xi+1,zi+1)*u*v};
 const fbm=(x,z)=>{let a=.5,s=0,f=1;for(let i=0;i<4;i++){s+=vn(x*f,z*f)*a;a/=2;f*=2}return s/.9375};
-let WO=0,BS=2,BF='',HM=null,PC=1;// PC: computer biome everywhere (new worlds) or only far away (old worlds)
+let WO=0,BS=2,BF='',HM=null,PC=1,MG=0;// PC: computer biome everywhere (new worlds) or only far away (old worlds)
+// MG: worlds made since v1.21 have the Manglisi biome (green hills, tall firs, white houses with red tiled roofs); older worlds stay as they were
 // HM: home biome, a big round area of the chosen biome around the start (not endless)
 // BF: a preset world made of only this biome// BS: biome size, 2 = big biomes (new worlds), 1 = old worldsconst hgt=(x,z)=>Math.floor(6+Math.pow(fbm(x/38+5+WO,z/38+9+WO*1.7),1.7)*38);
 // ---- biomes: ocean, beach, snow, forest, autumn forest, meadow + candy, crystal, rainbow
@@ -24,7 +25,10 @@ function colInfo(x,z){let h=SEA+2+Math.floor(Math.pow(fbm(x/38+5+WO,z/38+9+WO*1.
  else if(tp<ST)b='snow';
  else if(tp>.6)b=ms<.45?'desert':ms>.55?'jungle':'meadow';
  else if(ms>.5)b=tp>.53?'autumn':'forest';else b='meadow';
+ // Manglisi grows out of the green lands; mg is how deep inside it we are (0 at the edge), so its hills rise gently
+ let mg=0;if(MG&&(b==='forest'||b==='meadow'||b==='autumn')){mg=Math.min(1,(n2(x,z,910,230)-.57)*10);if(mg>0)b='manglisi'}
  if(BF)b=BF;else if(hd<0)b=HM.b;
+ if(b==='manglisi'){if(BF||hd<0)mg=1;h=Math.round(h+Math.max(0,mg)*n2(x,z,930,28)*9)}
  if(b==='cheese'&&n2(x,z,600,7)>.6)h-=3;// cheese holes
  if(b==='lava'&&n2(x,z,620,9)>.63)h-=1;// lava pools
  if(b!=='ocean'&&b!=='beach'&&!BF&&!(hd<0)&&n2(x,z,810,200*FS)>.635&&(PC||x*x+z*z>2.25e6))b='computer';
@@ -42,7 +46,7 @@ function lolly(x,h,z,th){for(let t=1;t<=th;t++)setB(x,h+t,z,XB.ctrunk,1);
 function spike(x,h,z,k){for(let t=1;t<=k;t++)setB(x,h+t,z,XB.crystal,1);
  for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])if(TR()<.4)for(let t=1;t<=Math.ceil(k/2);t++)setB(x+dx,h+t,z+dz,XB.crystal)}
 const LEAVES=new Set([XB.aleaf1,XB.aleaf2,XB.cleaf,XB.nleaf1,XB.nleaf2,XB.wchoc,XB.cactus,XB.crystal,XB.cbar,XB.ctrunk,XB.ntrunk,XB.mstem,XB.mcapR,XB.mcapB,XB.cone,XB.sleaf,XB.strunk,XB.fleaf,XB.fleaf2,XB.ftrunk,XB.fruitlf]);
-const TREE={mushroom:.35,icecream:.3,sakura:.6,lava:.3,fruit:.7,computer:.7,forest:.9,autumn:.9,meadow:.1,snow:.35,candy:.4,crystal:.5,desert:.15,jungle:1.2,choco:.35,neon:.6,cheese:.08,cloud:0};
+const TREE={manglisi:.8,mushroom:.35,icecream:.3,sakura:.6,lava:.3,fruit:.7,computer:.7,forest:.9,autumn:.9,meadow:.1,snow:.35,candy:.4,crystal:.5,desert:.15,jungle:1.2,choco:.35,neon:.6,cheese:.08,cloud:0};
 // new biome 'trees'
 function cactus(x,h,z,k){for(let t=1;t<=k;t++)setB(x,h+t,z,XB.cactus,1)}
 function choco(x,h,z,k){for(let t=1;t<=k;t++)setB(x,h+t,z,XB.cbar,1);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){setB(x+dx,h+k+1,z+dz,XB.wchoc);if(!dx||!dz)setB(x+dx,h+k+2,z+dz,XB.wchoc)}}
@@ -61,7 +65,7 @@ function sakura(x,h,z,th){for(let t=1;t<=th;t++)setB(x,h+t,z,XB.strunk,1);
 // a giant watermelon or orange lying in the grass
 function bigFruit(x,h,z){if(TR()<.5){for(let dx=0;dx<3;dx++)for(let dz=0;dz<2;dz++)for(let y=1;y<=2;y++)setB(x+dx,h+y,z+dz,XB.melon,1)}
  else{for(let dx=0;dx<2;dx++)for(let dz=0;dz<2;dz++)for(let y=1;y<=2;y++)setB(x+dx,h+y,z+dz,XB.orangeB,1);setB(x,h+3,z,38,1)}}
-function colTop(x,z,h,b){if(b==='desert')return[5,5];if(b==='choco')return[XB.choc,XB.choc];if(b==='cloud')return[XB.cloud,XB.cloud];if(b==='cheese')return[XB.cheese,XB.cheese];if(b==='neon')return[XB.nground,XB.nground];if(b==='ocean'||b==='beach')return[5,5];if(b==='snow')return[8,2];if(b==='candy')return[XB.candy,2];
+function colTop(x,z,h,b){if(b==='manglisi')return[1,2];// green even high upif(b==='desert')return[5,5];if(b==='choco')return[XB.choc,XB.choc];if(b==='cloud')return[XB.cloud,XB.cloud];if(b==='cheese')return[XB.cheese,XB.cheese];if(b==='neon')return[XB.nground,XB.nground];if(b==='ocean'||b==='beach')return[5,5];if(b==='snow')return[8,2];if(b==='candy')return[XB.candy,2];
  if(b==='mushroom')return[XB.myc,2];if(b==='sakura')return[n2(x,z,640,6)>.55?XB.petal:1,2];
  if(b==='icecream'){const f=n2(x,z,660,30),t=f<.45?XB.icp:f>.55?XB.icm:XB.icv;return[t,t]}
  if(b==='lava')return[n2(x,z,620,9)>.63?XB.lava:XB.basalt,XB.basalt];
@@ -102,6 +106,7 @@ function genChunk(cx,cz){const b=new Uint16Array(CSZ),w=new Uint8Array(CSZ),x0=c
   else if(bi==='mushroom')shroom(X,h,Z,th,TR()<.5?XB.mcapR:XB.mcapB);
   else if(bi==='icecream')icecream(X,h,Z);
   else if(bi==='sakura')sakura(X,h,Z,th);
+  else if(bi==='manglisi'){if(TR()<.65)spruce(X,h,Z,th+2+Math.floor(TR()*4));else tree(X,h,Z,th,6,7)}// tall firs and some leafy trees
   else if(bi==='lava')tree(X,h,Z,th-1,TR()<.5?XB.fleaf:XB.fleaf2,XB.ftrunk);
   else if(bi==='fruit'){if(TR()<.2)bigFruit(X,h,Z);else tree(X,h,Z,th,XB.fruitlf,7)}
   else if(bi==='cheese'){for(let dx=0;dx<2;dx++)for(let dz=0;dz<2;dz++)for(let t=1;t<=2;t++)setB(X+dx,h+t,Z+dz,XB.cheese)}
@@ -113,12 +118,12 @@ function genChunk(cx,cz){const b=new Uint16Array(CSZ),w=new Uint8Array(CSZ),x0=c
 // ---- villages: one may sit in each VC x VC cell, always well inside it.
 // Layout: a plaza with a well, four roads, and lots along the roads (houses, farms, a market stall).
 const VC=160,VCACHE=new Map(),VR_=38,GLASS=21,LAMP=20,HAY=64,SOIL=73;
-function vill(gx,gz){const k=gx+','+gz+','+WO+','+BS+BF+(HM?HM.b:'')+PC;if(VCACHE.has(k))return VCACHE.get(k);let v=null;
+function vill(gx,gz){const k=gx+','+gz+','+WO+','+BS+BF+(HM?HM.b:'')+PC+MG;if(VCACHE.has(k))return VCACHE.get(k);let v=null;
  const r=hs(gx*13.1+WO*3.7+.3,gz*7.3-WO*1.9+.7);
  // try 1: the usual spot (same as before). Rainbow land gets a village in every cell and up to 7 more tries to find a good spot.
  {let x=0,z=0,c=null,ok=false;
   for(let t=0;t<8&&!ok;t++){
-   const xx=gx*VC+40+Math.floor(hs(gx+.5+t*3.1,gz*1.3+.2+t*1.7)*80),zz=gz*VC+40+Math.floor(hs(gx*1.7+.1+t*2.3,gz+.9+t*.7)*80),cc=colInfo(xx,zz),rb=cc.b==='rainbow';
+   const xx=gx*VC+40+Math.floor(hs(gx+.5+t*3.1,gz*1.3+.2+t*1.7)*80),zz=gz*VC+40+Math.floor(hs(gx*1.7+.1+t*2.3,gz+.9+t*.7)*80),cc=colInfo(xx,zz),rb=cc.b==='rainbow'||cc.b==='manglisi';// Manglisi is a land of villages too
    if(!rb&&(t>0||r>=.75))continue;
    let lo=99,hi=0;for(let a=-16;a<=16;a+=8)for(let b=-16;b<=16;b+=8){const q=colInfo(xx+a,zz+b);lo=Math.min(lo,q.h);hi=Math.max(hi,q.h);if(q.b==='ocean')lo=-1}
    if(cc.b!=='ocean'&&cc.b!=='beach'&&cc.h<(rb?40:30)&&hi-lo<=(rb?14:9)&&lo>=SEA){x=xx;z=zz;c=cc;ok=true}}
@@ -152,6 +157,7 @@ function villageMats(b){const D={wall:4,post:7,roof:24,base:11,trim:78,road:13,e
   cloud:{wall:XB.cloud,post:53,roof:[36,86],base:53,trim:37,road:83,edge:XB.cloud,top:XB.cloud,floor:53},
   mushroom:{wall:XB.mstem,post:XB.mcapB,roof:XB.mcapR,base:XB.mcapB,trim:XB.mcapR,road:XB.mstem,edge:XB.myc,top:XB.myc,floor:XB.mcapB},
   icecream:{wall:XB.icv,post:XB.cone,roof:[XB.icp,XB.icm],base:XB.cone,trim:XB.choc,road:XB.cone,edge:XB.icp,top:XB.icv,floor:XB.cone},
+  manglisi:{wall:NB0+8,post:7,roof:[47,10],base:11,trim:4,floor:4},// white brick houses with red tiled roofs
   sakura:{wall:53,post:XB.strunk,roof:[39,89],base:XB.strunk,trim:39,edge:XB.petal,floor:80},
   lava:{wall:52,post:XB.ftrunk,roof:XB.basalt,base:18,trim:XB.lava,road:52,edge:XB.basalt,top:XB.basalt,floor:52},
   fruit:{wall:82,post:7,roof:[47,34,37],base:XB.melon,trim:XB.orangeB,edge:72,floor:78},
@@ -200,6 +206,12 @@ function landmark(v,M,h){const b=v.b,S=(dx,y,dz,t)=>setB(v.x+dx,h+y,v.z+dz,t,1);
  if(b==='icecream'){for(let y=1;y<=5;y++){const r=y>>1;for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++)if(dx*dx+dz*dz<=r*r+1)S(dx,y,dz,XB.cone)}
   for(let dx=-3;dx<=3;dx++)for(let dy=-2;dy<=2;dy++)for(let dz=-3;dz<=3;dz++){const q=dx*dx+dz*dz+dy*dy;if(q<=8)S(dx,8+dy,dz,XB.icp);if(q<=5)S(dx,12+dy,dz,XB.icm)}S(0,15,0,47);return 1}// giant ice cream with a cherry
  if(b==='sakura'){for(let y=1;y<=6;y++)S(0,y,0,XB.strunk);for(let dx=-4;dx<=4;dx++)for(let dy=-2;dy<=2;dy++)for(let dz=-4;dz<=4;dz++)if(dx*dx+dz*dz+dy*dy*3<=16)S(dx,8+dy,dz,XB.sleaf);for(const[dx,dz]of[[2,0],[-2,0],[0,2],[0,-2]])S(dx,5,dz,LAMP);return 1}// big sakura with lanterns
+ if(b==='manglisi'){const Wh=NB0+8;// a little white church: windows, a doorway, a red roof and a round tower with a golden top
+  for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const e=Math.max(Math.abs(dx),Math.abs(dz))===2,mid=!dx||!dz;
+   for(let y=1;y<=5;y++)S(dx,y,dz,!e?0:mid&&y===3?GLASS:Wh);S(dx,6,dz,47)}
+  S(0,1,2,0);S(0,2,2,0);S(0,4,0,LAMP);
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){S(dx,7,dz,Wh);S(dx,8,dz,dx&&dz?Wh:GLASS);S(dx,9,dz,47)}
+  S(0,10,0,10);S(0,11,0,15);return 1}
  if(b==='lava'){for(let y=1;y<=5;y++){const r=6-y;for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++)if(dx*dx+dz*dz<=r*r)S(dx,y,dz,dx*dx+dz*dz<=1&&y>=4?XB.lava:XB.basalt)}S(0,6,0,XB.lava);return 1}// little volcano
  if(b==='fruit'){const R=[2,3,3,3,2,1];for(let y=1;y<=6;y++){const r=R[y-1];for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++)if(dx*dx+dz*dz<=r*r+1)S(dx,y,dz,(dx+y+dz)%3===0?37:47)}
   for(const[dx,dz]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]])S(dx,7,dz,38);S(0,8,0,38);return 1}// giant strawberry
