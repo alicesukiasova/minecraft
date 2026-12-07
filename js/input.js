@@ -50,7 +50,7 @@ function act(k){handSw=.25;
  if(k==='place'&&isTool(HB[cur])){if(tKind(HB[cur])===2)till(r);return}
  if(k==='place'&&FOOD[HB[cur]]){eat(FOOD[HB[cur]]);return}
  if(k==='place'&&isEgg(HB[cur])){if(r&&r.prev){spawnMob(eggMob(HB[cur]),r.prev[0]+.5,r.prev[1],r.prev[2]+.5);use()}return}
- if(k==='place'&&HB[cur]>=300)return;// grain and other things are not blocks
+ if(k==="place"&&HB[cur]&&!isBlk(HB[cur]))return;// grain and other things are not blocks
  if(!r)return;
  if(k==='break')return;
  else if(r.prev&&HB[cur]===XB.door){const[x,y,z]=r.prev;// a door needs two free blocks, one above the other
@@ -93,7 +93,7 @@ function heartsTick(dt){for(const m of mobs){m.hitT=(m.hitT||0)-dt;const show=m.
  m.hs.position.set(0,m.hh+.3,0);const h=Math.max(0,Math.ceil(m.hp??MHP[m.i]));if(m.hsH!==h){m.hsH=h;m.hs.material.map=heartTex(h);m.hs.material.needsUpdate=true}m.hs.visible=true}}
 // the thing in your hand: tools and food are drawn as a flat picture in the hand
 const heldM=new THREE.Mesh(new THREE.PlaneGeometry(.38,.38),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.5,side:THREE.DoubleSide}));heldM.visible=false;let heldT=-1;const HTX={};
-function heldTick(){const t=HB[cur];if(t===heldT)return;heldT=t;const ok=t>=300&&!isEgg(t)&&ICO[t];heldM.visible=!!ok;if(!ok)return;
+function heldTick(){const t=HB[cur];if(t===heldT)return;heldT=t;const ok=t&&!isBlk(t)&&!isEgg(t)&&ICO[t];heldM.visible=!!ok;if(!ok)return;
  if(!HTX[t]){const im=new Image(),tx=new THREE.Texture(im);im.onload=()=>tx.needsUpdate=true;im.src=ICO[t];tx.magFilter=tx.minFilter=THREE.NearestFilter;tx.generateMipmaps=false;HTX[t]=tx}
  heldM.material.map=HTX[t];heldM.material.needsUpdate=true}
 function survTick(dt,run,moving){if(mode!=='survival'||dead)return;

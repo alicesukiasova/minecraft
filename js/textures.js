@@ -41,7 +41,7 @@ const NEWB=[['Розовые доски','#e890b0',.08,'plank','#b86080'],['Мя
  ['Светокамень','#f8d860',.1,'ore','#fff8c0'],['Розовый светильник','#ff70c0',.03,'led'],['Голубой светильник','#60c8ff',.03,'led'],
  ['Вафля','#e0b060',.06,'waffle','#a87028'],['Зефир','#fff0f4',.03,'ore','#ffc0d8'],['Мармелад','#e03050',.05,'gem'],['Карамель','#ffffff',.03,'stripe','#e02828'],['Медовые соты','#f0a820',.08,'cheese','#b06808'],['Звёздный блок','#1a1440',.08,'ore','#fff4a0']];
 const NB0=10+EX.length;NEWB.forEach(([n,...e])=>EX.push(e));const GLOWB=new Set([NB0+19,NB0+20,NB0+21]);
-// v1.14: even more blocks. Ids go past 255, so chunks keep blocks in Uint16Array (ids must stay below 300: 300+ are items)
+// v1.14: even more blocks. Ids go past 255, so chunks keep blocks in Uint16Array (ids 300-1999 are items and eggs; new blocks go from 2000, see bid in world.js)
 const NEWB2=[['Белые доски','#ece4d4',.08,'plank','#b8ac98'],['Чёрные доски','#3a3030',.08,'plank','#201818'],['Красные доски','#c04040',.08,'plank','#882828'],['Зелёные доски','#5aa04a',.08,'plank','#3a7030'],['Оранжевые доски','#e88a3a',.08,'plank','#b0601e'],
  ['Оранжевый кирпич','#e07a30',.1,'brick'],['Голубой кирпич','#70b8e8',.1,'brick'],['Зелёный кирпич','#4a9a4a',.1,'brick'],['Серый кирпич','#8a8a90',.1,'brick'],['Коричневый кирпич','#7a5030',.1,'brick'],
  ['Белая плитка','#f4f4f0',.04,'tile','#b0b0b0'],['Голубая плитка','#80c0f0',.04,'tile','#4a80b0'],['Розовая плитка','#f0a0c0',.04,'tile','#b06080'],['Зелёная плитка','#80d080',.04,'tile','#4a904a'],['Жёлтая плитка','#f0d860',.04,'tile','#b09a30'],
@@ -53,10 +53,38 @@ const NEWB2=[['Белые доски','#ece4d4',.08,'plank','#b8ac98'],['Чёр�
  ['Облачный кирпич','#f4f8ff',.05,'brick'],['Неоновая плитка','#1a1030',.05,'tile','#ff40d0'],['Кристальный кирпич','#9ff0ff',.06,'brick'],['Ледяной кирпич','#b8dcf4',.05,'brick'],['Золотая плитка','#f0c840',.05,'tile','#b08a20'],
  ['Радужная плитка','#ffffff',.04,'rtile']];
 const NB1=10+EX.length;NEWB2.forEach(([n,...e])=>EX.push(e));[27,28,29,30].forEach(i=>GLOWB.add(NB1+i));
-// v1.17: six more blocks. These use the last free ids (the highest becomes 299): more blocks need a new id range first
+// v1.17: six more blocks. These use the last free ids below 300 (the highest becomes 299)
 const NEWB3=[['Синие доски','#3a5ab8',.08,'plank','#24408a'],['Фиолетово-белые клетки','#ffffff',.04,'check','#9050c0'],['Изумрудный узор','#1a6a3a',.05,'dia','#60e090'],
  ['Топазовый блок','#f0a020',.05,'gem'],['Красный светильник','#ff4040',.03,'led'],['Шоколадная плитка','#6b3d22',.04,'tile','#3a2010']];
 const NB2=10+EX.length;NEWB3.forEach(([n,...e])=>EX.push(e));GLOWB.add(NB2+4);
+// v1.23: lots more blocks, in the new id range from 2000 (see bid in world.js). Every colour in every style, plus real-life stones and materials.
+// [name, colour, detail, pattern, second colour, recipe [base block, colour wool], glow]
+const NEWB4=[];{
+ const CL=[['Белый','Белая','Белые','#ecebe4','#b8b4a8',33],['Светло-серый','Светло-серая','Светло-серые','#b8b8b8','#8a8a8a',41],['Серый','Серая','Серые','#808088','#5a5a60',40],
+  ['Чёрный','Чёрная','Чёрные','#2a2a2e','#141416',48],['Красный','Красная','Красные','#c03030','#882020',47],['Оранжевый','Оранжевая','Оранжевые','#e8802a','#b05a18',34],
+  ['Жёлтый','Жёлтая','Жёлтые','#f0d040','#b89a20',37],['Лаймовый','Лаймовая','Лаймовые','#90d838','#609a20',38],['Зелёный','Зелёная','Зелёные','#3a9a3a','#226a22',46],
+  ['Бирюзовый','Бирюзовая','Бирюзовые','#30b0a8','#1a7a74',42],['Голубой','Голубая','Голубые','#70b8f0','#4a88c0',36],['Синий','Синяя','Синие','#3050c0','#1e3488',44],
+  ['Фиолетовый','Фиолетовая','Фиолетовые','#8040b8','#5a2a88',43],['Сиреневый','Сиреневая','Сиреневые','#c0a0e8','#9070c0',35],['Розовый','Розовая','Розовые','#f090b8','#c06088',39],
+  ['Коричневый','Коричневая','Коричневые','#7a5030','#4e321c',45]];
+ // [noun, form (0 m, 1 f, 2 plural), pattern, detail, second colour: 'd' dark, 'w' white, base block for the recipe, glows]
+ const ST=[['доски',2,'plank',.08,'d',4],['кирпич',0,'brick',.1,'',10],['плитка',1,'tile',.04,'d',3],['плиты',2,'sbrick',.06,'',12],['булыжник',0,'cobble',.12,'',11],
+  ['штукатурка',1,'',.03,'',5],['узор',0,'dia',.05,'w',13],['самоцвет',0,'gem',.05,'',16],['клетки',2,'check',.04,'w',8],['полоски',2,'stripe',.03,'w',2],['светильник',0,'led',.03,'',20,1]];
+ const had=new Set([...NEWB,...NEWB2,...NEWB3].map(b=>b[0]));
+ ST.forEach(([nn,f,pat,dt,s2,base,gl])=>CL.forEach(c=>{const nm=c[f]+' '+nn;if(had.has(nm)||(pat==='check'||pat==='stripe')&&c[5]===33)return;had.add(nm);
+  NEWB4.push([nm,pat==='check'||pat==='stripe'?'#f4f4f0':c[3],dt,pat,s2==='d'?c[4]:s2==='w'?(pat==='dia'?'#f4f0e0':c[3]):undefined,[base,c[5]],gl])}));
+ // checks and stripes are white with the colour on top; the pattern takes its second colour from the list above
+ [['Гладкий песчаник','#d8c890',.06,'sbrick',,[5,12]],['Красный песчаник','#c8703a',.06,'sbrick',,[5,47]],['Известняк','#d8d4c0',.08,,,[3,33]],['Сланец','#4a5058',.1,,,[3,48]],
+  ['Пемза','#a89a80',.12,,,[3,5]],['Серый гранит','#9a9a98',.12,'ore','#6a6a68',[3,41]],['Пятнистый гранит','#c8908a',.12,'ore','#8a5a54',[3,39]],['Мшистый камень','#7a7a78',.14,'ore','#4a8a32',[3,6]],
+  ['Мшистый кирпич','#7a7a78',.1,'brick',,[10,6]],['Глина','#a0a8b8',.05,,,[2,9]],['Терракота','#b86a48',.05,,,[2,10]],['Тёмная терракота','#6a3a2a',.05,,,[2,45]],
+  ['Перегной','#3a2a1a',.2,,,[2,6]],['Лесной мох','#4a8a32',.2,,,[6,6]],['Солома','#d8c060',.15,'stripe','#b09a40',[301,301]],['Бамбуковые доски','#c8b860',.08,'plank','#9a8a40',[4,38]],
+  ['Берёзовые доски','#e0d8b8',.08,'plank','#b0a888',[4,8]],['Сосновые доски','#6a4a2a',.08,'plank','#4a321a',[4,6]],['Черепица','#a8402a',.08,'sbrick',,[10,47]],
+  ['Асфальт','#2e2e32',.1,,,[13,48]],['Тротуарная плитка','#a0a0a0',.05,'tile','#707070',[3,13]],['Медные плиты','#c87a4a',.05,'sbrick',,[14,34]],['Позеленевшая медь','#5aa890',.08,'ore','#3a8a70',[14,42]],
+  ['Железные плиты','#c8ccd0',.04,'sbrick',,[14,14]],['Ржавое железо','#9a5a3a',.12,'ore','#c87a3a',[14,9]],['Морская галька','#3a8a8a',.1,'ore','#80e0d0',[3,9]],
+  ['Пробка','#b08858',.15,'ore','#8a6438',[7,5]],['Соль','#f4f2ee',.04,'ore','#d8d4cc',[5,8]],['Янтарь','#e89020',.05,'gem',,[15,34]],['Малахит','#2a8a5a',.08,'stripe','#1a5a3a',[17,46]],
+  ['Лазурит','#2a4ab0',.08,'ore','#e8c040',[17,44]],['Нефрит','#5ab088',.05,'gem',,[17,38]],['Обсидиановый кирпич','#1a1424',.08,'brick',,[18,10]],['Базальтовые плиты','#3a3a40',.08,'sbrick',,[XB.basalt,12]],
+  ['Галька','#9a9488',.14,'cobble',,[13,5]],['Ракушечник','#e0d0b0',.1,'ore','#fff4e0',[5,33]],['Кварцевые плиты','#ece8e0',.04,'sbrick',,[16,12]],
+  ['Зелёный мрамор','#3a7a5a',.06,'stripe','#c8e8d8',[3,46]],['Чёрный мрамор','#202024',.06,'stripe','#e0e0e0',[3,48]]].forEach(b=>{if(!had.has(b[0])){had.add(b[0]);NEWB4.push(b)}})}
+const NB3=bid(EX.length);NEWB4.forEach(([n,c,dt,pat,c2])=>EX.push(pat?[c,dt,pat,c2]:[c,dt]));NEWB4.forEach((b,i)=>{if(b[6])GLOWB.add(NB3+i)});
 // door style per biome: frame, panel, pattern colour, pattern, window glass
 const DSTY={meadow:['#6a4a2a','#a9834d',null,'','#a8d4f2'],forest:['#33200f','#4a2f19','#8edb5a','leaf','#a8d4f2'],autumn:['#6b4a2a','#b8602f','#c0392b','leaf','#f0c060'],
  jungle:['#4a321a','#c8b84a','#3a8a3a','leaf','#a8e0a0'],desert:['#a89c68','#d4c28a','#d8702a','zig','#f7e6b0'],snow:['#5a3a22','#6b4a2a','#ffffff','flake','#9cc8ee'],
@@ -96,7 +124,7 @@ function bpat(B,x,y,c,k){const a=B.ac?C3(B.ac):c;switch(B.pat){
 function tpx(t,x,y,c,k){const i=((Math.floor(t/COLS)*TS+y)*at.width+(t%COLS)*TS+x)*4;for(let j=0;j<3;j++)DD[i+j]=Math.max(0,Math.min(255,c[j]*k));DD[i+3]=255}
 const bevel=(x,y,w,h)=>x===0||y===0?1.18:x===w-1||y===h-1?.72:1;
 function kindOf(t){if(t<NT0)return['gtop','gside','dirt','stone','plank','sand','leaves','bark','ltop','water','snow'][t];
- const i=t-NT0,e=EX[i],id=10+i;
+ const i=t-NT0,e=EX[i],id=bid(i);
  if(id===XB.ice||id===21)return'ice';if(id===XB.cloud)return'cloud';if(id===XB.ntrunk||id===XB.strunk||id===XB.ftrunk)return'bark';if(id===XB.cheese)return'cheese';
  if([XB.cleaf,XB.aleaf1,XB.aleaf2,XB.nleaf1,XB.nleaf2,XB.sleaf,XB.fleaf,XB.fleaf2].includes(id))return'leaves';if(id===XB.cactus)return'cactus';
  if(e[2])return e[2];if(id===13)return'gravel';if(id===18)return'obsid';if([14,15,17,60,61,62,63].includes(id))return'gem';
@@ -172,8 +200,8 @@ function paint(t){tsd=t*7+3;const kd=kindOf(t),e=t>=NT0?EX[t-NT0]:null,base=C3(T
    if(x>=5&&x<=11&&y>=9&&y<=24&&x-5<=(y-9)*.5+3){c=C3('#b8bcc0');k=1+(x===5?.15:0)-(y===24?.2:0);if(x===5&&(y&1))k=.6}// saw
    if(x>=6&&x<=10&&y>=6&&y<=9){c=C3('#6a3a1a');k=.9}
    if(x>=21&&x<=22&&y>=10&&y<=26){c=C3('#7a4a24');k=.95}if(x>=17&&x<=26&&y>=7&&y<=10){c=C3('#5a5a60');k=y===7?1.2:.85}break}// hammer
-  case'bedS':{const B=BEDI[t-NT0+10]||{},fr=C3(B.fr||'#7a5230');if(y<17){c=base;k=.88+.12*n+(r-.5)*.06;[c,k]=bpat(B,x,y,c,k);if(y===16)k=.7;if(y<2){c=C3('#f0ece4');k=.95}}else{c=fr;k=.86+.1*Math.sin(x*1.3+pn(x,y,4)*5)+(r-.5)*.06;if(y===17)k=.6;if(x<3||x>28){c=mixc(fr,[0,0,0],.3);k=.9}}break}
-  case'bedT':{const B=BEDI[t-NT0+10]||{};if(y<10){c=C3('#f2eee6');k=.9+.1*fb(x,y,2)-(y===9?.25:0);if(x<3||x>28)k*=.85}else{c=base;k=.86+.12*n+.06*Math.sin(x*.9)+(r-.5)*.05;[c,k]=bpat(B,x,y,c,k);if(y===10)k=.8;if(Math.abs(y-14)<1)k*=1.12}if(x===0||x===31||y===0||y===31)k*=.7;break}
+  case'bedS':{const B=BEDI[bid(t-NT0)]||{},fr=C3(B.fr||'#7a5230');if(y<17){c=base;k=.88+.12*n+(r-.5)*.06;[c,k]=bpat(B,x,y,c,k);if(y===16)k=.7;if(y<2){c=C3('#f0ece4');k=.95}}else{c=fr;k=.86+.1*Math.sin(x*1.3+pn(x,y,4)*5)+(r-.5)*.06;if(y===17)k=.6;if(x<3||x>28){c=mixc(fr,[0,0,0],.3);k=.9}}break}
+  case'bedT':{const B=BEDI[bid(t-NT0)]||{};if(y<10){c=C3('#f2eee6');k=.9+.1*fb(x,y,2)-(y===9?.25:0);if(x<3||x>28)k*=.85}else{c=base;k=.86+.12*n+.06*Math.sin(x*.9)+(r-.5)*.05;[c,k]=bpat(B,x,y,c,k);if(y===10)k=.8;if(Math.abs(y-14)<1)k*=1.12}if(x===0||x===31||y===0||y===31)k*=.7;break}
   case'cropY':case'cropR':{al=0;const ripe=kd==='cropR',st=x%5,col=Math.floor(x/5),top=4+Math.floor(th2(col,5)*8);
    if((st===1||st===2&&th2(col,9)>.5)&&y>=top){al=255;c=ripe?C3('#c8a040'):C3('#4a9a32');k=.8+.3*r-(y>28?.2:0)}
    if(ripe&&y>=top-5&&y<top+4&&st<3){al=255;c=C3('#e0c060');k=.8+.4*th2(x,y)-((y-top)&1?.15:0)}// ears of grain
@@ -211,6 +239,6 @@ const cropTile=(x,z,ripe)=>CT0+(CROPI[colInfo(x,z).b]||0)*2+ripe;
 g.putImageData(ID,0,0);
 const tex=new THREE.CanvasTexture(at);tex.magFilter=tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;
 const TILES={1:[0,1,2],2:[2,2,2],3:[3,3,3],4:[4,4,4],5:[5,5,5],6:[6,6,6],7:[8,7,8],8:[10,10,2],9:[9,9,9]};
-EX.forEach((e,i)=>TILES[10+i]=[NT0+i,NT0+i,NT0+i]);
+EX.forEach((e,i)=>TILES[bid(i)]=[NT0+i,NT0+i,NT0+i]);
 {const T=id=>NT0+id-10;TILES[XB.chest]=[T(XB.chestT),T(XB.chest),T(XB.chestT)];TILES[XB.bench]=[T(XB.benchT),T(XB.bench),4];TILES[XB.bed]=[T(XB.bedT),T(XB.bed),4];BEDV.forEach(([b])=>TILES[BEDOF[b]]=[T(BEDOF[b+'T']),T(BEDOF[b]),4]);
  TILES[XB.chip]=[T(XB.chipT),T(XB.chip),T(XB.chipT)];TILES[XB.cap]=[T(XB.capT),T(XB.cap),T(XB.capT)];TILES[XB.fan]=[T(XB.fan),T(XB.case),T(XB.case)];TILES[XB.ram]=[T(XB.chipT),T(XB.ram),T(XB.chipT)];CAKE.forEach((t,k)=>TILES[t]=[KT0+k,T(t),T(t)])}

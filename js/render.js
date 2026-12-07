@@ -98,7 +98,7 @@ function snd(f,d){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=
 function burst(x,y,z,t){snd(130,.12);const col=TD[TILES[t][1]][0];for(let i=0;i<14;i++){const m=new THREE.Mesh(pg,new THREE.MeshLambertMaterial({color:col}));m.position.set(x+rnd(),y+rnd(),z+rnd());m.v=new THREE.Vector3((rnd()-.5)*4,rnd()*4,(rnd()-.5)*4);m.life=.7;scene.add(m);parts.push(m)}}
 const items=[];
 const ITEMC={300:'#8a4a22',301:'#b8a050',302:'#c8843a'};
-function drop(x,y,z,t,n=1,v){const m=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,.25),new THREE.MeshLambertMaterial({color:isEgg(t)?MOBS[eggMob(t)][6]:t>=300?ITEMC[t]:TD[TILES[t][1]][0]}));m.castShadow=true;m.position.set(x,y,z);if(n>1)m.scale.setScalar(1.4);scene.add(m);items.push({m,t,n,v:v||new THREE.Vector3((rnd()-.5)*2,3,(rnd()-.5)*2),age:v?-1.5:0})}
+function drop(x,y,z,t,n=1,v){const m=new THREE.Mesh(new THREE.BoxGeometry(.25,.25,.25),new THREE.MeshLambertMaterial({color:isEgg(t)?MOBS[eggMob(t)][6]:!isBlk(t)?ITEMC[t]:TD[TILES[t][1]][0]}));m.castShadow=true;m.position.set(x,y,z);if(n>1)m.scale.setScalar(1.4);scene.add(m);items.push({m,t,n,v:v||new THREE.Vector3((rnd()-.5)*2,3,(rnd()-.5)*2),age:v?-1.5:0})}
 function give(t){let i=HB.findIndex((h,k)=>h===t&&CNT[k]<64);if(i<0)i=HB.indexOf(0);if(i<0)return false;HB[i]=t;CNT[i]++;refresh(i);return true}
 function updItems(dt){for(let i=items.length-1;i>=0;i--){const o=items[i],m=o.m;o.age+=dt;
  const dx=p.x-m.position.x,dy=p.y+.8-m.position.y,dz=p.z-m.position.z,dd=Math.hypot(dx,dy,dz);

@@ -101,5 +101,5 @@ NM.forEach(m=>MOBS.push([m.n,0,0,0,0,0,col0(m.c),col0(m.a),m.ev?1:0,m.sp||1.2,m.
 // each biome's new animals (a) and monsters (m)
 const BNEW={};NM.forEach((m,j)=>{const o=BNEW[m.b]||(BNEW[m.b]={a:[],m:[]});o[m.ev?'m':'a'].push(40+j)});
 // mob eggs: 1000+i (old saves used 200+i: they are moved on load). Blocks may use ids up to 255, 300-999 are items
-const eggId=i=>1000+i,isEgg=t=>t>=1000,eggMob=t=>t-1000;
+const eggId=i=>1000+i,isEgg=t=>t>=1000&&t<2000,eggMob=t=>t-1000;
 const EGG=MOBS.map(m=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle=m[6];x.beginPath();x.ellipse(16,18,10,13,0,0,7);x.fill();x.fillStyle=m[7];[[12,12],[20,17],[13,23],[19,9]].forEach(([a,b])=>x.fillRect(a,b,5,5));return c.toDataURL()});
