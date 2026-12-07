@@ -138,7 +138,10 @@ function vill(gx,gz){const k=gx+','+gz+','+WO+','+BS+BF+(HM?HM.b:'')+PC+MG;if(VC
     // door faces the road: 0 west(-x) 1 east(+x) 2 north(-z) 3 south(+z)
     const door=alongX?(side*pz>0?2:3):(side*px>0?0:1);
     v.lots.push({type,x0,z0,W,D,door,h:colInfo(cx,cz).h,seed:R()});v.spots.push([x+dx*d,z+dz*d])}});
-   v.spots.push([x+3,z+3])}}
+   v.spots.push([x+3,z+3]);
+   // Manglisi village (newer worlds): a street of fenced yards like Alice's photo, see buildDacha
+   if(c.b==='manglisi'&&MG>=2){v.kind='dacha';v.lots=[0,1,2,3,4,5].map(()=>({type:'dacha'}));
+    v.spots=[[x,z],[x-24,z-6],[x-4,z-6],[x+21,z-10],[x-16,z+10],[x+4,z+10],[x+24,z+10]]}}}
  VCACHE.set(k,v);return v}
 const nearVillage=(X,Z)=>{const v=vill(Math.floor(X/VC),Math.floor(Z/VC));return v&&Math.abs(X-v.x)<VR_&&Math.abs(Z-v.z)<VR_};
 // every biome builds its village from its own blocks (roof can be a list: one per row)
@@ -168,7 +171,7 @@ const rf=(M,u)=>Array.isArray(M.roof)?M.roof[u%M.roof.length]:M.roof;
 // level a rectangle to height h: fill below with dirt, grass on top, clear above
 function levelPad(x0,z0,W,D,h,top){for(let X=x0;X<x0+W;X++)for(let Z=z0;Z<z0+D;Z++){const th=colInfo(X,Z).h;
  for(let y=Math.min(th,h-1);y<h;y++)setB(X,y,Z,top===1?2:top,1);setB(X,h,Z,top,1);for(let y=h+1;y<=h+16;y++)setB(X,y,Z,0,1)}}
-function buildVillage(v){const M=villageMats(v.b);M.bed=BEDOF[v.b]||XB.bed;const top=M.top;
+function buildVillage(v){if(v.kind==='dacha')return buildDacha(v);const M=villageMats(v.b);M.bed=BEDOF[v.b]||XB.bed;const top=M.top;
  const gtop=(X,Z)=>{let h=colInfo(X,Z).h;return h};
  // roads (3 wide, gravel with cobble edges) following the ground
  [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dz],a)=>{for(let d=0;d<=v.len[a];d++)for(let w=-1;w<=1;w++){const X=v.x+dx*d+(-dz)*w,Z=v.z+dz*d+dx*w,h=gtop(X,Z);if(h<SEA)continue;
@@ -272,5 +275,62 @@ function houseLot(L,M,top){const{x0,z0,W,D,h,door,type}=L,two=type==='big'&&L.se
   if(two){// upstairs bed: in a corner away from the hole and the chimney
    const c=[[len-2,wid-2],[1,wid-2],[len-2,1],[1,1]].find(([i,j])=>!hole.has(K(i,j))&&!busy.has(K(i,j)))||[len-2,wid-2];
    const[b2X,b2Z]=at_(c[0],c[1]);setB(b2X,h+5,b2Z,M.bed,1)}}}
+// ---- Manglisi village (from Alice's photo): grandpa Arshak's yard - a small grey plaster house with a red roof and a two-storey
+// cinder block house with a brown roof and outside stairs, a garden in front and a bare tree; next door a flat-roofed house with a pool,
+// across the road houses with blue, green and yellow roofs. Every yard has a wire fence on dark posts.
+const NBN=n=>{for(const[a,b]of[[NEWB4,NB3],[NEWB3,NB2],[NEWB2,NB1],[NEWB,NB0]]){const i=a.findIndex(x=>x[0]===n);if(i>=0)return b+i}return 3};
+// a house with its gable to the street: W along x, D along z; fz: the front wall faces -z (-1) or +z (1)
+// o.fw: windows in the front wall (x offsets), o.door: door x offset, o.vents: 3 dark holes under the roof
+function dHouse(x0,z0,W,D,fz,o){const S=(i,y,j,t)=>setB(x0+i,o.h+y,z0+j,t,1),HW=o.two?7:4,fj=fz>0?D-1:0,bj=fz>0?1:D-2,di=o.door??(W>>1),win=o.win;
+ for(let i=0;i<W;i++)for(let j=0;j<D;j++){const eI=i===0||i===W-1,eJ=j===0||j===D-1,e=eI||eJ;S(i,0,j,e?o.wall:o.floor);
+  for(let y=1;y<=HW;y++)S(i,y,j,e?(o.two&&y===4?o.belt||o.wall:o.wall):0);if(o.two&&!e)S(i,4,j,o.floor);
+  const rows=o.two?[2,3,5,6]:[2,3];
+  if(eI&&!eJ&&j%3===1)rows.forEach(y=>S(i,y,j,win));// side windows
+  if(j===fj&&!eI&&(o.fw||[]).includes(i))rows.forEach(y=>S(i,y,j,win));
+  if(j===fj&&!eI&&o.two&&(o.fw2||[]).includes(i))[5,6].forEach(y=>S(i,y,j,win));
+  if(j!==fj&&eJ&&i===(W>>1))rows.forEach(y=>S(i,y,j,win))}// back window
+ S(di,1,fj,XB.door);S(di,2,fj,XB.door);S(W>>1,HW,D>>1,LAMP);if(o.two)S(W>>1,3,D>>1,LAMP);
+ S(1,1,bj,o.bed);S(W-2,1,bj,XB.chest);if(o.two){S(1,5,bj,o.bed);S(W-2,5,bj,XB.bench)}
+ if(o.flat){for(let i=-1;i<=W;i++)for(let j=-1;j<=D;j++){S(i,HW+1,j,o.roof);if(i<0||i===W||j<0||j===D)S(i,HW+2,j,o.roof)}}// flat roof with a low rim
+ else for(let i=-1;i<=W;i++)for(let j=-1;j<=D;j++){const up=Math.min(i+1,W-i),yy=HW+up;S(i,yy,j,o.roof);
+  if((j===0||j===D-1)&&i>=0&&i<W)for(let y=HW+1;y<yy;y++)S(i,y,j,y===yy-1?o.trim:o.gable||o.wall);// gable with a wooden edge under the roof
+  if(j>0&&j<D-1&&i>0&&i<W-1)for(let y=HW+1;y<yy;y++)S(i,y,j,0)}
+ if(o.vents&&!o.flat)for(const i of[(W>>1)-1,W>>1,(W>>1)+1])S(i,HW+1,fj,98);
+ if(o.stair){// stairs outside on the right (east) wall, from the front up to a door on the upper floor
+  for(let k=1;k<=5;k++){const j=fj-fz*(k-1),t=Math.min(k,4);for(let y=1;y<=t;y++)S(W,y,j,o.step);for(let y=t+1;y<=t+2;y++)S(W,y,j,0)}
+  const lj=fj-fz*4;S(W-1,5,lj,XB.door);S(W-1,6,lj,XB.door)}}
+// a wire fence around a yard, with a 2-wide gate at x = gate
+function dFence(px,pz,PW,PD,h,road,gates){for(let i=0;i<PW;i++)for(let j=0;j<PD;j++){if(i>0&&i<PW-1&&j>0&&j<PD-1)continue;const X=px+i,Z=pz+j;
+ if(Z===road&&gates.some(g=>X===g||X===g+1))continue;const post=(j===0||j===PD-1)?i%3===0||i===PW-1:j%3===0;for(let y=1;y<=2;y++)setB(X,h+y,Z,post?98:MESH,1)}}
+function dPath(x,from,to,h,t){const d=Math.sign(to-from)||1;for(let Z=from;;Z+=d){setB(x,h,Z,t,1);setB(x+1,h,Z,t,1);if(Z===to)break}}
+function buildDacha(v){const h=v.h,B=NBN,PATH=B('Тротуарная плитка'),CON=91,bed=BEDOF[v.b]||XB.bed,WIN=B('Окно с белой рамой');
+ const base={h,floor:4,trim:B('Сосновые доски'),step:B('Бетонная стена'),bed,win:WIN};
+ // the street: asphalt with gravel bits, grass verges
+ levelPad(v.x-31,v.z-2,63,5,h,1);for(let X=v.x-31;X<=v.x+31;X++)for(let w=-1;w<=1;w++)setB(X,h,v.z+w,w===0||hs(X*.7,w*.9+v.z)>.35?B('Асфальт'):13,1);
+ // grandpa Arshak's yard (north side, left): two houses, a concrete pad, a garden in front, a bare tree on the left
+ {const px=v.x-31,pz=v.z-17,PW=40,PD=15,road=pz+PD-1,front=road-7,gate=px+17;levelPad(px,pz,PW,PD,h,1);dFence(px,pz,PW,PD,h,road,[gate]);
+  const sx=px+6,bx=px+22;
+  dHouse(sx,front-5,7,6,1,Object.assign({},base,{wall:B('Светло-серая штукатурка'),roof:B('Красная металлочерепица'),fw:[1,2],door:4,vents:1}));
+  dHouse(bx,front-6,9,7,1,Object.assign({},base,{wall:B('Шлакоблок'),belt:B('Бетонная стена'),roof:B('Коричневая металлочерепица'),two:1,stair:1,fw:[6],fw2:[2,6],door:3}));
+  for(let X=sx-1;X<=bx+10;X++)setB(X,h,front+1,CON,1);// concrete pad along the front
+  dPath(gate,front+2,v.z-2,h,PATH);
+  for(let X=px+2;X<px+PW-2;X++){if(X>=gate-1&&X<=gate+2)continue;for(let Z=front+3;Z<=road-2;Z++){const row=(Z-front)%2;setB(X,h,Z,row?SOIL:2,1);setB(X,h+1,Z,row&&(X+Z)%5?XB.wheat:0,1)}}// garden beds
+  const tx=px+2,tz=pz+6;for(let y=1;y<=6;y++)setB(tx,h+y,tz,7,1);// bare tree: a trunk and branches, no leaves
+  [[1,4,0],[2,5,0],[-1,5,1],[0,6,1],[1,6,-1],[0,7,-1],[-1,7,0],[2,7,1],[3,6,0]].forEach(([a,y,b])=>setB(tx+a,h+y,tz+b,7,1));
+  setB(sx+8,h+1,front+1,B('Белая штукатурка'),1)}// a bag of cement by the door
+ // next door: a white house with a flat roof and a small pool
+ {const px=v.x+11,pz=v.z-17,PW=20,PD=15,road=pz+PD-1,hx=px+2,front=road-3,gate=hx+3;levelPad(px,pz,PW,PD,h,1);dFence(px,pz,PW,PD,h,road,[gate]);
+  dHouse(hx,front-5,8,6,1,Object.assign({},base,{wall:B('Белая штукатурка'),roof:B('Светло-серая штукатурка'),flat:1,fw:[1,6],door:3}));
+  dPath(gate,front+1,v.z-2,h,PATH);
+  const qx=px+12,qz=pz+3;for(let i=-1;i<=5;i++)for(let j=-1;j<=7;j++){const ring=i<0||i>4||j<0||j>6;for(let y=-2;y<=0;y++)setB(qx+i,h+y,qz+j,ring||y===-2?B('Голубая плитка'):9,1)}}// pool 5x7, 2 deep
+ // across the road: blue, green and yellow roofs
+ [[B('Синяя металлочерепица'),B('Белый сайдинг'),0],[B('Зелёная металлочерепица'),B('Светло-серая штукатурка'),1],[B('Жёлтая металлочерепица'),B('Голубой сайдинг'),0]].forEach(([roof,wall,two],n)=>{
+  const px=v.x-31+n*21,pz=v.z+3,PW=20,PD=15,road=pz,hx=px+3,W=two?9:7,front=road+3,gate=hx+(W>>1);levelPad(px,pz,PW,PD,h,1);dFence(px,pz,PW,PD,h,road,[gate]);
+  dHouse(hx,front,W,two?7:6,-1,Object.assign({},base,{wall,roof,two,stair:two,fw:[1,W-2],fw2:[1,W-2],door:W>>1}));
+  dPath(gate,front-1,v.z+2,h,PATH);
+  if(n===2){const tx=px+15,tz=pz+8;for(let y=1;y<=3;y++)setB(tx,h+y,tz,7,1);// an apple tree
+   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let y=3;y<=5;y++){if(!a&&!b&&y<4||y===5&&a&&b)continue;setB(tx+a,h+y,tz+b,XB.fruitlf,1)}}
+  else for(let i=0;i<3;i++)for(let j=0;j<6;j++){const X=px+14+i,Z=pz+5+j;setB(X,h,Z,SOIL,1);setB(X,h+1,Z,i===1?0:XB.wheat,1)}});// a vegetable bed
+ return true}
 // start a fresh world: forget all chunks and meshes
 function genWorld(){CH.clear();lcx=lcz=1e9;lc=null;for(const k in chunks){chunks[k].forEach(m=>{scene.remove(m);m.geometry.dispose()});delete chunks[k]}}

@@ -83,8 +83,15 @@ const NEWB4=[];{
   ['Пробка','#b08858',.15,'ore','#8a6438',[7,5]],['Соль','#f4f2ee',.04,'ore','#d8d4cc',[5,8]],['Янтарь','#e89020',.05,'gem',,[15,34]],['Малахит','#2a8a5a',.08,'stripe','#1a5a3a',[17,46]],
   ['Лазурит','#2a4ab0',.08,'ore','#e8c040',[17,44]],['Нефрит','#5ab088',.05,'gem',,[17,38]],['Обсидиановый кирпич','#1a1424',.08,'brick',,[18,10]],['Базальтовые плиты','#3a3a40',.08,'sbrick',,[XB.basalt,12]],
   ['Галька','#9a9488',.14,'cobble',,[13,5]],['Ракушечник','#e0d0b0',.1,'ore','#fff4e0',[5,33]],['Кварцевые плиты','#ece8e0',.04,'sbrick',,[16,12]],
-  ['Зелёный мрамор','#3a7a5a',.06,'stripe','#c8e8d8',[3,46]],['Чёрный мрамор','#202024',.06,'stripe','#e0e0e0',[3,48]]].forEach(b=>{if(!had.has(b[0])){had.add(b[0]);NEWB4.push(b)}})}
-const NB3=bid(EX.length);NEWB4.forEach(([n,c,dt,pat,c2])=>EX.push(pat?[c,dt,pat,c2]:[c,dt]));NEWB4.forEach((b,i)=>{if(b[6])GLOWB.add(NB3+i)});
+  ['Зелёный мрамор','#3a7a5a',.06,'stripe','#c8e8d8',[3,46]],['Чёрный мрамор','#202024',.06,'stripe','#e0e0e0',[3,48]]].forEach(b=>{if(!had.has(b[0])){had.add(b[0]);NEWB4.push(b)}});
+ // 1.25: real house materials (from Alice's photo of Manglisi): metal roofs and siding in every colour, cinder blocks, windows with frames
+ CL.forEach(c=>NEWB4.push([c[1]+' металлочерепица',c[3],.03,'roofm',c[4],[12,c[5]]]));
+ CL.forEach(c=>NEWB4.push([c[0]+' сайдинг',c[3],.02,'siding',c[4],[4,c[5]]]));
+ [['Шлакоблок','#9a9890',.08,'brick','#7a7872',[11,40]],['Тёмный шлакоблок','#6e6c68',.08,'brick','#55534f',[11,48]],['Бетонная стена','#a4a49e',.05,'sbrick',,[3,41]],
+  ['Окно с белой рамой','#b8dcf4',.02,'win','#f4f4f0',[21,33]],['Окно с коричневой рамой','#b8dcf4',.02,'win','#5a3a22',[21,45]],['Окно с чёрной рамой','#b8dcf4',.02,'win','#26262a',[21,48]],
+  ['Стеклянная стена','#b8dcf4',.02,'win','#9aa0a8',[21,40]]].forEach(b=>NEWB4.push(b))}
+NEWB4.push(['Сетка-рабица','#3a3e44',.02,'mesh','#a8b0b8',[21,48]]);// see-through wire fence
+const NB3=bid(EX.length);NEWB4.forEach(([n,c,dt,pat,c2])=>EX.push(pat?[c,dt,pat,c2]:[c,dt]));NEWB4.forEach((b,i)=>{if(b[6])GLOWB.add(NB3+i)});const MESH=NB3+NEWB4.findIndex(b=>b[3]==='mesh');NEWB4.forEach((b,i)=>{if(b[3]==='mesh'||b[3]==='win')SEE[NB3+i]=1});
 // door style per biome: frame, panel, pattern colour, pattern, window glass
 const DSTY={meadow:['#6a4a2a','#a9834d',null,'','#a8d4f2'],forest:['#33200f','#4a2f19','#8edb5a','leaf','#a8d4f2'],autumn:['#6b4a2a','#b8602f','#c0392b','leaf','#f0c060'],
  jungle:['#4a321a','#c8b84a','#3a8a3a','leaf','#a8e0a0'],desert:['#a89c68','#d4c28a','#d8702a','zig','#f7e6b0'],snow:['#5a3a22','#6b4a2a','#ffffff','flake','#9cc8ee'],
@@ -92,7 +99,7 @@ const DSTY={meadow:['#6a4a2a','#a9834d',null,'','#a8d4f2'],forest:['#33200f','#4
  crystal:['#a678a6','#5fd0f0','#ffffff','spark','#d9a6ff'],neon:['#1a1030','#3a2a5a','#30f0e0','grid','#ff40d0'],rainbow:['#f2f2f2','#e04040',null,'rainbow','#ffffff'],
  cloud:['#a8d4f2','#ffffff','#c8d8f0','dots','#f8d040'],computer:['#3a3d44','#202430','#40ff80','grid','#2a6ad8'],mushroom:['#ece4d4','#c8302a','#f4f0e8','dots','#d8c8e8'],
  icecream:['#d8a050','#f5a8b8','#ffffff','dots','#a8e8c8'],sakura:['#5a3a3a','#7a2f4f','#f4a8c8','dots','#ffd1ea'],lava:['#2a2426','#3a3034','#ff7020','zig','#ffc030'],
- fruit:['#7a502a','#c8b84a','#e02828','dots','#a8d4f2'],manglisi:['#3a2414','#6b3a1f','#c8a040','grid','#a8d4f2']},DKEYS=Object.keys(DSTY);
+ fruit:['#7a502a','#c8b84a','#e02828','dots','#a8d4f2'],manglisi:['#3e4248','#7a7e84',null,'','#a8d4f2']},DKEYS=Object.keys(DSTY);
 const isDoor=t=>t===XB.door||t===XB.dooro;
 SEE[21]=1;BEDS.forEach(t=>SEE[t]=3);SEE[XB.wheatY]=SEE[XB.wheat]=2;SEE[XB.bed]=3;NOSOL[XB.wheatY]=NOSOL[XB.wheat]=1;NOSOL[XB.dooro]=1;SEE[XB.dooro]=1;NOSOL[XB.torch]=1;NOSOL[XB.lava]=1;SEE[XB.torch]=1;CAKE.forEach(t=>SEE[t]=3);// a cake is a low block, like a bed
 const HIDE=new Set([XB.dooro,XB.chipT,XB.capT,XB.chestT,XB.benchT,XB.bedT,XB.wheatY,...BEDV.map(b=>BEDOF[b[0]+'T'])]);// picture-only tiles and young wheat: not in the blocks menu
@@ -188,6 +195,10 @@ function paint(t){tsd=t*7+3;const kd=kindOf(t),e=t>=NT0?EX[t-NT0]:null,base=C3(T
   case'case':k=.9+.08*n+(r-.5)*.04;if(y>=8&&y<=24&&x>=6&&x<=25&&y%4<2)k=.4;if(x<1||y<1||x>30||y>30)k=1.2;break;
   case'led':k=1.15+.1*pn(x,y,2);if(Math.hypot(x-15.5,y-15.5)<6)k=1.4;if(x<3||y<3||x>28||y>28){c=C3('#202020');k=1}break;
   case'screen':c=base;k=1.08+(r-.5)*.04+(y/TS)*.1;if(y%5===2&&x>5&&x<6+((y*7)%18)+4){c=C3('#c8f0ff');k=1.15}if(y===27&&x>5&&x<10){c=C3('#ffffff');k=1.2}if(x<3||y<3||x>28||y>28){c=C3('#1a1a1e');k=1}break;
+  case'roofm':{const u=(x&7)/8,s=y%11;k=.88+.14*Math.cos(u*6.283)+(r-.5)*.04+.03*n;if(s===10){c=alt;k=.85}else if(s===0)k*=1.12;break}// metal roof: ribs and steps
+  case'siding':{const wy=y%6;k=.95+.03*n+(r-.5)*.03+(wy===0?.1:0)-(wy===5?.24:0);break}// boards that overlap
+  case'win':{const fr=x<3||y<3||x>28||y>28||Math.abs(x-15.5)<1.2;if(fr){c=alt;k=.92+.1*r-(x===2||y===2||x===29||y===29?.15:0)}else{al=110;k=1+((x+y)%19<3?.25:0)+(y/TS)*.1}break}// frame, middle bar, glass you see through
+  case'mesh':{al=0;if(((x+y)&7)===0||((x-y+64)&7)===0){al=255;c=alt;k=.8+.3*r}break}// chain-link: diagonal wires, holes between
   case'concrete':k=.97+.04*(r-.5)+.04*(n-.5);break;
   case'gem':{const b=bevel(x,y,TS,TS),b2=x<3||y<3||x>TS-4||y>TS-4;k=(.9+.12*n)*b*(b2&&b===1?.88:1);if(((x+y)>>2)%8===3)k*=1.12;if(th2(x,y+1)>.97)k=1.35;break}
   case'obsid':k=.8+.5*n;if(pn(x,y,5)>.68)c=mixc(base,C3('#6a3aa0'),.6);break;

@@ -55,7 +55,7 @@ const BIOMES=[['meadow','🌼 Луг'],['forest','🌳 Лес'],['autumn','🍁 
  document.getElementById('wqNo').onclick=()=>{if(st==='bio'){pick=null;show('mob')}else{rm=[];make()}};
  wq.onclick=e=>{if(e.target===wq)wq.style.display='none'}}
 function newWorld(bf,bn,rm){curW=WLIST.reduce((a,w)=>Math.max(a,w.id),0)+1;
- WO=Math.random()*400;BS=3;BF='';PC=1;MG=1;HM=bf?{b:bf,x:8,z:8}:null;WS=wsNew({rm});seed=1+Math.floor(Math.random()*2e9);clearLive();genWorld();
+ WO=Math.random()*400;BS=3;BF='';PC=1;MG=2;HM=bf?{b:bf,x:8,z:8}:null;WS=wsNew({rm});seed=1+Math.floor(Math.random()*2e9);clearLive();genWorld();
  HB.fill(0);CNT.fill(0);for(let i=0;i<9;i++)refresh(i);
  CHESTS={};bedPt=null;spawnPt(bf);wSpawn=[p.x,p.z];yaw=pitch=0;hp=food=20;dead=false;fly=false;document.body.classList.remove("fly");shownStats="";tod=PER*.12;
  saveGame();play();say('🌍 Новый мир создан!'+(bn?' Ты в биоме: '+bn:'')+(rm&&rm.length?' Убрано мобов: '+rm.length:''))}
