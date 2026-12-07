@@ -73,7 +73,9 @@ const GLK={snow:{ir:['#e8f0f8','wool'],dk:['#b8d0e8','skin'],vn:['#9cc8ee','skin
  lava:{ir:['#3a3030','bone'],dk:['#2a2222','bone'],vn:mGlo('#ff7020'),eye:'#ffd040'},
  fruit:{ir:['#3a9a2a','stripe','#1e6a1a'],dk:['#ff5060','skin'],vn:['#f0d040','skin']},
  beach:{ir:['#e8d8a8','bone'],dk:['#c8b888','bone'],vn:['#f08a9a','spots','#ffffff']}};
-function buildMob(i,bio){const g=new THREE.Group(),legs=[],arms=[],lids=[],wings=[],S=i<6||i===10?1.3:i>=40&&i<999?NM[i-40].sz||1:1;let r=.5,hh=1,tgt=g,hp=[0,0,0],headG=null,tailG=null;
+// VVAR: a special villager to build next: 'bald' grown-up, or a little girl with 'curly' or 'straight' hair
+let VVAR='';
+function buildMob(i,bio){const g=new THREE.Group(),legs=[],arms=[],lids=[],wings=[],S=i<6||i===10?1.3:i>=40&&i<999?NM[i-40].sz||1:i===9&&(VVAR==='curly'||VVAR==='straight')?.62:1;let r=.5,hh=1,tgt=g,hp=[0,0,0],headG=null,tailG=null;
  const M_=c=>typeof c==='string'?mat(c):Array.isArray(c)?mat(c[0],c[1],c[2]):c;
  // grp: following boxes go into a group that turns around (x,y,z) - used for heads and tails
  const grp=(x,y,z)=>{const h=new THREE.Group();h.position.set(x*S,y*S,z*S);g.add(h);tgt=h;hp=[x,y,z];return h},ung=()=>{tgt=g;hp=[0,0,0]};
@@ -170,7 +172,9 @@ function buildMob(i,bio){const g=new THREE.Group(),legs=[],arms=[],lids=[],wings
   r=.7;hh=.95}
  else if(i===9){// villager: one of four jobs, each with its own clothes
   let job=Math.floor(rnd()*4),SK=['#e8b890','#c89068','#8a5a3a','#f0c8a8'][Math.floor(rnd()*4)],HR=['#3a2414','#6a4022','#c8a060','#222222','#9a9a9a'][Math.floor(rnd()*5)],IR=['#3a6a3a','#2a4a8a','#5a3a1a'][Math.floor(rnd()*3)];
-  let J=[{rb:'#7a5232',tr:'#5a3a1e',ap:'#c8b070'},{rb:'#e6e0d0',tr:'#a02828',ap:null},{rb:'#3a3a3e',tr:'#222226',ap:'#7a4a24'},{rb:'#6a3a8a',tr:'#d8b840',ap:null}][job];const VV=VLK[bio];if(VV){J=VV;job=-1;if(VV.sk)SK=VV.sk}const RB=[J.rb,J.tx||'cloth',J.tx2];
+  let J=[{rb:'#7a5232',tr:'#5a3a1e',ap:'#c8b070'},{rb:'#e6e0d0',tr:'#a02828',ap:null},{rb:'#3a3a3e',tr:'#222226',ap:'#7a4a24'},{rb:'#6a3a8a',tr:'#d8b840',ap:null}][job];const VV=VLK[bio],vk=VVAR;if(VV){J=VV;job=-1;if(VV.sk)SK=VV.sk}
+  if(vk==='curly'||vk==='straight'){J=vk==='curly'?{rb:'#f070a8',tr:'#ffffff',ap:null}:{rb:'#70b8f0',tr:'#ffe060',ap:null};job=-1;SK='#f0c8a8';HR=vk==='curly'?'#3a2414':'#7a4a24'}// little girls in bright dresses
+  if(vk==='bald')job=-1;const RB=[J.rb,J.tx||'cloth',J.tx2];
   [-1,1].forEach(k=>{const l=limb(.17,.42,.17,['#3a2818','cloth'],k*.1,.42,0,legs);kid(l,.19,.07,.24,'#2a1a10',0,-.385,-.02)});
   // robe: wider at the hem, with a belt and a trim line
   bx(.56,.28,.36,RB,0,.52,0,1);bx(.5,.62,.32,RB,0,.97,0,1);bx(.52,.06,.34,J.tr,0,.79,0);bx(.04,.62,.02,J.tr,0,.97,-.165);
@@ -181,11 +185,16 @@ function buildMob(i,bio){const g=new THREE.Group(),legs=[],arms=[],lids=[],wings
   // head: face, big nose, brows, mouth, ears, hair
   headG=grp(0,1.37,0);bx(.42,.46,.4,[SK,'skin'],0,1.6,0,1);bx(.1,.2,.1,[new THREE.Color(SK).multiplyScalar(.88).getStyle(),'skin'],0,1.53,-.25);
   eyes(1.66,-.205,.1,.045,SK,IR);[-1,1].forEach(k=>{bx(.11,.03,.02,HR,k*.1,1.72,-.205);bx(.04,.1,.08,SK,k*.22,1.62,0)});bx(.14,.03,.02,'#6a3a2a',0,1.43,-.205);
-  bx(.44,.1,.42,[HR,'fur'],0,1.86,.01);bx(.44,.3,.06,[HR,'fur'],0,1.7,.2);
+  if(vk==='bald'){[-1,1].forEach(k=>bx(.04,.12,.26,['#b8b8b8','fur'],k*.215,1.66,.06));bx(.44,.12,.04,['#b8b8b8','fur'],0,1.62,.2);bx(.2,.04,.03,'#8a8a8a',0,1.48,-.215)}// bald: a shiny top, grey hair around the back, a moustache
+  else if(vk==='curly'){[[-.18,1.86,0],[0,1.9,-.04],[.18,1.86,0],[0,1.88,.14],[-.25,1.72,.06],[.25,1.72,.06],[-.22,1.56,.14],[.22,1.56,.14],[-.12,1.7,.21],[.12,1.7,.21],[0,1.55,.23]].forEach(([x,y,z])=>bx(.2,.2,.2,[HR,'wool'],x,y,z));
+   [-1,1].forEach(k=>bx(.14,.12,.12,[HR,'wool'],k*.12,1.84,-.17))}// big soft curls all around
+  else if(vk==='straight'){bx(.46,.1,.44,[HR,'fur'],0,1.86,.01);bx(.46,.62,.08,[HR,'fur'],0,1.58,.21);[-1,1].forEach(k=>bx(.06,.52,.36,[HR,'fur'],k*.235,1.6,.04));
+   bx(.4,.08,.04,[HR,'fur'],0,1.79,-.21);bx(.14,.1,.06,'#ff4080',.16,1.89,-.12);bx(.05,.06,.07,'#d02060',.16,1.89,-.12)}// long straight hair, a fringe and a pink bow
+  else{bx(.44,.1,.42,[HR,'fur'],0,1.86,.01);bx(.44,.3,.06,[HR,'fur'],0,1.7,.2)}
   if(job===0){bx(.72,.04,.72,['#d8b860','cloth'],0,1.92,0);bx(.44,.14,.44,['#d8b860','cloth'],0,1.99,0);bx(.46,.04,.46,'#8a5a30',0,1.94,0)}// farmer straw hat
   if(job===1){[-1,1].forEach(k=>bx(.12,.1,.02,'#222222',k*.1,1.66,-.222));bx(.06,.02,.02,'#222222',0,1.67,-.222)}// librarian glasses
-  if(job===3)bx(.46,.08,.44,'#d8b840',0,1.93,0);if(VV&&VV.hat)VV.hat(bx);// healer golden band
-  ung();r=.35;hh=2}
+  if(job===3)bx(.46,.08,.44,'#d8b840',0,1.93,0);if(VV&&VV.hat&&!vk)VV.hat(bx);// healer golden band
+  ung();r=.35*S;hh=2*S}
  else if(i===11){// mouse (cheese land): soft grey fur, round pink ears, whiskers, long tail
   const M=['#8a7a70','fur'],PK='#e8a8b0';
   bx(.3,.24,.42,M,0,.17,0,1);bx(.26,.2,.12,M,0,.17,.24);bx(.24,.04,.34,['#d8ccc0','fur'],0,.05,0);
@@ -565,17 +574,19 @@ function buildMob(i,bio){const g=new THREE.Group(),legs=[],arms=[],lids=[],wings
    let k=.6+.4*Math.min(1,Math.max(0,v3.y/(hh*.8)));if(n3.y<-.5)k*=.7;else if(n3.y>.5)k=Math.min(1.08,k*1.1);col[q*3]=col[q*3+1]=col[q*3+2]=k}
   ge.setAttribute('color',new THREE.BufferAttribute(col,3))});
  return{g,legs,arms,lids,wings,head:headG,tail:tailG,i,r,hh,x:0,y:0,z:0,vy:0,ang:rnd()*6,tm:0,go:false,ph:0,ground:false,hc:0,bo:rnd()*4,t:0}}
-function spawnMob(i,x,y,z){if(mobs.length>=60){scene.remove(mobs[0].g);mobs.shift()}const m=buildMob(i,i===9||i===10?colInfo(Math.floor(x),Math.floor(z)).b:undefined);m.x=x;m.y=y;m.z=z;m.g.position.set(x,y,z);scene.add(m.g);mobs.push(m)}
+function spawnMob(i,x,y,z,vk){if(mobs.length>=60){scene.remove(mobs[0].g);mobs.shift()}VVAR=vk||'';const m=buildMob(i,i===9||i===10?colInfo(Math.floor(x),Math.floor(z)).b:undefined);VVAR='';m.vk=vk||'';m.x=x;m.y=y;m.z=z;m.g.position.set(x,y,z);scene.add(m.g);mobs.push(m)}
 const hitE=(px,py,pz,r,h)=>{for(let x=Math.floor(px-r);x<=Math.floor(px+r);x++)for(let y=Math.floor(py);y<=Math.floor(py+h);y++)for(let z=Math.floor(pz-r);z<=Math.floor(pz+r);z++)if(solid(x,y,z))return true;return false};
 // natural spawning: animals on grass, frogs near water, jelly on candy; at night skeletons, zombies, spiders
 let spT=0;const NAT_MAX=26,HOST_MAX=10,isNight=()=>Math.sin(tod/PER*Math.PI*2)<0;
 function natSpawn(dt){spT-=dt;if(spT>0)return;spT=1.2;
  // villages fill up with villagers (one per lot, up to 8) and get one golem guard
  {const vv=vill(Math.floor(p.x/VC),Math.floor(p.z/VC));if(vv&&Math.hypot(p.x-vv.x,p.z-vv.z)<70){
-  const near=mobs.filter(m=>(m.i===9||m.i===10)&&Math.hypot(m.x-vv.x,m.z-vv.z)<60),ng=near.filter(m=>m.i===10).length,nv=near.length-ng;
+  const near=mobs.filter(m=>(m.i===9||m.i===10)&&Math.hypot(m.x-vv.x,m.z-vv.z)<60),ng=near.filter(m=>m.i===10).length,kids=near.filter(m=>m.vk==='curly'||m.vk==='straight').length,nv=near.length-ng-kids;
   const wantG=ng<1&&!WS.rm.includes(10),wantV=nv<Math.min(8,vv.lots.length)&&!WS.rm.includes(9);
-  if(wantG||wantV){const sp=wantG?[vv.x+3,vv.z+3]:vv.spots[Math.floor(rnd()*vv.spots.length)],sx=Math.floor(sp[0]),sz=Math.floor(sp[1]);
-   let sy=H-1;while(sy>0&&!get(sx,sy,sz))sy--;if(Math.hypot(sx-p.x,sz-p.z)>4){spawnMob(wantG?10:9,sx+.5,sy+1.1,sz+.5);const m=mobs[mobs.length-1];m.nat=true;m.home=[vv.x,vv.z];return}}}}
+  // Manglisi village: one bald grown-up and two little girls (curly and straight hair) live there
+  const dv=vv.kind==='dacha'&&!WS.rm.includes(9)?['bald','curly','straight'].find(k=>!near.some(m=>m.vk===k))||'':'';
+  if(wantG||wantV||dv){const sp=wantG?[vv.x+3,vv.z+3]:vv.spots[Math.floor(rnd()*vv.spots.length)],sx=Math.floor(sp[0]),sz=Math.floor(sp[1]);
+   let sy=H-1;while(sy>0&&!get(sx,sy,sz))sy--;if(Math.hypot(sx-p.x,sz-p.z)>4){spawnMob(wantG?10:9,sx+.5,sy+1.1,sz+.5,wantG?'':dv);const m=mobs[mobs.length-1];m.nat=true;m.home=[vv.x,vv.z];return}}}}
  const a=rnd()*6.28,r=12+rnd()*24,x=Math.floor(p.x+Math.cos(a)*r),z=Math.floor(p.z+Math.sin(a)*r);
  let y=H-1;while(y>0&&!get(x,y,z))y--;const t=get(x,y,z);
  if(t===9||t===6||t===7||y>=H-3||t===XB.ice||LEAVES.has(t))return;
