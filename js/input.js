@@ -16,15 +16,15 @@ addEventListener('mousemove',e=>{if(document.pointerLockElement){yaw-=e.movement
 addEventListener('contextmenu',e=>e.preventDefault());
 // mouse buttons do nothing: on a computer T places and Y breaks
 let stickId=null,lookId=null,lx=0,ly=0;const stick=document.getElementById('stick'),knob=document.getElementById('knob');
-function setStick(t){const r=stick.getBoundingClientRect();let dx=t.clientX-(r.left+60),dy=t.clientY-(r.top+60);const m=Math.hypot(dx,dy);if(m>50){dx*=50/m;dy*=50/m}
- knob.style.left=40+dx+'px';knob.style.top=40+dy+'px';mv.x=dx/50;mv.z=dy/50}
+function setStick(t){const r=stick.getBoundingClientRect(),R=r.width*.42;let dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}
+ knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';mv.x=dx/R;mv.z=dy/R}// works for any stick size (bigger on tablets)
 stick.addEventListener('touchstart',e=>{e.preventDefault();stickId=e.changedTouches[0].identifier;setStick(e.changedTouches[0])},{passive:false});
 cv.addEventListener('touchstart',e=>{e.preventDefault();if(lookId===null){const t=e.changedTouches[0];lookId=t.identifier;lx=t.clientX;ly=t.clientY}},{passive:false});
 addEventListener('touchmove',e=>{for(const t of e.changedTouches){
  if(t.identifier===stickId)setStick(t);
  else if(t.identifier===lookId){yaw-=(t.clientX-lx)*.006*SENS;pitch=Math.max(-1.5,Math.min(1.5,pitch-(t.clientY-ly)*.006*SENS));lx=t.clientX;ly=t.clientY}}},{passive:false});
 addEventListener('touchend',e=>{for(const t of e.changedTouches){
- if(t.identifier===stickId){stickId=null;mv.x=mv.z=0;knob.style.left=knob.style.top='40px'}
+ if(t.identifier===stickId){stickId=null;mv.x=mv.z=0;knob.style.transform=''}
  if(t.identifier===lookId)lookId=null}});
 const tap=(id,fn)=>document.getElementById(id).addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();fn()},{passive:false});
 const bb=document.getElementById('bBreak');bb.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();holding=true;act('break')},{passive:false});bb.addEventListener('touchend',()=>holding=false);bb.addEventListener('touchcancel',()=>holding=false);tap('bPlace',()=>act('place'));
