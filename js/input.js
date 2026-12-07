@@ -66,7 +66,7 @@ function renderStats(){const st=document.getElementById('stats');st.style.displa
  const row=(v,f,h,e)=>{let s='';for(let i=0;i<10;i++){const u=v-i*2;s+=`<i style="background-image:url(${u>=2?f:u>=1?h:e})"></i>`}return s};
  document.getElementById('hearts').innerHTML=row(Math.ceil(hp),ICO.hF,ICO.hH,ICO.hE);
  document.getElementById('steaks').innerHTML=row(Math.ceil(food),ICO.sF,ICO.sH,ICO.sE)}
-function setMode(md){mode=md;['mBlocks','mFood','mEggs','mTools'].forEach(id=>document.getElementById(id).style.display=md==='survival'?'none':'');if(md==='survival'&&invOpen)toggleInv(false);fly=false;document.body.classList.remove('fly');fallTop=null;
+function setMode(md){mode=md;['mBlocks','mFood','mEggs','mTools','mSearch'].forEach(id=>document.getElementById(id).style.display=md==='survival'?'none':'');if(md==='survival'&&invOpen)toggleInv(false);fly=false;document.body.classList.remove('fly');fallTop=null;
  document.getElementById('mCre').classList.toggle('on',md==='creative');document.getElementById('mSur').classList.toggle('on',md==='survival');shownStats='';renderStats()}
 document.getElementById('mCre').onclick=()=>{setMode('creative');say('🎨 Режим: Креатив')};
 document.getElementById('mSur').onclick=()=>{setMode('survival');say('❤ Режим: Выживание')};

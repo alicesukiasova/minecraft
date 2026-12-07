@@ -34,7 +34,7 @@ for(let i=0;i<9;i++){const d=document.createElement('div');d.className='slot'+(i
 const menu=document.getElementById('menu'),mS=document.getElementById('mShadow');
 const dots=document.createElement('div');dots.className='slot dots';dots.textContent='⋯';dots.onpointerdown=e=>{e.stopPropagation();menu.style.display=menu.style.display==='flex'?'none':'flex'};hot.appendChild(dots);
 const mi=(id,f)=>document.getElementById(id).onclick=()=>{menu.style.display='none';f()};
-mi('mBlocks',()=>toggleInv(true,'blocks'));mi('mFood',()=>toggleInv(true,'food'));mi('mEggs',()=>toggleInv(true,'eggs'));mi('mTools',()=>toggleInv(true,'tools'));mi('mCraft',()=>toggleCraft(true));mi('mDrop',()=>{const t=HB[cur];if(!t)return;const d=new THREE.Vector3();camera.getWorldDirection(d);drop(p.x+d.x*.6,p.y+1.4,p.z+d.z*.6,t,CNT[cur],d.clone().multiplyScalar(5).add(new THREE.Vector3(0,2,0)));HB[cur]=0;CNT[cur]=0;refresh(cur)});mi('mTime',()=>{tod=(tod+PER/2)%PER});mi('mView',()=>toggleView());mi('mShadow',()=>{sun.castShadow=!sun.castShadow;mS.textContent='🌑 Тени: '+(sun.castShadow?'вкл':'выкл')});
+mi('mBlocks',()=>toggleInv(true,'blocks'));mi('mFood',()=>toggleInv(true,'food'));mi('mEggs',()=>toggleInv(true,'eggs'));mi('mTools',()=>toggleInv(true,'tools'));mi('mSearch',()=>toggleInv(true,'search'));mi('mCraft',()=>toggleCraft(true));mi('mDrop',()=>{const t=HB[cur];if(!t)return;const d=new THREE.Vector3();camera.getWorldDirection(d);drop(p.x+d.x*.6,p.y+1.4,p.z+d.z*.6,t,CNT[cur],d.clone().multiplyScalar(5).add(new THREE.Vector3(0,2,0)));HB[cur]=0;CNT[cur]=0;refresh(cur)});mi('mTime',()=>{tod=(tod+PER/2)%PER});mi('mView',()=>toggleView());mi('mShadow',()=>{sun.castShadow=!sun.castShadow;mS.textContent='🌑 Тени: '+(sun.castShadow?'вкл':'выкл')});
 const inv=document.getElementById('inv'),grid=document.getElementById('grid');let invOpen=false;
 // every block and item gets a name shown under its picture: the cell with its label is one button
 const invCell=(t,n)=>{const w=document.createElement('div');w.className='invI';const d=document.createElement('div');d.className='cell';setIcon(d,t);
@@ -44,7 +44,7 @@ const invCell=(t,n)=>{const w=document.createElement('div');w.className='invI';c
 const FOODL=[...CROPS.flatMap((c,k)=>k?[GRAIN(k),BREAD(k),PIE(k),COOK(k)]:[PIE(0),COOK(0)]),302,300,301,XB.wheat,...CAKE];
 const BLKL=[XB.torch,...NEWB3.map((b,i)=>NB2+i),...NEWB2.map((b,i)=>NB1+i),...NEWB.map((b,i)=>NB0+i),...BALE.slice(1),XB.door,XB.bed,XB.chest,XB.bench,...BEDV.map(b=>BEDOF[b[0]])];
 for(let t=1;t<10+EX.length;t++){if(t===9||HIDE.has(t)||BLKL.includes(t)||FOODL.includes(t))continue;BLKL.push(t)}
-const EGGL=MOBS.map((m,i)=>eggId(i)),INVT={blocks:['🧱 Блоки',BLKL],food:['🍞 Еда',FOODL],eggs:['🥚 Яйца мобов',EGGL],tools:['⚔ Инструменты',TOOLL]};let invTab='blocks',invBuilt='';
+const EGGL=MOBS.map((m,i)=>eggId(i)),INVT={blocks:['🧱 Блоки',BLKL],food:['🍞 Еда',FOODL],eggs:['🥚 Яйца мобов',EGGL],tools:['⚔ Инструменты',TOOLL],search:['🔍 Поиск',[]]};let invTab='blocks',invBuilt='';
 // names: explicit ones first, then item names, then the named block lists, then the crafting recipe that makes it
 const BNAME={1:'Трава',2:'Земля',5:'Песок',6:'Листва',7:'Бревно',8:'Снег',13:'Гравий',15:'Золотой блок',16:'Кварцевый блок',17:'Алмазный блок',19:'Красный камень',20:'Светящийся камень',
  27:'Угольная руда',28:'Железная руда',29:'Золотая руда',30:'Алмазная руда',31:'Рубиновая руда',32:'Сапфировая руда',38:'Салатовая шерсть',40:'Тёмно-серая шерсть',
@@ -65,10 +65,10 @@ function nameOf(t){if(isEgg(t))return'Яйцо: '+MOBS[eggMob(t)][0];if(BNAME[t]
  if(!RNAME){RNAME={};RECIPES.forEach(r=>{if(r.o!=null&&r.nm&&!RNAME[r.o])RNAME[r.o]=r.nm})}return RNAME[t]||'Блок №'+t}
 // search: with text in the box, look through every list (blocks, food, eggs, tools) by name
 const invQ=document.getElementById('invQ');let invQs='';
-function fillInv(){const q=invQ.value.trim().toLowerCase(),key=q?'?'+q:invTab;if(invBuilt===key)return;invBuilt=key;grid.innerHTML='';grid.scrollTop=0;
+function fillInv(){const q=invTab==='search'?invQ.value.trim().toLowerCase():'',key=q?'?'+q:invTab;if(invBuilt===key)return;invBuilt=key;grid.innerHTML='';grid.scrollTop=0;
  const L=q?[...BLKL,...FOODL,...EGGL,...TOOLL].filter(t=>nameOf(t).toLowerCase().includes(q)):INVT[invTab][1];
  const f=document.createDocumentFragment();L.forEach(t=>f.appendChild(invCell(t,isTool(t)?1:t<300?64:16)));
- if(q&&!L.length){const e=document.createElement('div');e.className='invNo';e.textContent='Ничего не нашлось 😕';f.appendChild(e)}grid.appendChild(f)}
+ if(!L.length){const e=document.createElement('div');e.className='invNo';e.textContent=q?'Ничего не нашлось 😕':'Напиши название вверху — например «торт», «доски» или «меч»';f.appendChild(e)}grid.appendChild(f)}
 invQ.oninput=()=>fillInv();invQ.onclick=e=>e.stopPropagation();
 
 inv.onpointerdown=e=>{if(e.target===inv)toggleInv(false)};
@@ -217,6 +217,8 @@ function toggleCraft(v,big){crOpen=v;crEl.style.display=v?'flex':'none';if(v){cr
 document.getElementById('crClose').onclick=e=>{e.stopPropagation();toggleCraft(false)};
 crEl.onpointerdown=e=>{if(e.target===crEl)toggleCraft(false)};crEl.addEventListener('touchstart',e=>e.stopPropagation());
 inv.addEventListener('touchstart',e=>e.stopPropagation());addEventListener('wheel',e=>pick((cur+(e.deltaY>0?1:8))%9));
-function toggleInv(v,tab){invOpen=v===undefined?!invOpen:v;if(invOpen&&tab)invQ.value="";if(mode==='survival')invOpen=false;if(tab)invTab=tab;if(invOpen)fillInv();inv.style.display=invOpen?'flex':'none';document.getElementById('invTitle').textContent=INVT[invTab][0]+': '+(HB[cur]?'нажми любую клетку — то, что в руке, исчезнет':'выбери (листай вниз)');
+function toggleInv(v,tab){invOpen=v===undefined?!invOpen:v;if(invOpen&&tab)invQ.value="";if(mode==='survival')invOpen=false;if(tab)invTab=tab;if(invOpen)fillInv();inv.style.display=invOpen?'flex':'none';
+ invQ.style.display=invTab==='search'?'':'none';if(invOpen&&invTab==='search')setTimeout(()=>invQ.focus(),60);// the search box lives only in the 🔍 Поиск square
+document.getElementById('invTitle').textContent=INVT[invTab][0]+': '+(HB[cur]?'нажми любую клетку — то, что в руке, исчезнет':'выбери (листай вниз)');
  if(invOpen){document.exitPointerLock&&document.exitPointerLock();mv.x=mv.z=0}else if(!touchMode)cv.requestPointerLock&&cv.requestPointerLock()}
 function pick(i){cur=i;[...hot.children].forEach((d,j)=>d.classList.toggle('on',j===i))}
