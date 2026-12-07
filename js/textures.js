@@ -133,10 +133,10 @@ function paint(t){tsd=t*7+3;const kd=kindOf(t),e=t>=NT0?EX[t-NT0]:null,base=C3(T
  const stone=C3('#858585'),dirt=C3('#7a5434'),grass=C3('#5d9b3a'),grass2=C3('#86b23e');
  for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){const r=th2(x,y),n=fb(x,y,4);let c=base,k=1,al=255;
   switch(kd){
-  case'gtop':c=mixc(grass,grass2,pn(x,y,2)*.7);k=.78+.3*n+(r-.5)*.38;if(th2(x,y+99)>.93)k*=1.25;break;
-  case'gside':{const d=3+Math.floor(pn(x,0,8)*5)+(th2(x,7)>.8?3:0);if(y<d){c=mixc(grass,grass2,pn(x,y,2)*.6);k=.8+.3*r;if(y===d-1)k*=.7}
+  case'gtop':{c=mixc(grass,grass2,pn(x,y,2)*.7);k=.8+.28*n+(r-.5)*.22;const b1=th2(x,(y>>1)+40),b2=th2(x,((y+1)>>1)+70);if(b1>.78)k*=(y&1)?1.08:1.24;else if(b2>.8)k*=.76;if(th2(x,y+99)>.985){c=C3(th2(x,y+3)>.5?'#f0e060':'#ffffff');k=1}break}// grass blades and a rare tiny flower
+  case'gside':{const d=3+Math.floor(pn(x,0,8)*5)+(th2(x,7)>.8?3:0)+(th2(x,8)>.86?2:0);if(y<d){c=mixc(grass,grass2,pn(x,y,2)*.6);k=.82+.26*r-y*.012;if(y===d-1)k*=.68;if(th2(x,(y>>1)+40)>.8)k*=1.15}else if(y===d||y===d+1&&th2(x,9)>.5){c=dirt;k=.5+.1*r}
    else{c=dirt;k=.75+.35*n+(r-.5)*.22;if(th2(x>>1,(y>>1)+50)>.9)c=th2(x>>1,y>>1)>.5?C3('#9a7a55'):C3('#4e3420')}break}
-  case'dirt':c=dirt;k=.75+.35*n+(r-.5)*.22;if(th2(x>>1,(y>>1)+50)>.9)c=th2(x>>1,y>>1)>.5?C3('#9a7a55'):C3('#4e3420');break;
+  case'dirt':{c=dirt;k=.75+.35*n+(r-.5)*.22;if(th2(x>>1,(y>>1)+50)>.9)c=th2(x>>1,y>>1)>.5?C3('#9a7a55'):C3('#4e3420');const[d1,,id]=vor(x,y,5);if(d1<1.6&&th2(id,4)>.4){c=C3('#8a8278');k=d1<.8?1.15:.85}break}// with pebbles
   case'stone':k=.78+.38*n+(r-.5)*.14;if(Math.abs(pn(x,y,3)-.5)<.025||Math.abs(pn(x+9,y+3,5)-.5)<.018)k*=.62;if(th2(x,y+3)>.97)k*=1.15;break;
   case'sand':k=.9+.12*n+(r-.5)*.2+.05*Math.sin((y+pn(x,y,2)*8)*.9);break;
   case'snow':k=.93+.07*n+(th2(x,y+5)>.97?.08:0);if(n<.42)c=mixc(base,C3('#cfe0f5'),.5);break;

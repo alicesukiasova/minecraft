@@ -18,10 +18,13 @@ function mtex(kd,c1,c2){const key=kd+c1+(c2||'');if(MT[key])return MT[key];const
   case'hairy':k=.75+.3*n+(r-.5)*.2;if(th2(X,y>>2)>.88)k=1.7;break;// bristles
   case'metal':{k=.82+.24*n+(r-.5)*.08;if(Math.abs(pn(X,y,3)-.5)<.022)k*=.6;if(pn(X+7,y+2,4)>.8){c=C3('#4a8a32');k=.8+.3*r}else if(th2(X,y+9)>.985)c=C3('#a0703a');break}
   case'slime':k=.85+.25*fb(X,y,2);break;
-  case'stripe':if((y>>2)&1)c=B;k=.92+.06*((X+y)&1)+.06*n;break}
+  case'stripe':if((y>>2)&1)c=B;k=.92+.06*((X+y)&1)+.06*n;break;
+  case'plain':k=.95+.08*n+(r-.5)*.03;break}
+  // soft bevel: every face gets darker edges and a light top, so each body part looks rounded
+  const e=Math.min(X,y,N-1-X,N-1-y);k*=e===0?.74:e===1?.86:e===2?.94:1;if(y<5&&e>0)k*=1.07-y*.012;
   const i=(y*N+X)*4;for(let j=0;j<3;j++)im.data[i+j]=Math.max(0,Math.min(255,c[j]*k));im.data[i+3]=255}
  x.putImageData(im,0,0);const t=new THREE.CanvasTexture(cv);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;return MT[key]=t}
-const mat=(c,kd,c2)=>{const key=c+(kd||'')+(c2||'');return MC[key]||(MC[key]=new THREE.MeshLambertMaterial(kd?{map:mtex(kd,c,c2),vertexColors:true}:{color:c,vertexColors:true}))};
+const mat=(c,kd,c2)=>{kd=kd||'plain';const key=c+kd+(c2||'');return MC[key]||(MC[key]=new THREE.MeshLambertMaterial({map:mtex(kd,c,c2),vertexColors:true}))};
 const mTrn=(c,o)=>MC['t'+c+o]||(MC['t'+c+o]=new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:o,vertexColors:true})),mGlo=c=>MC['g'+c]||(MC['g'+c]=new THREE.MeshBasicMaterial({color:c}));
 const mJel=new THREE.MeshLambertMaterial({color:'#58c8f0',transparent:true,opacity:.55,vertexColors:true});
 // what my character looks like; kept in its own place so every world shares it
