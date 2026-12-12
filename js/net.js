@@ -44,6 +44,8 @@ setInterval(frPoll,10000);
 setInterval(()=>{const w=myWorld();if(NET.guests.size&&w!==NET.hw)mpClose();if(w===NET.w)return;NET.w=w;Object.values(NET.cn).forEach(c=>{if(c.open)c.send({t:'st',nick:NET.nick,w})})},1500);
 // ---- visiting a friend's world. The host's world is copied to the guest; the guest never saves it.
 // guest -> host: knock, bye. host -> guest: world {n, d: the world as JSON}, deny {why}, close.
+// Everyone in the world: pos {x,y,z,yaw,pitch,mv} ~10 times a second, look {L} once. The host passes guests' pos/look
+// on to the other guests with k (and n = nick); gone {k} when a guest leaves.
 NET.guest=null;NET.gw='';NET.guests=new Set();NET.hw=null;NET.nm={};let mpQ=[],mpAskK=null,mpKnock=null;
 const mpSend=(k,o)=>{const c=NET.cn[k];if(c&&c.open)c.send(o)},mpName=k=>NET.nm[k]||k;
 const mpSnap=()=>({v:2,e2:1,wo:WO,bs:BS,bf:BF,hm:HM,pc:PC,mg:MG,ch:saveChunks(),p:[p.x,p.y,p.z],t:tod,md:mode,cs:CHESTS,ws:WS,sp:wSpawn});
@@ -51,7 +53,11 @@ function mpMsg(k,d){console.log('[net] '+k+': '+d.t);
  if(d.t==='knock'){if(!myWorld()||NET.guest)return mpSend(k,{t:'deny',why:'away'});
   if(NET.guests.has(k))return mpLet(k);if(NET.guests.size>=3)return mpSend(k,{t:'deny',why:'full'});
   if(mpAskK!==k&&!mpQ.includes(k))mpQ.push(k);mpAskNext()}
- else if(d.t==='bye'){if(NET.guests.delete(k))say('👋 '+mpName(k)+' ушёл из гостей')}
+ else if(d.t==='bye'){if(NET.guests.has(k))mpDrop(k)}
+ else if(d.t==='pos'||d.t==='look'){
+  if(NET.guests.has(k)){d.k=k;d.n=mpName(k);rpMsg(d);NET.guests.forEach(g=>{if(g!==k)mpSend(g,d)})}
+  else if(NET.guest===k){if(typeof d.k!=='string'){d.k=k;d.n=mpName(k)}if(d.k!==nk(NET.nick))rpMsg(d)}}
+ else if(d.t==='gone'){if(NET.guest===k&&typeof d.k==='string')rpDel(d.k)}
  else if(d.t==='world'){if(mpKnock!==k||typeof d.d!=='string')return mpSend(k,{t:'bye'});mpKnock=null;mpEnter(k,d)}
  else if(d.t==='deny'){if(mpKnock!==k)return;mpKnock=null;
   frVis({no:'😕 '+mpName(k)+' сейчас не пустил тебя',away:'😕 '+mpName(k)+' сейчас не в мире',full:'😕 В мире у '+mpName(k)+' уже много гостей'}[d.why]||'😕 Не получилось')}
@@ -63,19 +69,54 @@ function mpAnswer(yes){const k=mpAskK;mpAskK=null;frEl('mpAsk').style.display='n
  if(yes&&myWorld()&&!NET.guest){mpLet(k);say('👋 '+mpName(k)+' пришёл к тебе в гости');
   if(!NET.fr.some(f=>nk(f)===k)){NET.fr.push(mpName(k));frSave();frUI()}}
  else mpSend(k,{t:'deny',why:'no'});mpAskNext()}
-function mpLet(k){NET.guests.add(k);NET.hw=myWorld();mpSend(k,{t:'world',n:NET.hw,d:JSON.stringify(mpSnap())})}
+function mpLet(k){NET.guests.add(k);NET.hw=myWorld();mpSend(k,{t:'world',n:NET.hw,d:JSON.stringify(mpSnap())});
+ mpSend(k,{t:'look',L:LOOK});mpPos(true);NET.guests.forEach(g=>{const r=RP[g];if(g!==k&&r){mpSend(k,{t:'look',k:g,n:r.n,L:r.L});if(r.seen)mpSend(k,{t:'pos',k:g,n:r.n,x:r.x,y:r.y,z:r.z,yaw:r.yaw,pitch:r.pitch,mv:0})}})}
+// host: a guest left (said bye or the connection broke)
+function mpDrop(k){NET.guests.delete(k);rpDel(k);NET.guests.forEach(g=>mpSend(g,{t:'gone',k}));say('👋 '+mpName(k)+' ушёл из гостей')}
 // host left the world: send the guests home
-function mpClose(){NET.guests.forEach(k=>mpSend(k,{t:'close'}));NET.guests.clear();NET.hw=null}
+function mpClose(){NET.guests.forEach(k=>mpSend(k,{t:'close'}));NET.guests.clear();NET.hw=null;rpClear()}
 // guest: own world was saved when leaving it (the knock button is on the home screen); now play the host's copy
 function mpEnter(k,m){let d;try{d=JSON.parse(m.d)}catch(e){return frVis('😕 Не получилось')}
  NET.guest=k;NET.gw=String(m.n||'Мир').slice(0,30);frSel=null;
  applyWorld(Object.assign(d,{hb:[...HB],cn:[...CNT],a:avI,hp:20,fd:20,bd:null}));mpUI();frUI();play();
- say('🏠 Ты в гостях у '+mpName(k)+' в мире «'+NET.gw+'»');console.log('[net] visiting '+k)}
-function mpLeave(tell,why){const k=NET.guest;if(!k)return;if(tell)mpSend(k,{t:'bye'});NET.guest=null;NET.gw='';mpUI();
+ mpSend(k,{t:'look',L:LOOK});mpPos(true);say('🏠 Ты в гостях у '+mpName(k)+' в мире «'+NET.gw+'»');console.log('[net] visiting '+k)}
+function mpLeave(tell,why){const k=NET.guest;if(!k)return;if(tell)mpSend(k,{t:'bye'});NET.guest=null;NET.gw='';mpUI();rpClear();
  frEl('set').style.display='none';const s=JSON.parse(LS.get('vc_'+curW)||'null');if(!s)return location.reload();
  applyWorld(s);showWorlds();if(why)frEl('exitTxt').textContent=why;frUI()}
 function mpGone(k){if(NET.guest===k)mpLeave(false,'⚠ Связь с другом потеряна — ты снова у себя');
- if(NET.guests.delete(k))say('👋 '+mpName(k)+' ушёл из гостей');if(mpKnock===k){mpKnock=null;frVis('😕 '+mpName(k)+' не в сети')}}
+ if(NET.guests.has(k))mpDrop(k);if(mpKnock===k){mpKnock=null;frVis('😕 '+mpName(k)+' не в сети')}}
+// ---- other players: the same character as "me" (built from their look), a nick above the head, smooth moves
+const RP={};
+// only known look keys with sane values, so a friend's message cannot break the model
+function lookClean(L){const o=Object.assign({},LOOK0);if(L&&typeof L==='object')for(const k in LOOK0){const v=L[k],d=LOOK0[k];
+ if(typeof d==='string'&&typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))o[k]=v;else if(typeof d==='number'&&Number.isInteger(v)&&v>=0&&v<30)o[k]=v}return o}
+function nickTag(s){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='bold 34px sans-serif';
+ const w=Math.min(250,x.measureText(s).width+26);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(128-w/2,8,w,48);x.fillStyle='#ffffff';x.textAlign='center';x.textBaseline='middle';x.fillText(s,128,33);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.scale.set(1.6,.4,1);sp.position.y=2.3;sp.renderOrder=10;return sp}
+function rpMake(k,n,L){const old=RP[k];if(old)scene.remove(old.m.g);const keep=LOOK;LOOK=lookClean(L);let m;try{m=buildMob(999)}finally{LOOK=keep}
+ const r={m,n:String(n||k).slice(0,16),L:lookClean(L),x:0,y:0,z:0,yaw:0,pitch:0,mv:0,ph:0,seen:!!old};if(old)Object.assign(r,{x:old.x,y:old.y,z:old.z,yaw:old.yaw,seen:old.seen});
+ m.g.add(nickTag(r.n));m.g.visible=r.seen;if(old)m.g.position.copy(old.m.g.position);scene.add(m.g);RP[k]=r;return r}
+function rpMsg(d){const k=d.k;if(typeof k!=='string')return;let r=RP[k];
+ if(d.t==='look'){rpMake(k,d.n,d.L);console.log('[net] sees '+k);return}
+ if(!r)r=rpMake(k,d.n,null);const f=v=>typeof v==='number'&&isFinite(v)?v:0;
+ r.x=f(d.x);r.y=f(d.y);r.z=f(d.z);r.yaw=f(d.yaw);r.pitch=f(d.pitch);r.mv=d.mv?1:0;
+ if(!r.seen){r.seen=true;r.m.g.position.set(r.x,r.y,r.z);r.m.g.rotation.y=r.yaw;r.m.g.visible=true}}
+function rpDel(k){const r=RP[k];if(r){scene.remove(r.m.g);delete RP[k]}}
+function rpClear(){Object.keys(RP).forEach(rpDel)}
+// send my position to everyone in the world, then move the other players a bit closer to where they are
+let mpT=0,mpF=0,mpLast='';
+function mpPos(force){const o={t:'pos',x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),yaw:+yaw.toFixed(2),pitch:+pitch.toFixed(2),mv:mpMv};
+ const s=[o.x,o.y,o.z,o.yaw,o.pitch,o.mv].join();if(!force&&s===mpLast)return;mpLast=s;
+ if(NET.guest)mpSend(NET.guest,o);else NET.guests.forEach(g=>mpSend(g,o))}
+let mpMv=0,mpPX=0,mpPZ=0;
+function mpTick(dt){if(!NET.guest&&!NET.guests.size)return;mpT+=dt;mpF+=dt;
+ // every 0.1 s if I moved, and once a second anyway
+ if(mpT>=.1){mpMv=Math.hypot(p.x-mpPX,p.z-mpPZ)>.05?1:0;mpPX=p.x;mpPZ=p.z;mpPos(mpF>=1);if(mpF>=1)mpF=0;mpT=0}
+ const a=Math.min(1,dt*12);for(const k in RP){const r=RP[k],g=r.m.g;if(!r.seen)continue;
+  g.position.x+=(r.x-g.position.x)*a;g.position.y+=(r.y-g.position.y)*a;g.position.z+=(r.z-g.position.z)*a;
+  let dy=r.yaw-g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));g.rotation.y+=dy*a;
+  r.ph+=dt*(r.mv?9:0);const sw=r.mv?Math.sin(r.ph):0;r.m.legs.forEach((l,i)=>l.rotation.x=sw*.7*(i?-1:1));r.m.arms.forEach((l,i)=>l.rotation.x=-sw*.6*(i?-1:1));
+  if(r.m.head)r.m.head.rotation.x=r.pitch*.7}}
 const mpUI=()=>{frEl('pSave').textContent=NET.guest?'🚪 Выйти из гостей':'💾 Сохранить и выйти'};
 const frVis=t=>{frEl('frVisT').textContent=t||''};
 // another tab of this browser went online with our nick: step aside until this tab is looked at again

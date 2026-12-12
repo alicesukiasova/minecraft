@@ -33,7 +33,7 @@ function loop(now){requestAnimationFrame(loop);
  if(uw){scene.background=cWater;scene.fog.color.copy(cWater);scene.fog.near=1;scene.fog.far=22}
  else{scene.background=sky;scene.fog.color.copy(sky);scene.fog.near=35;scene.fog.far=RD}
  const r=ray();mine(dt,r);if(r){sel.visible=true;sel.position.set(r.hit[0]+.5,r.hit[1]+.5,r.hit[2]+.5)}else sel.visible=false;
- updMe(dt,m>0);
+ updMe(dt,m>0);mpTick(dt);
  // side view: step the camera back behind the player (stopping before walls), draw, then put it back at the eyes
  let eye=null;if(view3){eye=camera.position.clone();const cp=Math.cos(pitch),dx=-Math.sin(yaw)*cp,dy=Math.sin(pitch),dz=-Math.cos(yaw)*cp;let t=.3;
   while(t<4.2&&!solid(Math.floor(eye.x-dx*t),Math.floor(eye.y-dy*t),Math.floor(eye.z-dz*t)))t+=.15;camera.position.set(eye.x-dx*(t-.3),eye.y-dy*(t-.3),eye.z-dz*(t-.3))}

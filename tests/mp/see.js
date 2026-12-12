@@ -1,0 +1,26 @@
+// Seeing each other: host + two guests, positions, looks, nick tags, leaving
+const r=Math.floor(Math.random()*1e5),hn='host'+r,gn='guest'+r,g2='other'+r;let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:fail++};
+const H=await dev('H'),G=await dev('G'),G2=await dev('G2');
+await H.go(`?nick=${hn}&friends=${gn},${g2}`);await G.go(`?nick=${gn}&friends=${hn}`);await G2.go(`?nick=${g2}&friends=${hn}`);
+await H.ev(`LOOK.top=1;LOOK.tc='#f08ac0';newWorld('','',[]);1`);
+const visit=async(D,n)=>{ok(await D.until(`NET.ok&&NET.st['${hn}']&&NET.st['${hn}'].w`,45000),n+' sees host in a world');
+ await D.ev(`[...document.querySelectorAll('.frF')].find(b=>b.textContent.startsWith('${hn}')).click();frEl('frVisit').click();1`);
+ await H.until(`frEl('mpAsk').style.display==='flex'`);await H.ev(`frEl('mpYes').click();1`);ok(await D.until(`NET.guest==='${hn}'`),n+' entered')};
+await visit(G,'guest');
+ok(await G.until(`RP['${hn}']&&RP['${hn}'].m.g.visible`),'guest sees the host');
+ok(await H.until(`RP['${gn}']&&RP['${gn}'].m.g.visible`),'host sees the guest');
+ok(await G.ev(`RP['${hn}'].L.top===1&&RP['${hn}'].L.tc==='#f08ac0'&&RP['${hn}'].n==='${hn}'`),'host look and nick arrive: '+await G.ev(`JSON.stringify([RP['${hn}'].n,RP['${hn}'].L.top,RP['${hn}'].L.tc])`));
+ok(await G.ev(`RP['${hn}'].m.g.children.some(c=>c.isSprite)`),'nick tag above head');
+await H.ev(`p.x+=6;1`);const hx=await H.ev('p.x');
+ok(await G.until(`Math.abs(RP['${hn}'].m.g.position.x-${hx})<.2`,5000),'host moved -> guest sees it move');
+await visit(G2,'second guest');
+ok(await G2.until(`RP['${hn}']&&RP['${gn}']&&RP['${gn}'].m.g.visible`),'second guest sees host and first guest (relay)');
+ok(await G.until(`RP['${g2}']&&RP['${g2}'].m.g.visible&&RP['${g2}'].n==='${g2}'`),'first guest sees second guest');
+ok(!(await G.ev(`'${gn}' in RP`)),'a guest does not see itself');
+await G2.ev(`frEl('pSave').click();1`);
+ok(await G.until(`!RP['${g2}']`),'second guest left -> gone for first guest');
+ok(await H.until(`!RP['${g2}']`),'... and for host');
+await H.ev(`frEl('pSave').click();1`);
+ok(await G.until(`!NET.guest&&Object.keys(RP).length===0`),'host left -> guest home, no players left');
+ok(await H.until(`Object.keys(RP).length===0`),'host has no players left');
+console.log(`DONE pass=${pass} fail=${fail}`);
