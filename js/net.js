@@ -1,10 +1,10 @@
 // js/net.js: friends by nickname (PeerJS): pick your nick, add friends, see who is online and in which world
-// Peer id = 'vxc-' + hex(UTF-8(lowercase nick)), so a nick can be Russian. The PeerJS server refuses an id that is
+// Peer id = 'vxc-' + hex(UTF-8(lowercase nick)); since v1.27 a nick is only latin letters and digits (old Russian nicks must be renamed). The PeerJS server refuses an id that is
 // already online: that is how a taken nick is found. Test hooks: ?nick=A&friends=B,C (not saved).
 const NET={peer:null,nick:'',ok:false,fr:[],st:{},cn:{},w:undefined,test:false};
 const nk=n=>n.trim().toLowerCase();
 const nickId=n=>'vxc-'+[...new TextEncoder().encode(nk(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
-const nickOk=n=>n.trim().length>=2&&n.trim().length<=16;
+const nickOk=n=>/^[A-Za-z0-9]{2,16}$/.test(n.trim());
 {const q=new URLSearchParams(location.search);NET.test=q.has('nick');
  if(NET.test){NET.nick=q.get('nick');NET.fr=(q.get('friends')||'').split(',').filter(Boolean)}
  else{NET.nick=LS.get('vc_nick')||'';try{NET.fr=JSON.parse(LS.get('vc_friends')||'[]')}catch(e){NET.fr=[]}}}
@@ -38,17 +38,27 @@ const frEl=id=>document.getElementById(id);let frMode='',frSel=null;
 function frUI(){const row=frEl('frRow');[...row.querySelectorAll('.frF')].forEach(e=>e.remove());
  NET.fr.forEach(f=>{const b=document.createElement('div');b.className='frB frF';const s=NET.st[nk(f)];b.textContent=f+(s?' 🟢':' ⚪');
   b.onclick=e=>{e.stopPropagation();frSel=frSel===f?null:f;frBoxOpen('');frCard()};row.appendChild(b)});
- frEl('frMe').textContent=typeof Peer==='undefined'?'Нет интернета — друзья недоступны':NET.nick?'Ты: '+NET.nick+(NET.ok?' 🟢 в сети':' ⚪ подключаюсь…'):'';
+ frEl('frMe').textContent=typeof Peer==='undefined'?'Нет интернета — друзья недоступны':NET.nick&&!nickOk(NET.nick)?'⚠ Ник «'+NET.nick+'» больше не подходит — нажми сюда и придумай новый ✏':NET.nick?'Ты: '+NET.nick+(NET.ok?' 🟢 в сети':' ⚪ подключаюсь…')+'  ✏ поменять ник':'';
  frCard()}
 function frCard(){const el=frEl('frCard');if(!frSel||!NET.fr.includes(frSel)){el.style.display='none';return}el.style.display='flex';
  const s=NET.st[nk(frSel)];el.querySelector('.t').textContent=frSel+(s?(s.w?' — 🟢 в сети, играет в мире «'+s.w+'»':' — 🟢 в сети, выбирает мир'):' — ⚪ не в сети')}
 function frBoxOpen(m){frMode=m;frEl('frBox').style.display=m?'flex':'none';const i=frEl('frIn');i.value='';i.classList.remove('bad');frEl('frErr').textContent='';
- if(m){i.placeholder=m==='me'?'Твой ник':'Ник друга';frEl('frGo').textContent=m==='me'?'✓':'+';frEl('frHint').textContent=m==='me'?'Сначала придумай свой ник:':'Напиши ник друга:';setTimeout(()=>i.focus(),50)}}
+ if(m){i.placeholder=m==='me'?'Твой ник':'Ник друга';frEl('frGo').textContent=m==='me'?'✓':'+';
+  frEl('frHint').textContent=(m==='me'?(NET.nick?'Новый ник':'Сначала придумай свой ник'):'Напиши ник друга')+' (английские буквы и цифры):';
+  if(m==='me'&&nickOk(NET.nick))i.value=NET.nick;setTimeout(()=>i.focus(),50)}}
 const frBad=t=>{frEl('frIn').classList.add('bad');frEl('frErr').textContent=t};
 frEl('frAdd').onclick=e=>{e.stopPropagation();frSel=null;frCard();const m=NET.nick&&NET.ok?'friend':'me';frBoxOpen(frMode===m?'':m)};
+// tap your own nick to change it
+frEl('frMe').onclick=e=>{e.stopPropagation();if(typeof Peer==='undefined'||!NET.nick)return;frSel=null;frCard();frBoxOpen(frMode==='me'?'':'me')};
+// only latin letters and digits: other characters are removed while typing
+frEl('frIn').oninput=()=>{const i=frEl('frIn'),v=i.value.replace(/[^A-Za-z0-9]/g,'');if(v===i.value)return;i.value=v;frBad('Только английские буквы (a–z) и цифры')};
 frEl('frGo').onclick=e=>{e.stopPropagation();const i=frEl('frIn'),n=i.value.trim();i.classList.remove('bad');frEl('frErr').textContent='';
- if(!nickOk(n))return frBad('Ник — от 2 до 16 букв');
- if(frMode==='me'){frEl('frErr').textContent='Проверяю ник…';netStart(n,(ok,m)=>{if(!ok)return frBad(m);if(!NET.test)LS.set('vc_nick',NET.nick);frBoxOpen('');say('👫 Твой ник: '+NET.nick)});return}
+ if(!nickOk(n))return frBad('Ник — от 2 до 16 английских букв или цифр');
+ if(frMode==='me'){if(NET.ok&&n===NET.nick)return frBoxOpen('');const old=NET.ok?NET.nick:'';
+  frEl('frErr').textContent='Проверяю ник…';
+  netStart(n,(ok,m)=>{if(!ok){frBad(m);if(old)setTimeout(()=>netAuto(old),500);return}
+   const ch=old&&nk(old)!==nk(NET.nick);if(!NET.test)LS.set('vc_nick',NET.nick);frBoxOpen('');
+   say('👫 Твой ник: '+NET.nick+(ch?'. Скажи друзьям новый ник!':''))});return}
  if(nk(n)===nk(NET.nick))return frBad('Это твой ник');
  if(NET.fr.some(f=>nk(f)===nk(n)))return frBad('Этот друг уже есть');
  NET.fr.push(n);frSave();frBoxOpen('');frUI();frPoll()};
@@ -57,5 +67,5 @@ frEl('frDel').onclick=e=>{e.stopPropagation();NET.fr=NET.fr.filter(f=>f!==frSel)
 frEl('fr').onclick=e=>e.stopPropagation();
 frUI();
 // on start, use the saved nick; right after a reload the server may still hold the old id for a few seconds, so retry
-{let tries=0;const go=()=>netStart(NET.nick,(ok,m)=>{if(ok)return;if(++tries<4&&typeof Peer!=='undefined')setTimeout(go,5000);else frEl('frMe').textContent='⚠ '+m});
- if(NET.nick&&nickOk(NET.nick))go()}
+function netAuto(n){let tries=0;const go=()=>!(tries&&NET.ok)&&netStart(n,(ok,m)=>{if(ok)return;if(++tries<4&&typeof Peer!=='undefined')setTimeout(go,5000);else frEl('frMe').textContent='⚠ '+m+'  ✏'});go()}
+if(NET.nick&&nickOk(NET.nick))netAuto(NET.nick);

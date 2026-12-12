@@ -91,7 +91,7 @@ body.touch #stick,body.touch #btns{display:flex}body.touch #stick{display:block}
 #frRow{display:flex;flex-wrap:wrap;gap:6px}
 .frB{padding:10px 14px;border-radius:8px;background:#3a3a3a;border:2px solid #888;color:#fff;font-weight:600;font-size:15px;cursor:pointer;user-select:none}
 #frAdd{background:#2f5f8a;border-color:#8ac0f0}
-#frMe{font-size:13px;color:#eee}
+#frMe{font-size:14px;color:#eee;cursor:pointer;user-select:none;padding:4px 0}
 #frBox{display:none;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(30,30,30,.9);border-radius:10px;padding:8px}
 #frHint{width:100%;color:#fff;font-size:14px}
 #frIn{font-size:16px;padding:9px;border-radius:8px;border:2px solid #888;width:170px}
