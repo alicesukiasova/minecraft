@@ -16,7 +16,7 @@ function loadChunks(d){if(d.v===2){WO=d.wo;BS=d.bs||1;BF=d.bf||'';HM=d.hm||null;
 function saveList(){LS.set('vcw',JSON.stringify({c:curW,l:WLIST}))}
 function saveGame(){if(NET.guest)return true;// a guest never saves the host's world
  let w=WLIST.find(w=>w.id===curW);if(!w){w={id:curW,n:'Мир '+curW};WLIST.push(w)}w.m=snap();saveList();
- return LS.set('vc_'+curW,JSON.stringify({v:2,e2:1,wo:WO,bs:BS,bf:BF,hm:HM,pc:PC,mg:MG,ch:saveChunks(),hb:HB,cn:CNT,p:[p.x,p.y,p.z],t:tod,a:avI,md:mode,hp,fd:food,cs:CHESTS,bd:bedPt,ws:WS,sp:wSpawn,qs:QS}))}
+ return LS.set('vc_'+curW,JSON.stringify({v:2,e2:1,wo:WO,bs:BS,bf:BF,hm:HM,pc:PC,mg:MG,ch:saveChunks(),hb:HB,cn:CNT,p:[p.x,p.y,p.z],t:tod,a:avI,md:mode,hp,fd:food,cs:CHESTS,bd:bedPt,ws:WS,sp:wSpawn,qs:QS&&Object.assign(QS,{tr:qTr})}))}
 function clearLive(){mobs.forEach(m=>scene.remove(m.g));mobs.length=0;items.forEach(o=>scene.remove(o.m));items.length=0;wq.length=0;brk=null;crack.visible=false}
 function applyWorld(d){clearLive();loadChunks(d);
 // old saves kept mob eggs as 200..299: move them to 1000+ (once; e2 marks saves made after the move)

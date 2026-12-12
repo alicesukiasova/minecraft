@@ -8,6 +8,8 @@ const qEl=id=>document.getElementById(id);
 // where Arsen stands and where Bella lives: in his yard between the house and the fence, by the path to the gate (see buildDacha: the house next door)
 const qHome=v=>[v[0]+18,v[1]-4],qPen=v=>[v[0]+21,v[1]-4];
 const qMob=k=>mobs.find(m=>m.vk===k);
+// the people of Manglisi you can talk to (by the vk of their villager), and "to whom" for "you help ..."
+const QN={arsen:'👨 Арсен',bald:'👴 Дядя Вано',curly:'👧 Нино',straight:'👧 Мариам'},QG={arsen:'Арсену',bald:'дяде Вано',curly:'Нино',straight:'Мариам'};
 // a dacha village near the player (Manglisi in newer worlds)
 function qVill(){const gx=Math.floor(p.x/VC),gz=Math.floor(p.z/VC);let best=null,bd=1e9;
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const v=vill(gx+a,gz+b);if(!v||v.kind!=='dacha')continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d<bd){bd=d;best=v}}return best}
@@ -42,34 +44,38 @@ const qJingle=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.14),i*
 // a mob the cross in the middle of the screen points at (for Arsen and Bella)
 function qAim(){const d=new THREE.Vector3();camera.getWorldDirection(d);for(let t=.5;t<5;t+=.25){const q=camera.position.clone().addScaledVector(d,t),m=mobs.find(m=>Math.hypot(q.x-m.x,q.z-m.z)<m.r+.25&&q.y>m.y-.1&&q.y<m.y+m.hh+.2);if(m)return m}return null}
 // tapping Arsen or Bella talks to them instead of hitting; true = handled
-function qTap(){if(qOpen)return true;const m=qAim();if(!m||(m.vk!=='arsen'&&m.vk!=='bella'))return false;const s=QS?QS.s:0,A='👨 Арсен',B='🐐 Белла';
- if(m.vk==='arsen'){
+function qTap(){if(qOpen)return true;const m=qAim();if(!m)return false;const k=m.vk;if(!(k==='bella'||QN[k]||/^hen\d$/.test(k)))return false;const s=QS?QS.s:0,A='👨 Арсен',B='🐐 Белла';
+ if(k==='arsen'&&s<4){
   if(s===0)qSay(A,'Здравствуй! Я Арсен, сосед дедушки Аршака. Ой, у меня беда: моя коза Белла убежала! Она любит гулять по холмам. Поможешь её найти?',
-   [['🐾 Помогу!',()=>{const v=qVill();if(!v)return;QS={s:1,v:[v.x,v.z],g:qGoatSpot(v)};qPrints();qJournal();snd(660,.1);
+   [['🐾 Помогу!',()=>{const v=qVill();if(!v)return;QS={s:1,v:[v.x,v.z],g:qGoatSpot(v),d:[],a:{}};qTr='goat';qPrints();qJournal();snd(660,.1);
      qSay(A,'Спасибо! Смотри: у моей калитки её следы. Иди по следам — и найдёшь Беллу. У неё на шее колокольчик 🔔',[['Иду!',qBack]])}],['Потом',null]]);
   else if(s===1)qSay(A,'Белла ещё не нашлась? Иди по следам копыт от моей калитки 🐾',[['Хорошо',qBack]]);
-  else if(s===2)qSay(A,'Ты нашла Беллу? Приведи её ко мне, пожалуйста! 🙏',[['Хорошо',qBack]]);
-  else qSay(A,'Привет! Белла больше не убегает. Спасибо тебе ещё раз! 😊',[['Пока!',qBack]])}
- else{
+  else qSay(A,'Ты нашла Беллу? Приведи её ко мне, пожалуйста! 🙏',[['Хорошо',qBack]])}
+ else if(k==='bella'){
   if(s===1)qSay(B,'Бе-е-е! 🔔 Это Белла — у неё колокольчик. Она замёрзла и хочет домой. Отведи её к Арсену: она пойдёт за тобой.',
    [['🐐 Пойдём, Белла!',()=>{QS.s=2;m.fol=true;m.home=null;qNoPrints();qJournal();snd(520,.1);setTimeout(()=>snd(390,.15),150);qBack()}]]);
   else if(s===2)qSay(B,'Бе-е! 🐐 Белла идёт за тобой.',[['Пойдём!',qBack]]);
   else qSay(B,'Бе-е-е! 🐐 Белла рада тебя видеть.',[['🙂',qBack]])}
+ else qTalk(k,m);
  return true}
 function qFinish(){const A='👨 Арсен';QS.s=3;const b=qMob('bella');if(b)b.fol=false;
  qSay(A,'Белла! Нашлась! 🎉 Спасибо тебе огромное! Возьми подарок — выбирай:',[
   ['🥚 Яйцо козы',()=>qGift(()=>giveOrDrop(eggId(GOAT)),'Пусть у тебя тоже будет своя коза!')],
   ['🍞 5 хлебов',()=>qGift(()=>{for(let i=0;i<5;i++)giveOrDrop(302)},'Свежий хлеб, только из печки!')]])}
-function qGift(fn,txt){fn();QS.s=4;const b=qMob('bella');if(b){b.fol=false;b.home=qPen(QS.v);b.hr=3}qJournal();qJingle();
+function qGift(fn,txt){fn();QS.s=4;qTrFix();const b=qMob('bella');if(b){b.fol=false;b.home=qPen(QS.v);b.hr=3}qJournal();qJingle();
  say('✅ Задание выполнено: «Пропавшая коза»');qSay('👨 Арсен',txt+' Заходи в гости 😊',[['Спасибо!',qBack]])}
 // ---- journal: one line at the top: what to do now
-function qJournal(){const el=qEl('qLog'),s=QS?QS.s:0;
- const t=s===1?'Найди козу Беллу. Иди по следам 🐾 от калитки Арсена':s===2||s===3?'Отведи Беллу домой к Арсену ⭐':'';
- el.style.display=t?'block':'none';qEl('qLogT').textContent=t}
+// it shows the quest the helper leads to, or else the first quest you are doing
+const qGoatOn=()=>!!(QS&&QS.s>=1&&QS.s<4),qGoatLog=()=>QS.s===1?'Найди козу Беллу. Иди по следам 🐾 от калитки Арсена':'Отведи Беллу домой к Арсену ⭐';
+function qJournal(){const el=qEl('qLog');let h='',t='';
+ const id=qTr&&(qTr==='goat'?qGoatOn():qA(qTr))?qTr:qGoatOn()?'goat':QS&&QS.a&&Object.keys(QS.a)[0];
+ if(id==='goat'){h='Пропавшая коза';t=qGoatLog()}else if(id){h=QD[id].n;t=QD[id].log(QS.a[id])}
+ el.style.display=t?'block':'none';if(qEl('qLogT').textContent!==t)qEl('qLogT').textContent=t;h='📜 Задание: '+h;if(el.firstChild.textContent!==h)el.firstChild.textContent=h}
 // ---- every frame: Arsen lives in Manglisi, Bella is where the step says, the marks are right
 let qT=0;
-function qTick(dt){qT-=dt;const ar=qMob('arsen'),be=qMob('bella'),s=QS?QS.s:0;
- qMark(ar,s===0?'!':s===2?'?':'');qMark(be,'');
+function qTick(dt){qGoatTick(dt);qChain(dt)}
+function qGoatTick(dt){qT-=dt;const ar=qMob('arsen'),be=qMob('bella'),s=QS?QS.s:0;
+ if(s<4)qMark(ar,s===0?'!':s===2?'?':'');qMark(be,'');
  if(be&&(s===2||s===3)){const d=Math.hypot(be.x-p.x,be.z-p.z);if(d>24){be.x=p.x+1;be.z=p.z+1;be.y=p.y+1;be.vy=0}// left far behind: catches up
   if(ar&&!qOpen&&Math.hypot(be.x-ar.x,be.z-ar.z)<6&&Math.hypot(p.x-ar.x,p.z-ar.z)<8)qFinish()}
  if(qT>0)return;qT=1;
@@ -83,10 +89,12 @@ function qTick(dt){qT-=dt;const ar=qMob('arsen'),be=qMob('bella'),s=QS?QS.s:0;
  if(!at)return;const y=qGround(at[0],at[1]);if(y<0&&!fol)return;spawnMob(GOAT,at[0]+.5,(y<0?p.y:y+1.1),at[1]+.5,'bella');
  const m=mobs[mobs.length-1];m.fol=fol;if(!fol){m.home=s===4?qPen(QS.v):QS.g;m.hr=4}}
 // ---- minimap: ! where Arsen waits, ? where Bella may be, ⭐ where to bring her (kept on the rim when far)
-function qMap(mx,rot,C,dpr){if(!QS&&!qMob('arsen'))return;const s=QS?QS.s:0;let at=null,ch='';
+function qMap(mx,rot,C,dpr){qMap2(mx,rot,C,dpr);if(qGoat()||!QS&&!qMob('arsen'))return;const s=QS?QS.s:0;let at=null,ch='';
  if(s===0){const a=qMob('arsen');if(a){at=[a.x,a.z];ch='❗'}}
  else if(s===1){at=QS.g;ch='❓';const[u,w]=rot(QS.g[0],QS.g[1]),R=14*(C*2/(mapBig?144:72));mx.fillStyle='rgba(255,210,26,.22)';mx.beginPath();mx.arc(C+u,C+w,R,0,7);mx.fill()}
  else if(s===2||s===3){at=qHome(QS.v);ch='⭐'}
  if(!at)return;let[u,w]=rot(at[0],at[1]);const d=Math.hypot(u,w),lim=C-9*dpr;if(d>lim){u*=lim/d;w*=lim/d}mx.fillText(ch,C+u,C+w)}
 // after a world is loaded or made: prints and journal for its quest
-function qLoad(q){QS=q&&typeof q.s==='number'&&Array.isArray(q.v)&&Array.isArray(q.g)?q:null;qPrints();qJournal()}
+
+function qLoad(q){QS=q&&typeof q.s==='number'&&Array.isArray(q.v)&&Array.isArray(q.g)?q:null;qTr=null;qObjClear();
+ if(QS){if(!Array.isArray(QS.d))QS.d=[];if(!QS.a||typeof QS.a!=='object')QS.a={};for(const k in QS.a)if(!QD[k])delete QS.a[k];qTr=QS.tr||null;qTrFix()}qPrints();qJournal()}

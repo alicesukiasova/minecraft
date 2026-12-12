@@ -131,3 +131,13 @@ body.touch #stick,body.touch #btns{display:flex}body.touch #stick{display:block}
 #helpBox{background:#3a3a3a;border:2px solid #9fe08a;border-radius:12px;padding:14px 18px;color:#fff;max-width:min(92vw,560px);max-height:88vh;overflow-y:auto;touch-action:pan-y;font-size:14px;line-height:1.45}
 #helpBox h3{margin:0 0 8px;text-align:center;font-size:19px}#helpBox p{margin:0 0 10px}#helpX{display:block;text-align:center}
 #frHelp{background:#7a5a20;border-color:#f0c060}
+/* quest journal and the helper arrow */
+#qArrow{position:fixed;top:calc(62px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:rgba(40,28,10,.78);border:2px solid #d8b048;border-radius:20px;padding:3px 12px 3px 6px;color:#fff;font-size:14px;font-weight:600;z-index:4;pointer-events:none;white-space:nowrap}
+#qArrow span:first-child{display:inline-block;font-size:22px;color:#ffd21a;line-height:1}
+#qJ{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
+#qJBox{background:#3a3a3a;border:2px solid #d8b048;border-radius:12px;padding:12px 14px;color:#fff;width:min(92vw,520px);max-height:88vh;overflow-y:auto;touch-action:pan-y;text-align:center}
+#qJBox h3{margin:0 0 4px;font-size:19px}.qjH{font-size:12px;color:#ccc;margin-bottom:8px}
+.qjR{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;margin:6px 0;padding:8px 10px;border-radius:8px;background:#2c2c2c;border:2px solid #555;font-size:13px}
+.qjR b{font-size:15px}.qjR i{font-size:12px;color:#ffd21a;font-style:normal}
+.qjR.act,.qjR.open{cursor:pointer;border-color:#d8b048;background:#3a3020}.qjR.tr{border-color:#9fe08a;background:#24402a}
+.qjR.lock{opacity:.6}.qjR.done{opacity:.75}.qjR.done b{color:#9fe08a}

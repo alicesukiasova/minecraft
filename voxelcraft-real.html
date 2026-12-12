@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VoxelCraft Realistic</title>
-<link rel="stylesheet" href="css/style.css?v=1.32">
+<link rel="stylesheet" href="css/style.css?v=1.33">
 </head>
 <body>
 <canvas id="c"></canvas><div id="hurt" style="position:fixed;inset:0;background:#d01010;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5"></div><div id="lavaFx" style="position:fixed;inset:0;background:radial-gradient(circle,rgba(255,150,30,.35),rgba(230,60,0,.9));opacity:0;pointer-events:none;transition:opacity .2s;z-index:5"></div><div id="cross"></div><div id="hot"></div>
@@ -12,7 +12,7 @@
 <div id="btns"><div class="b" id="bBreak">⛏</div><div class="b" id="bPlace">➕</div><div class="b" id="bDown">⤓</div><div class="b" id="bJump">⤒</div></div>
 <div id="stats"><div id="hearts"></div><div id="steaks"></div></div>
 <div id="dead"><div>Ты погиб!</div><div class="mi" id="respawn" style="font-size:18px">Возродиться</div></div>
-<div id="top"><div class="ic" id="icChat">Чат</div><div class="ic" id="icSet">Настройки</div></div>
+<div id="top"><div class="ic" id="icChat">Чат</div><div class="ic" id="icSet">Настройки</div><div class="ic" id="icQ">📜 Задания</div></div><div id="qArrow"><span>⬆</span><span></span></div>
 <div id="clog"></div><div id="cbox"><input id="cin" placeholder="Сообщение или /команда"><div class="mi" id="cSend">➤</div></div>
 <div id="set"><div id="setBox"><div id="pause"><div id="pbtns"><div class="mode"><div class="mi" id="mCre">🎨 Креатив</div><div class="mi" id="mSur">❤ Выживание</div></div><div class="mi" id="pCont">▶ Продолжить игру</div><div class="mi" id="pSet">⚙ Настройки</div><div class="mi" id="pWorld">🌍 Настройки мира</div><div class="mi" id="pHelp">❓ Как играть</div><div class="mi" id="pVer">📜 Версии</div><div class="mi" id="pSave">💾 Сохранить и выйти</div></div><div id="avcol"><canvas id="avatar" width="240" height="330"></canvas><div class="mi" id="pEdit" style="text-align:center">✏ Изменить</div></div></div><div id="vers" style="display:none;flex-direction:column;gap:8px;max-width:min(90vw,520px)"><div style="text-align:center;font-weight:600">📜 Версии игры</div><div id="verList"></div><div class="mi" id="verX" style="text-align:center">Назад</div></div><div id="wopts" style="display:none;flex-direction:column;gap:6px;max-height:80vh;overflow-y:auto;touch-action:pan-y"></div><div id="sopts" style="display:none;flex-direction:column;gap:10px"><div style="text-align:center;font-weight:600">Настройки</div>
 <label>Чувствительность<input id="rSens" type="range" min=".4" max="3" step=".1" value="1"></label>
@@ -31,9 +31,10 @@
 <p><b>💻 На компьютере</b><br>WASD — идти, мышка — смотреть, пробел — прыжок.<br>Y — ломать, T — ставить, E — выбрать блок, 1–9 — слот, V — вид со стороны.</p>
 <p><b>⚙ Настройки</b> (вверху) — пауза. Там можно выбрать 🎨 Креатив (все блоки, полёт) или ❤ Выживание (сердечки, голод, монстры), поменять своего персонажа и сохранить игру.</p>
 <p><b>👫 Играть с другом.</b> Слева вверху — твой ник, нажми на него, чтобы поменять. Нажми «➕ Добавить друга» и впиши ник друга. Когда друг в сети, нажми на него и «🚪 Зайти в гости».</p>
-<p><b>📜 Задание.</b> Найди деревню Манглиси и жителя Арсена с жёлтым знаком над головой. Он попросит помочь!</p>
+<p><b>📜 Задания.</b> Найди деревню Манглиси и жителя Арсена с жёлтым ❗ над головой. Он попросит помочь! Потом задания будут и у других жителей. Нажми «📜 Задания» вверху: там все задания, а если нажать на задание, стрелка покажет, куда идти.</p>
 <div class="wqB" id="helpX">👍 Понятно, играем!</div></div></div>
 <div id="qLog"><b>📜 Задание: Пропавшая коза</b><div id="qLogT"></div></div>
+<div id="qJ"><div id="qJBox"><h3>📜 Задания</h3><div class="qjH">Нажми на задание — помощник покажет, куда идти: стрелка вверху, ⭐ на карте и столб света</div><div id="qJList"></div><div class="wqB" id="qJX">Закрыть</div></div></div>
 <div id="qDlg"><div><div id="qWho"></div><div id="qText"></div><div id="qBtns"></div></div></div>
 <div id="mpAsk"><div><div id="mpAskT"></div><div class="wqB" id="mpYes">✅ Пустить</div><div class="wqB no" id="mpNo">❌ Нет</div></div></div>
 <div id="mobw"><div id="wqBox"><h3 id="mwT"></h3><div style="font-size:13px;color:#ccc">Нажми на моба, чтобы убрать его из мира или вернуть</div><div id="mwGrid"></div><div class="wqB" id="mwX">✅ Готово</div></div></div>
@@ -45,25 +46,26 @@
 addEventListener("error",e=>{const t=e.target;if(t&&(t.tagName==="SCRIPT"||t.tagName==="LINK")&&!/peerjs/.test(t.src)){const m=document.getElementById("msg");m.style.display="flex";m.innerHTML="<div>😕 Не удалось загрузить игру.<br>Проверь интернет и обнови страницу.</div>"}},true);</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="js/world.js?v=1.32"></script>
-<script src="js/textures.js?v=1.32"></script>
-<script src="js/terrain.js?v=1.32"></script>
-<script src="js/render.js?v=1.32"></script>
-<script src="js/player.js?v=1.32"></script>
-<script src="js/mobs.js?v=1.32"></script>
-<script src="js/items.js?v=1.32"></script>
-<script src="js/input.js?v=1.32"></script>
-<script src="js/gamepad.js?v=1.32"></script>
-<script src="js/view.js?v=1.32"></script>
-<script src="js/farm.js?v=1.32"></script>
-<script src="js/loop.js?v=1.32"></script>
-<script src="js/save.js?v=1.32"></script>
-<script src="js/character.js?v=1.32"></script>
-<script src="js/menus.js?v=1.32"></script>
-<script src="js/versions.js?v=1.32"></script>
-<script src="js/net.js?v=1.32"></script>
-<script src="js/quest.js?v=1.32"></script>
-<script src="js/main.js?v=1.32"></script>
+<script src="js/world.js?v=1.33"></script>
+<script src="js/textures.js?v=1.33"></script>
+<script src="js/terrain.js?v=1.33"></script>
+<script src="js/render.js?v=1.33"></script>
+<script src="js/player.js?v=1.33"></script>
+<script src="js/mobs.js?v=1.33"></script>
+<script src="js/items.js?v=1.33"></script>
+<script src="js/input.js?v=1.33"></script>
+<script src="js/gamepad.js?v=1.33"></script>
+<script src="js/view.js?v=1.33"></script>
+<script src="js/farm.js?v=1.33"></script>
+<script src="js/loop.js?v=1.33"></script>
+<script src="js/save.js?v=1.33"></script>
+<script src="js/character.js?v=1.33"></script>
+<script src="js/menus.js?v=1.33"></script>
+<script src="js/versions.js?v=1.33"></script>
+<script src="js/net.js?v=1.33"></script>
+<script src="js/quest.js?v=1.33"></script>
+<script src="js/quests.js?v=1.33"></script>
+<script src="js/main.js?v=1.33"></script>
 
 </body>
 </html>
