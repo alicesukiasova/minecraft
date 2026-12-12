@@ -174,6 +174,7 @@ function buildMob(i,bio){const g=new THREE.Group(),legs=[],arms=[],lids=[],wings
   let job=Math.floor(rnd()*4),SK=['#e8b890','#c89068','#8a5a3a','#f0c8a8'][Math.floor(rnd()*4)],HR=['#3a2414','#6a4022','#c8a060','#222222','#9a9a9a'][Math.floor(rnd()*5)],IR=['#3a6a3a','#2a4a8a','#5a3a1a'][Math.floor(rnd()*3)];
   let J=[{rb:'#7a5232',tr:'#5a3a1e',ap:'#c8b070'},{rb:'#e6e0d0',tr:'#a02828',ap:null},{rb:'#3a3a3e',tr:'#222226',ap:'#7a4a24'},{rb:'#6a3a8a',tr:'#d8b840',ap:null}][job];const VV=VLK[bio],vk=VVAR;if(VV){J=VV;job=-1;if(VV.sk)SK=VV.sk}
   if(vk==='curly'||vk==='straight'){J=vk==='curly'?{rb:'#f070a8',tr:'#ffffff',ap:null}:{rb:'#70b8f0',tr:'#ffe060',ap:null};job=-1;SK='#f0c8a8';HR=vk==='curly'?'#3a2414':'#7a4a24'}// little girls in bright dresses
+  if(vk==='arsen'){J={rb:'#3a6a9a',tr:'#2a2a2e',ap:null};job=-1;SK='#e0b088';HR='#1e1a18';IR='#5a3a1a'}// Arsen: a blue shirt, black hair and beard
   if(vk==='bald')job=-1;const RB=[J.rb,J.tx||'cloth',J.tx2];
   [-1,1].forEach(k=>{const l=limb(.17,.42,.17,['#3a2818','cloth'],k*.1,.42,0,legs);kid(l,.19,.07,.24,'#2a1a10',0,-.385,-.02)});
   // robe: wider at the hem, with a belt and a trim line
@@ -190,6 +191,8 @@ function buildMob(i,bio){const g=new THREE.Group(),legs=[],arms=[],lids=[],wings
    [-1,1].forEach(k=>bx(.14,.12,.12,[HR,'wool'],k*.12,1.84,-.17))}// big soft curls all around
   else if(vk==='straight'){bx(.46,.1,.44,[HR,'fur'],0,1.86,.01);bx(.46,.62,.08,[HR,'fur'],0,1.58,.21);[-1,1].forEach(k=>bx(.06,.52,.36,[HR,'fur'],k*.235,1.6,.04));
    bx(.4,.08,.04,[HR,'fur'],0,1.79,-.21);bx(.14,.1,.06,'#ff4080',.16,1.89,-.12);bx(.05,.06,.07,'#d02060',.16,1.89,-.12)}// long straight hair, a fringe and a pink bow
+  else if(vk==='arsen'){bx(.44,.1,.42,[HR,'fur'],0,1.86,.01);bx(.44,.3,.06,[HR,'fur'],0,1.7,.2);[-1,1].forEach(k=>bx(.05,.24,.2,[HR,'fur'],k*.215,1.56,-.08));
+   bx(.36,.14,.04,[HR,'fur'],0,1.4,-.21);bx(.18,.04,.03,[HR,'fur'],0,1.47,-.215);bx(.46,.08,.44,['#4a4a50','cloth'],0,1.93,0);bx(.4,.03,.16,'#3a3a40',0,1.9,-.28)}// short beard and moustache, a flat cap with a peak
   else{bx(.44,.1,.42,[HR,'fur'],0,1.86,.01);bx(.44,.3,.06,[HR,'fur'],0,1.7,.2)}
   if(job===0){bx(.72,.04,.72,['#d8b860','cloth'],0,1.92,0);bx(.44,.14,.44,['#d8b860','cloth'],0,1.99,0);bx(.46,.04,.46,'#8a5a30',0,1.94,0)}// farmer straw hat
   if(job===1){[-1,1].forEach(k=>bx(.12,.1,.02,'#222222',k*.1,1.66,-.222));bx(.06,.02,.02,'#222222',0,1.67,-.222)}// librarian glasses
@@ -465,6 +468,9 @@ function buildMob(i,bio){const g=new THREE.Group(),legs=[],arms=[],lids=[],wings
    if(X.has('lears'))[-1,1].forEach(k=>{bx(s*.2,s*.85,s*.1,C,k*h*.45,y+s*.4,z+s*.1).rotation.z=-k*.15;bx(s*.1,s*.6,.02,X.has('glowline')?AG:'#ffb0c8',k*h*.45,y+s*.4,z+s*.04).rotation.z=-k*.15});
    if(X.has('antlers'))[-1,1].forEach(k=>{const W='#d8c8a0';bx(.05,.34,.05,W,k*h*.6,y+.17,z);bx(.22,.04,.04,W,k*(h*.6+.09),y+.28,z);bx(.04,.14,.04,W,k*(h*.6+.18),y+.34,z);bx(.04,.12,.04,W,k*h*.6,y+.38,z-.06)});
    if(X.has('antenna'))[-1,1].forEach(k=>{bx(.025,.22,.025,'#2a2a2a',k*h*.5,y+.1,z).rotation.z=-k*.25;bx(.06,.06,.06,AG,k*(h*.5+.05),y+.22,z)});
+   if(X.has('horns'))[-1,1].forEach(k=>{bx(.06,.18,.06,'#8a7a62',k*h*.45,y+.08,z+.02).rotation.x=.5;bx(.05,.12,.05,'#6a5a44',k*h*.48,y+.15,z+.12).rotation.x=1.1});// goat horns bend back
+   if(X.has('beard'))bx(s*.22,s*.34,s*.14,A,0,ey-s*.62,f-s*.02);
+   if(VVAR==='bella'){bx(s*1.04,.07,s*1.04,'#c0392b',0,y-s-.03,z);bx(.11,.11,.09,'#f0c020',0,y-s-.1,f-.04);bx(.04,.04,.03,'#7a5a10',0,y-s-.15,f-.07)}// Bella: a red collar with a golden bell
    if(X.has('leaf')){bx(.04,.12,.04,'#5a3a1a',0,y+.06,z);bx(.22,.03,.12,A,.09,y+.12,z)}
    if(X.has('cherry')){bx(.14,.14,.14,'#e02040',0,y+.07,z);bx(.02,.12,.02,'#3a6a1a',.02,y+.19,z)}
    if(X.has('redtop'))bx(s*.4,.03,s*.4,'#e02020',0,y+.01,z);
@@ -623,9 +629,10 @@ function updateMobs(dt){const night=isNight();hurtT-=dt;
   if(od<m.r+prey.r+.9&&m.atk<=0){m.atk=1.1;m.swing=.45;snd(90,.15);prey.hp=(prey.hp??MHP[prey.i])-4;prey.hitT=4;prey.vy=11;const k=1.2/Math.max(od,.1);if(!hitE(prey.x+ox*k,prey.y,prey.z+oz*k,prey.r,prey.hh)){prey.x+=ox*k;prey.z+=oz*k}if(prey.hp<=0)prey.dead=true}}
  else if(host&&dist<16&&mode==="survival"&&!dead){m.ta=Math.atan2(-ddx,-ddz);m.go=dist>.8;sp*=1.25;m.tm=.5;
   if(dist<m.r+.6&&Math.abs(p.y-m.y)<1.6&&hurtT<=0){hurtT=1;const k=.9/Math.max(dist,.1);if(!hit(p.x+ddx*k,p.y,p.z))p.x+=ddx*k;if(!hit(p.x,p.y,p.z+ddz*k))p.z+=ddz*k;p.vy=5;hurt(Math.max(1,Math.round((MDMG[m.i]||2)*[.5,1,1.6][WS.dif])))}}
+ else if(m.fol){m.ta=Math.atan2(-ddx,-ddz);m.go=dist>2.2;if(dist>6)sp*=2.2;else sp*=1.3;m.tm=.3}// follows you (a quest animal)
  else if(m.tm<0){m.tm=1.5+rnd()*3;m.go=rnd()<.65;if(m.go)m.ta=m.ang+(rnd()-.5)*2.4;
   // villagers and golems stay in their village
-  if(m.home&&Math.hypot(m.x-m.home[0],m.z-m.home[1])>22){m.go=true;m.ta=Math.atan2(-(m.home[0]-m.x),-(m.home[1]-m.z))}}
+  if(m.home&&Math.hypot(m.x-m.home[0],m.z-m.home[1])>(m.hr||22)){m.go=true;m.ta=Math.atan2(-(m.home[0]-m.x),-(m.home[1]-m.z))}}
  // turn smoothly toward the target direction (no more spinning on the spot)
  let da=m.ta-m.ang;da=Math.atan2(Math.sin(da),Math.cos(da));const ts=3*dt;m.ang+=Math.abs(da)<ts?da:Math.sign(da)*ts;
  const v=m.go&&Math.abs(da)<1.2?sp:0,dx=-Math.sin(m.ang)*v*dt,dz=-Math.cos(m.ang)*v*dt;let blocked=false;

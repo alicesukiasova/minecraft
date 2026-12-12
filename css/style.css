@@ -101,6 +101,12 @@ body.touch #stick,body.touch #btns{display:flex}body.touch #stick{display:block}
 #frCard{display:none;flex-direction:column;gap:8px;background:rgba(30,30,30,.95);border:2px solid #888;border-radius:10px;padding:10px;color:#fff;font-size:15px;max-width:280px}
 #frVisit{display:none;background:#2f7a2f;border-color:#9fe08a;font-size:17px;text-align:center}
 #frVisT{font-size:14px;color:#ffe08a}
+#qLog{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));top:calc(62px + env(safe-area-inset-top,0px));max-width:min(260px,45vw);display:none;background:rgba(40,28,10,.78);border:2px solid #d8b048;border-radius:10px;padding:6px 10px;color:#fff;font-size:13px;z-index:4;pointer-events:none}
+#qLog b{color:#ffd21a;display:block;margin-bottom:2px}
+#qDlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+#qDlg>div{background:rgba(30,22,10,.95);border:3px solid #d8b048;border-radius:14px;padding:14px 16px;color:#fff;max-width:min(560px,92vw);text-align:center}
+#qWho{font-weight:700;color:#ffd21a;font-size:18px;text-align:left;margin-bottom:6px}
+#qText{font-size:17px;line-height:1.4;text-align:left;margin-bottom:8px}
 #mpAsk{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center}
 #mpAsk>div{background:#2a2a2a;border:3px solid #9fe08a;border-radius:14px;padding:18px;color:#fff;text-align:center;max-width:90vw}
 #mpAskT{font-size:20px;font-weight:700;margin-bottom:12px}

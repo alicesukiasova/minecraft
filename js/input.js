@@ -41,6 +41,7 @@ function toggleDoor([x,y,z]){const ys=doorParts(x,y,z),nt=get(x,y,z)===XB.door?X
  ys.forEach(yy=>put(x,yy,z,nt));if(nt===XB.door&&hit(p.x,p.y,p.z)){ys.forEach(yy=>put(x,yy,z,XB.dooro));return}// don't close a door on yourself
  rebuildAt(x,z);snd(nt===XB.door?160:240,.12)}
 function act(k){handSw=.25;
+ if(qTap())return;// quest people and animals: talk to them
  if(k==='break'){const d=new THREE.Vector3();camera.getWorldDirection(d);for(let t=.5;t<5;t+=.25){const q=camera.position.clone().addScaledVector(d,t),j=mobs.findIndex(m=>Math.hypot(q.x-m.x,q.z-m.z)<m.r+.15&&q.y>m.y-.1&&q.y<m.y+m.hh);if(j>=0){hitMob(j,d);return}}}
  const r=ray();
  if(k==='place'&&r){const tb=get(r.hit[0],r.hit[1],r.hit[2]);// using things: chest, workbench, bed

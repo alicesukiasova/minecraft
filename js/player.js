@@ -94,7 +94,8 @@ const NM=[
  {n:'Банановая обезьянка',b:'fruit',k:'biped',c:['#f0d040','skin'],a:'#8a6a20',x:'rears,tailL',sz:.8,sp:1.9,hp:3},
  {n:'Арбузный поросёнок',b:'fruit',k:'quad',c:['#3a9a2a','stripe','#1e6a1a'],a:'#ff5060',x:'snout,rears,tailS',lg:.25,w:.45,h:.4,l:.7,hs:.38,sp:1.4,hp:4},
  {n:'Злой ананас',b:'fruit',k:'shroom',c:['#e0b030','spots','#8a6a20'],a:['#3a9a2a','skin'],t:'spikes',ev:1,x:'fangs,reach',sp:1.5,hp:5},
- {n:'Гнилое яблоко',b:'fruit',k:'blob',c:['#8a2a1a','rot'],a:'#5a3a1a',g:'#c0ff40',ev:1,x:'stem,worm,fangs',hop:6,sp:1.4,hp:4}];
+ {n:'Гнилое яблоко',b:'fruit',k:'blob',c:['#8a2a1a','rot'],a:'#5a3a1a',g:'#c0ff40',ev:1,x:'stem,worm,fangs',hop:6,sp:1.4,hp:4},
+ {n:'Коза',b:'manglisi',k:'quad',c:['#f0ece4','fur'],a:'#d8cfc0',x:'horns,beard,ears,tailS',lg:.46,w:.36,h:.38,l:.72,hs:.3,sp:1.6,hp:4}];
 const col0=c=>Array.isArray(c)?c[0]:c;
 // MOBS[8] = 1: a monster that is not afraid of the sun
 NM.forEach(m=>MOBS.push([m.n,0,0,0,0,0,col0(m.c),col0(m.a),m.ev?1:0,m.sp||1.2,m.hop||0,m.ev?1:0]));

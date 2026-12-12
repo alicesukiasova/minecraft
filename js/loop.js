@@ -28,7 +28,7 @@ function loop(now){requestAnimationFrame(loop);
  p3.set(p.x,p.y,p.z);
  camera.position.set(p.x,p.y+1.6+(p.ground&&m>0?Math.sin(p.bob)*.035:0),p.z);camera.rotation.y=yaw;camera.rotation.x=pitch;
  fov+=((run?FOVB+7:FOVB)-fov)*.1;if(Math.abs(camera.fov-fov)>.05){camera.fov=fov;camera.updateProjectionMatrix()}
- streamChunks(dt);natSpawn(dt);updateMobs(dt);heartsTick(dt);heldTick();updParts(dt);updItems(dt);growCrops(dt);flowT+=dt;if(flowT>.2){flowT=0;stepWater()}daylight(dt);
+ streamChunks(dt);natSpawn(dt);qTick(dt);updateMobs(dt);heartsTick(dt);heldTick();updParts(dt);updItems(dt);growCrops(dt);flowT+=dt;if(flowT>.2){flowT=0;stepWater()}daylight(dt);
  const uw=get(Math.floor(camera.position.x),Math.floor(camera.position.y),Math.floor(camera.position.z))===9;
  if(uw){scene.background=cWater;scene.fog.color.copy(cWater);scene.fog.near=1;scene.fog.far=22}
  else{scene.background=sky;scene.fog.color.copy(sky);scene.fog.near=35;scene.fog.far=RD}

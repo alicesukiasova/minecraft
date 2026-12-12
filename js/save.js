@@ -16,13 +16,13 @@ function loadChunks(d){if(d.v===2){WO=d.wo;BS=d.bs||1;BF=d.bf||'';HM=d.hm||null;
 function saveList(){LS.set('vcw',JSON.stringify({c:curW,l:WLIST}))}
 function saveGame(){if(NET.guest)return true;// a guest never saves the host's world
  let w=WLIST.find(w=>w.id===curW);if(!w){w={id:curW,n:'Мир '+curW};WLIST.push(w)}w.m=snap();saveList();
- return LS.set('vc_'+curW,JSON.stringify({v:2,e2:1,wo:WO,bs:BS,bf:BF,hm:HM,pc:PC,mg:MG,ch:saveChunks(),hb:HB,cn:CNT,p:[p.x,p.y,p.z],t:tod,a:avI,md:mode,hp,fd:food,cs:CHESTS,bd:bedPt,ws:WS,sp:wSpawn}))}
+ return LS.set('vc_'+curW,JSON.stringify({v:2,e2:1,wo:WO,bs:BS,bf:BF,hm:HM,pc:PC,mg:MG,ch:saveChunks(),hb:HB,cn:CNT,p:[p.x,p.y,p.z],t:tod,a:avI,md:mode,hp,fd:food,cs:CHESTS,bd:bedPt,ws:WS,sp:wSpawn,qs:QS}))}
 function clearLive(){mobs.forEach(m=>scene.remove(m.g));mobs.length=0;items.forEach(o=>scene.remove(o.m));items.length=0;wq.length=0;brk=null;crack.visible=false}
 function applyWorld(d){clearLive();loadChunks(d);
 // old saves kept mob eggs as 200..299: move them to 1000+ (once; e2 marks saves made after the move)
  const E=v=>!d.e2&&v>=200&&v<300?v+800:v;if(!d.e2&&d.cs)for(const k in d.cs)d.cs[k].forEach(s=>{if(s)s[0]=E(s[0])});
  HB.fill(0);CNT.fill(0);d.hb.forEach((v,i)=>{HB[i]=E(v);CNT[i]=d.cn[i]});for(let i=0;i<9;i++)refresh(i);
- p.x=d.p[0];p.y=d.p[1];p.z=d.p[2];p.vy=0;tod=d.t;avI=d.a||0;drawAv();setMode(d.md||"creative");hp=d.hp??20;food=d.fd??20;dead=false;deadEl.style.display="none";shownStats="";CHESTS=d.cs||{};bedPt=d.bd||null;WS=wsNew(d.ws);wSpawn=d.sp||null}
+ p.x=d.p[0];p.y=d.p[1];p.z=d.p[2];p.vy=0;tod=d.t;avI=d.a||0;drawAv();setMode(d.md||"creative");hp=d.hp??20;food=d.fd??20;dead=false;deadEl.style.display="none";shownStats="";CHESTS=d.cs||{};bedPt=d.bd||null;WS=wsNew(d.ws);wSpawn=d.sp||null;qLoad(d.qs)}
 function loadGame(){try{const L=JSON.parse(LS.get('vcw')||'null');
  if(L){WLIST=L.l;curW=L.c}else{const old=LS.get('vc1');if(old&&LS.set('vc_1',old)){LS.del('vc1');WLIST=[{id:1,n:'Мир 1',m:''}];curW=1;saveList()}}
  const d=JSON.parse(LS.get('vc_'+curW)||'null');if(d)applyWorld(d)}catch(e){}}
@@ -58,5 +58,5 @@ const BIOMES=[['meadow','🌼 Луг'],['forest','🌳 Лес'],['autumn','🍁 
 function newWorld(bf,bn,rm){curW=WLIST.reduce((a,w)=>Math.max(a,w.id),0)+1;
  WO=Math.random()*400;BS=3;BF='';PC=1;MG=2;HM=bf?{b:bf,x:8,z:8}:null;WS=wsNew({rm});seed=1+Math.floor(Math.random()*2e9);clearLive();genWorld();
  HB.fill(0);CNT.fill(0);for(let i=0;i<9;i++)refresh(i);
- CHESTS={};bedPt=null;spawnPt(bf);wSpawn=[p.x,p.z];yaw=pitch=0;hp=food=20;dead=false;fly=false;document.body.classList.remove("fly");shownStats="";tod=PER*.12;
+ CHESTS={};bedPt=null;qLoad(null);spawnPt(bf);wSpawn=[p.x,p.z];yaw=pitch=0;hp=food=20;dead=false;fly=false;document.body.classList.remove("fly");shownStats="";tod=PER*.12;
  saveGame();play();say('🌍 Новый мир создан!'+(bn?' Ты в биоме: '+bn:'')+(rm&&rm.length?' Убрано мобов: '+rm.length:''))}

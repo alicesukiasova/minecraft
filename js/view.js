@@ -31,6 +31,7 @@ function drawMap(now){if(now-mapT<70)return;mapT=now;
  mx.font=Math.round(14*dpr)+'px sans-serif';mx.textAlign='center';mx.textBaseline='middle';
  const gx=Math.floor(p.x/VC),gz=Math.floor(p.z/VC);
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const v=vill(gx+a,gz+b);if(!v)continue;let[u,w]=rot(v.x,v.z);const d=Math.hypot(u,w),lim=C-9*dpr;if(d>lim){u*=lim/d;w*=lim/d}mx.fillText('🏠',C+u,C+w)}
+ qMap(mx,rot,C,dpr);
  // north letter on the rim
  {const lim=C-9*dpr,u=sn*lim,w=-cs*lim;mx.fillStyle='rgba(0,0,0,.6)';mx.beginPath();mx.arc(C+u,C+w,8*dpr,0,7);mx.fill();mx.fillStyle='#fff';mx.font='bold '+Math.round(11*dpr)+'px sans-serif';mx.fillText('С',C+u,C+w+dpr*.5)}
  // the player: an arrow pointing where you look
