@@ -41,3 +41,10 @@ function mobWorld(w){const box=document.getElementById('mobw'),g=document.getEle
  box.style.display='flex'}
 document.getElementById('mwX').onclick=()=>document.getElementById('mobw').style.display='none';
 document.getElementById('mobw').onclick=e=>{if(e.target.id==='mobw')e.target.style.display='none'};
+// ---- "how to play": short help for new players, shows itself on the very first visit
+const helpEl=document.getElementById('help');
+function showHelp(){helpEl.style.display='flex';LS.set('vc_help','1')}
+document.getElementById('frHelp').onclick=()=>showHelp();
+document.getElementById('pHelp').onclick=()=>showHelp();
+document.getElementById('helpX').onclick=()=>helpEl.style.display='none';
+helpEl.onclick=e=>{if(e.target===helpEl)helpEl.style.display='none'};

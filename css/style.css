@@ -127,3 +127,7 @@ body.touch #stick,body.touch #btns{display:flex}body.touch #stick{display:block}
 #menu{bottom:calc(150px + env(safe-area-inset-bottom,0px))}.mi{font-size:19px;padding:13px 20px}
 .ic{font-size:20px;padding:12px 22px}
 }
+#help{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
+#helpBox{background:#3a3a3a;border:2px solid #9fe08a;border-radius:12px;padding:14px 18px;color:#fff;max-width:min(92vw,560px);max-height:88vh;overflow-y:auto;touch-action:pan-y;font-size:14px;line-height:1.45}
+#helpBox h3{margin:0 0 8px;text-align:center;font-size:19px}#helpBox p{margin:0 0 10px}#helpX{display:block;text-align:center}
+#frHelp{background:#7a5a20;border-color:#f0c060}
