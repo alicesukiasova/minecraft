@@ -7,9 +7,10 @@ const GOAT=40+NM.findIndex(m=>m.n==='Коза');
 const qEl=id=>document.getElementById(id);
 // where Arsen stands and where Bella lives: in his yard between the house and the fence, by the path to the gate (see buildDacha: the house next door)
 const qHome=v=>[v[0]+18,v[1]-4],qPen=v=>[v[0]+21,v[1]-4];
+const qAHome=v=>[v[0]-5,v[1]-9];// grandpa Arshak stands on the concrete pad in front of his big two-storey house
 const qMob=k=>mobs.find(m=>m.vk===k);
 // the people of Manglisi you can talk to (by the vk of their villager), and "to whom" for "you help ..."
-const QN={arsen:'👨 Арсен',bald:'👴 Дядя Вано',curly:'👧 Нино',straight:'👧 Мариам'},QG={arsen:'Арсену',bald:'дяде Вано',curly:'Нино',straight:'Мариам'};
+const QN={arsen:'👨 Арсен',bald:'👴 Дядя Вано',curly:'👧 Нино',straight:'👧 Мариам',arshak:'👴 Дедушка Аршак'},QG={arsen:'Арсену',bald:'дяде Вано',curly:'Нино',straight:'Мариам',arshak:'дедушке Аршаку'};
 // a dacha village near the player (Manglisi in newer worlds)
 function qVill(){const gx=Math.floor(p.x/VC),gz=Math.floor(p.z/VC);let best=null,bd=1e9;
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const v=vill(gx+a,gz+b);if(!v||v.kind!=='dacha')continue;const d=Math.hypot(v.x-p.x,v.z-p.z);if(d<bd){bd=d;best=v}}return best}

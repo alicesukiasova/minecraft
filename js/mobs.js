@@ -175,7 +175,8 @@ function buildMob(i,bio){const g=new THREE.Group(),legs=[],arms=[],lids=[],wings
   let J=[{rb:'#7a5232',tr:'#5a3a1e',ap:'#c8b070'},{rb:'#e6e0d0',tr:'#a02828',ap:null},{rb:'#3a3a3e',tr:'#222226',ap:'#7a4a24'},{rb:'#6a3a8a',tr:'#d8b840',ap:null}][job];const VV=VLK[bio],vk=VVAR;if(VV){J=VV;job=-1;if(VV.sk)SK=VV.sk}
   if(vk==='curly'||vk==='straight'){J=vk==='curly'?{rb:'#f070a8',tr:'#ffffff',ap:null}:{rb:'#70b8f0',tr:'#ffe060',ap:null};job=-1;SK='#f0c8a8';HR=vk==='curly'?'#3a2414':'#7a4a24'}// little girls in bright dresses
   if(vk==='arsen'){J={rb:'#3a6a9a',tr:'#2a2a2e',ap:null};job=-1;SK='#e0b088';HR='#1e1a18';IR='#5a3a1a'}// Arsen: a blue shirt, black hair and beard
-  if(vk==='bald')job=-1;const RB=[J.rb,J.tx||'cloth',J.tx2];
+  if(vk==='arshak'){J={rb:'#d8d4c4',tr:'#3a3a40',ap:'#2c2c34'};SK='#e8b890';HR='#f4f4f4';IR='#4a6a8a'}// Arshak: a pale shirt under a dark waistcoat, white hair
+  if(vk==='bald'||vk==='arshak')job=-1;const RB=[J.rb,J.tx||'cloth',J.tx2];
   [-1,1].forEach(k=>{const l=limb(.17,.42,.17,['#3a2818','cloth'],k*.1,.42,0,legs);kid(l,.19,.07,.24,'#2a1a10',0,-.385,-.02)});
   // robe: wider at the hem, with a belt and a trim line
   bx(.56,.28,.36,RB,0,.52,0,1);bx(.5,.62,.32,RB,0,.97,0,1);bx(.52,.06,.34,J.tr,0,.79,0);bx(.04,.62,.02,J.tr,0,.97,-.165);
@@ -193,6 +194,9 @@ function buildMob(i,bio){const g=new THREE.Group(),legs=[],arms=[],lids=[],wings
    bx(.4,.08,.04,[HR,'fur'],0,1.79,-.21);bx(.14,.1,.06,'#ff4080',.16,1.89,-.12);bx(.05,.06,.07,'#d02060',.16,1.89,-.12)}// long straight hair, a fringe and a pink bow
   else if(vk==='arsen'){bx(.44,.1,.42,[HR,'fur'],0,1.86,.01);bx(.44,.3,.06,[HR,'fur'],0,1.7,.2);[-1,1].forEach(k=>bx(.05,.24,.2,[HR,'fur'],k*.215,1.56,-.08));
    bx(.36,.14,.04,[HR,'fur'],0,1.4,-.21);bx(.18,.04,.03,[HR,'fur'],0,1.47,-.215);bx(.46,.08,.44,['#4a4a50','cloth'],0,1.93,0);bx(.4,.03,.16,'#3a3a40',0,1.9,-.28)}// short beard and moustache, a flat cap with a peak
+  else if(vk==='arshak'){bx(.44,.1,.42,[HR,'fur'],0,1.86,.01);bx(.44,.3,.06,[HR,'fur'],0,1.7,.2);[-1,1].forEach(k=>bx(.05,.3,.22,[HR,'fur'],k*.215,1.58,-.06));
+   bx(.42,.3,.08,[HR,'fur'],0,1.36,-.22);bx(.34,.16,.1,[HR,'fur'],0,1.2,-.24);bx(.26,.05,.04,[HR,'fur'],0,1.47,-.235);bx(.46,.08,.44,['#6a5a3a','cloth'],0,1.93,0);bx(.4,.03,.16,'#4a3e28',0,1.9,-.28);
+   [-1,1].forEach(k=>bx(.14,.05,.03,[HR,'fur'],k*.1,1.745,-.215))}// old man: white hair, bushy brows, a big white beard, a flat cap
   else{bx(.44,.1,.42,[HR,'fur'],0,1.86,.01);bx(.44,.3,.06,[HR,'fur'],0,1.7,.2)}
   if(job===0){bx(.72,.04,.72,['#d8b860','cloth'],0,1.92,0);bx(.44,.14,.44,['#d8b860','cloth'],0,1.99,0);bx(.46,.04,.46,'#8a5a30',0,1.94,0)}// farmer straw hat
   if(job===1){[-1,1].forEach(k=>bx(.12,.1,.02,'#222222',k*.1,1.66,-.222));bx(.06,.02,.02,'#222222',0,1.67,-.222)}// librarian glasses
@@ -590,9 +594,9 @@ function natSpawn(dt){spT-=dt;if(spT>0)return;spT=1.2;
   const near=mobs.filter(m=>(m.i===9||m.i===10)&&Math.hypot(m.x-vv.x,m.z-vv.z)<60),ng=near.filter(m=>m.i===10).length,kids=near.filter(m=>m.vk==='curly'||m.vk==='straight').length,nv=near.length-ng-kids;
   const wantG=ng<1&&!WS.rm.includes(10),wantV=nv<Math.min(8,vv.lots.length)&&!WS.rm.includes(9);
   // Manglisi village: one bald grown-up and two little girls (curly and straight hair) live there
-  const dv=vv.kind==='dacha'&&!WS.rm.includes(9)?['bald','curly','straight'].find(k=>!near.some(m=>m.vk===k))||'':'';
-  if(wantG||wantV||dv){const sp=wantG?[vv.x+3,vv.z+3]:vv.spots[Math.floor(rnd()*vv.spots.length)],sx=Math.floor(sp[0]),sz=Math.floor(sp[1]);
-   let sy=H-1;while(sy>0&&!get(sx,sy,sz))sy--;if(Math.hypot(sx-p.x,sz-p.z)>4){spawnMob(wantG?10:9,sx+.5,sy+1.1,sz+.5,wantG?'':dv);const m=mobs[mobs.length-1];m.nat=true;m.home=[vv.x,vv.z];return}}}}
+  const dv=vv.kind==='dacha'&&!WS.rm.includes(9)?['bald','curly','straight','arshak'].find(k=>!near.some(m=>m.vk===k))||'':'';
+  if(wantG||wantV||dv){const sp=wantG?[vv.x+3,vv.z+3]:dv==='arshak'?qAHome([vv.x,vv.z]):vv.spots[Math.floor(rnd()*vv.spots.length)],sx=Math.floor(sp[0]),sz=Math.floor(sp[1]);
+   let sy=H-1;while(sy>0&&!get(sx,sy,sz))sy--;if(Math.hypot(sx-p.x,sz-p.z)>4){spawnMob(wantG?10:9,sx+.5,sy+1.1,sz+.5,wantG?'':dv);const m=mobs[mobs.length-1];m.nat=true;m.home=dv==='arshak'&&!wantG?qAHome([vv.x,vv.z]):[vv.x,vv.z];if(m.vk==='arshak')m.hr=5;return}}}}
  const a=rnd()*6.28,r=12+rnd()*24,x=Math.floor(p.x+Math.cos(a)*r),z=Math.floor(p.z+Math.sin(a)*r);
  let y=H-1;while(y>0&&!get(x,y,z))y--;const t=get(x,y,z);
  if(t===9||t===6||t===7||y>=H-3||t===XB.ice||LEAVES.has(t))return;

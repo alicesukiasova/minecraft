@@ -11,7 +11,7 @@ const qHot=d=>d<5?'🔥 Горячо!':d<12?'♨ Тепло':d<25?'🙂 Прох
 const qClock=t=>Math.floor(t/60)+':'+String(Math.max(0,Math.floor(t%60))).padStart(2,'0');
 const qBl=n=>n+' '+(n%10===1&&n%100!==11?'блок':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'блока':'блоков');
 // where a villager is: the real one if it is near, else its home (Arsen) or the village middle
-function qWho(vk){const m=qMob(vk);if(m)return{x:m.x,z:m.z,t:QN[vk]};if(!QS)return null;const[x,z]=vk==='arsen'?qHome(QS.v):QS.v;return{x:x+.5,z:z+.5,t:QN[vk]}}
+function qWho(vk){const m=qMob(vk);if(m)return{x:m.x,z:m.z,t:QN[vk]};if(!QS)return null;const[x,z]=vk==='arsen'?qHome(QS.v):vk==='arshak'?qAHome(QS.v):QS.v;return{x:x+.5,z:z+.5,t:QN[vk]}}
 // a dry spot r0-r1 blocks from (cx,cz), outside the village street
 function qSpot(cx,cz,r0,r1){const[vx,vz]=qV();for(let t=0;t<60;t++){const a=rnd()*6.28,r=r0+rnd()*(r1-r0),x=Math.floor(cx+Math.cos(a)*r),z=Math.floor(cz+Math.sin(a)*r);
   if(Math.abs(z-vz)<19&&Math.abs(x-vx)<33)continue;const y=qGround(x,z);if(y>SEA&&y<H-4)return[x,z]}return[Math.floor(cx+r0),Math.floor(cz+r0)]}
@@ -273,23 +273,24 @@ qDef({id:'bday',n:'День рождения Мариам',who:'straight',
 
 // ================= the engine =================
 // the next quest a villager can give: their quests go one after another
-function qNext(vk){if(!qGoat())return null;for(const q of QQ){if(q.who!==vk||qD(q.id))continue;return qA(q.id)?null:q}return null}
+// a quest that cannot be given now (cant() says why) is skipped when a later one can be given; if all are blocked, the first one is returned (its cant text is shown)
+function qNext(vk){if(!qGoat())return null;let bl=null;for(const q of QQ){if(q.who!==vk||qD(q.id))continue;if(qA(q.id))return null;if(q.cant&&q.cant()){bl=bl||q;continue}return q}return bl}
 // a quest's place in the journal: done, doing, open (who gives it) or locked (what to do first)
 function qStat(q){if(qD(q.id))return['done'];if(qA(q.id))return['act'];if(!qGoat())return['lock','Сначала помоги Арсену найти козу'];
- const prev=QQ.find(o=>o.who===q.who&&!qD(o.id));return prev===q?['open','Возьми у: '+QN[q.who]]:['lock','Сначала: «'+prev.n+'»']}
+ const n=qNext(q.who);if(n===q)return['open','Возьми у: '+QN[q.who]];const c=q.cant&&q.cant();if(c)return['lock',c];const prev=n||QQ.find(o=>o.who===q.who&&!qD(o.id));return['lock','Сначала: «'+prev.n+'»']}
 function qStart(q){QS.d=QS.d||[];QS.a=QS.a||{};const a=QS.a[q.id]={st:0};q.start&&q.start(a);qTr=q.id;snd(660,.1);qJournal();
- if(!qOpen){if(q.go)qSay(QN[q.who],q.go,[['Иду!',qBack]]);else qBack()}}
+ if(!qOpen){if(q.go)qSay(QN[q.who],typeof q.go==='function'?q.go(a):q.go,[['Иду!',qBack]]);else qBack()}}
 // the helper moves on when its quest is done or stopped
 function qTrFix(){if(qTr&&!qD(qTr)&&(qTr==='goat'||QD[qTr]))return;qTr=QS&&QS.a&&Object.keys(QS.a)[0]||null}
 function qWin(q,text,gifts){QS.d.push(q.id);delete QS.a[q.id];qObjDel(q.id);qTrFix();(gifts||[]).forEach(([t,n])=>{for(let i=0;i<n;i++)giveOrDrop(t)});qJournal();qJingle();say('✅ Задание выполнено: «'+q.n+'»');
  const g=(gifts||[]).map(([t,n])=>nameOf(t)+(n>1?' ×'+n:'')).join(', ');qSay(QN[q.who],text+(g?' 🎁 Подарок: '+g:''),[['Спасибо!',qBack]])}
-const QBYE={arsen:'Белла передаёт привет: бе-е! 🐐',bald:'Хорошего дня! Скоро у меня будет для тебя дело 😉',curly:'Приходи ещё поиграть! 🧩',straight:'Ты моя лучшая подружка! 💕'};
+const QBYE={arsen:'Белла передаёт привет: бе-е! 🐐',bald:'Хорошего дня! Скоро у меня будет для тебя дело 😉',curly:'Приходи ещё поиграть! 🧩',straight:'Ты моя лучшая подружка! 💕',arshak:'Спасибо, внученька! Заходи, когда захочешь ещё дело 👴'};
 // talking to a villager after the goat (Arsen) or any time (the others)
 function qTalk(k,m){if(QS&&QS.a)for(const id in QS.a){const q=QD[id];if(q.talk&&q.talk(QS.a[id],k,m))return}
  if(k==='bella'){qSay('🐐 Белла','Бе-е-е! 🐐 Белла рада тебя видеть.',[['🙂',qBack]]);return}
  if(!QN[k]){qSay(/^frog/.test(k)?'🐸 Лягушка':'🐔 Курица',/^frog/.test(k)?'Ква-ква! 🐸':'Ко-ко-ко! 🐔',[['🙂',qBack]]);return}
  const who=QN[k];
- if(!qGoat()){qSay(who,k==='arsen'?'Белла уже дома? Спасибо!':'Привет! Ты видела Арсена? У него убежала коза Белла. Помоги ему, пожалуйста!',[['Хорошо',qBack]]);return}
+ if(!qGoat()){qSay(who,k==='arsen'?'Белла уже дома? Спасибо!':k==='arshak'?'Здравствуй, внученька! Я дедушка Аршак. Сначала помоги соседу Арсену: у него убежала коза Белла. А потом приходи ко мне — у меня есть для тебя хитрые дела 🧠':'Привет! Ты видела Арсена? У него убежала коза Белла. Помоги ему, пожалуйста!',[['Хорошо',qBack]]);return}
  const n=qNext(k);if(n){const c=n.cant&&n.cant();if(c){qSay(who,c,[['Хорошо',qBack]]);return}qSay(who,n.ask,[['✅ Помогу!',()=>qStart(n)],['Потом',qBack]]);return}
  const mine=QQ.find(q=>q.who===k&&qA(q.id));if(mine){qSay(who,'Как дела? '+mine.log(qA(mine.id)),[['Стараюсь!',qBack]]);return}
  qSay(who,QBYE[k],[['Пока!',qBack]])}
