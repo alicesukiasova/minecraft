@@ -14,7 +14,8 @@ function loadChunks(d){if(d.v===2){WO=d.wo;BS=d.bs||1;BF=d.bf||'';HM=d.hm||null;
  for(let cx=0;cx<W/CS;cx++)for(let cz=0;cz<D/CS;cz++){const c={b:new Uint16Array(CSZ),w:new Uint8Array(CSZ),mod:true};
   for(let y=0;y<H;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++)c.b[x+16*(z+16*y)]=A[(cx*CS+x)+W*((cz*CS+z)+D*y)];CH.set(ck(cx,cz),c)}}
 function saveList(){LS.set('vcw',JSON.stringify({c:curW,l:WLIST}))}
-function saveGame(){let w=WLIST.find(w=>w.id===curW);if(!w){w={id:curW,n:'Мир '+curW};WLIST.push(w)}w.m=snap();saveList();
+function saveGame(){if(NET.guest)return true;// a guest never saves the host's world
+ let w=WLIST.find(w=>w.id===curW);if(!w){w={id:curW,n:'Мир '+curW};WLIST.push(w)}w.m=snap();saveList();
  return LS.set('vc_'+curW,JSON.stringify({v:2,e2:1,wo:WO,bs:BS,bf:BF,hm:HM,pc:PC,mg:MG,ch:saveChunks(),hb:HB,cn:CNT,p:[p.x,p.y,p.z],t:tod,a:avI,md:mode,hp,fd:food,cs:CHESTS,bd:bedPt,ws:WS,sp:wSpawn}))}
 function clearLive(){mobs.forEach(m=>scene.remove(m.g));mobs.length=0;items.forEach(o=>scene.remove(o.m));items.length=0;wq.length=0;brk=null;crack.visible=false}
 function applyWorld(d){clearLive();loadChunks(d);

@@ -99,6 +99,11 @@ body.touch #stick,body.touch #btns{display:flex}body.touch #stick{display:block}
 #frGo{width:44px;height:44px;border-radius:50%;background:#2fa02f;border:2px solid #9fe08a;color:#fff;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
 #frErr{width:100%;color:#ff5050;font-weight:700;font-size:14px}
 #frCard{display:none;flex-direction:column;gap:8px;background:rgba(30,30,30,.95);border:2px solid #888;border-radius:10px;padding:10px;color:#fff;font-size:15px;max-width:280px}
+#frVisit{display:none;background:#2f7a2f;border-color:#9fe08a;font-size:17px;text-align:center}
+#frVisT{font-size:14px;color:#ffe08a}
+#mpAsk{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center}
+#mpAsk>div{background:#2a2a2a;border:3px solid #9fe08a;border-radius:14px;padding:18px;color:#fff;text-align:center;max-width:90vw}
+#mpAskT{font-size:20px;font-weight:700;margin-bottom:12px}
 #frDel{background:#7a2a2a;border-color:#d07070;font-size:14px}
 #invQ{font-size:16px;padding:8px 10px;border-radius:8px;border:2px solid #888;margin-bottom:10px;width:100%;box-sizing:border-box}
 .invI{display:flex;flex-direction:column;align-items:stretch;gap:3px;cursor:pointer;min-width:0}
