@@ -44,14 +44,14 @@ const qJingle=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.14),i*
 // a mob the cross in the middle of the screen points at (for Arsen and Bella)
 function qAim(){const d=new THREE.Vector3();camera.getWorldDirection(d);for(let t=.5;t<5;t+=.25){const q=camera.position.clone().addScaledVector(d,t),m=mobs.find(m=>Math.hypot(q.x-m.x,q.z-m.z)<m.r+.25&&q.y>m.y-.1&&q.y<m.y+m.hh+.2);if(m)return m}return null}
 // tapping Arsen or Bella talks to them instead of hitting; true = handled
-function qTap(){if(qOpen)return true;const m=qAim();if(!m)return false;const k=m.vk;if(!(k==='bella'||QN[k]||/^hen\d$/.test(k)))return false;const s=QS?QS.s:0,A='👨 Арсен',B='🐐 Белла';
+function qTap(){if(qOpen)return true;const m=qAim();if(!m)return false;if(qFeedTap(m))return true;const k=m.vk;if(!(k==='bella'||QN[k]||/^(hen|frog)\d$/.test(k)))return false;const s=QS?QS.s:0,A='👨 Арсен',B='🐐 Белла';
  if(k==='arsen'&&s<4){
   if(s===0)qSay(A,'Здравствуй! Я Арсен, сосед дедушки Аршака. Ой, у меня беда: моя коза Белла убежала! Она любит гулять по холмам. Поможешь её найти?',
    [['🐾 Помогу!',()=>{const v=qVill();if(!v)return;QS={s:1,v:[v.x,v.z],g:qGoatSpot(v),d:[],a:{}};qTr='goat';qPrints();qJournal();snd(660,.1);
      qSay(A,'Спасибо! Смотри: у моей калитки её следы. Иди по следам — и найдёшь Беллу. У неё на шее колокольчик 🔔',[['Иду!',qBack]])}],['Потом',null]]);
   else if(s===1)qSay(A,'Белла ещё не нашлась? Иди по следам копыт от моей калитки 🐾',[['Хорошо',qBack]]);
   else qSay(A,'Ты нашла Беллу? Приведи её ко мне, пожалуйста! 🙏',[['Хорошо',qBack]])}
- else if(k==='bella'){
+ else if(k==='bella'&&s<4){
   if(s===1)qSay(B,'Бе-е-е! 🔔 Это Белла — у неё колокольчик. Она замёрзла и хочет домой. Отведи её к Арсену: она пойдёт за тобой.',
    [['🐐 Пойдём, Белла!',()=>{QS.s=2;m.fol=true;m.home=null;qNoPrints();qJournal();snd(520,.1);setTimeout(()=>snd(390,.15),150);qBack()}]]);
   else if(s===2)qSay(B,'Бе-е! 🐐 Белла идёт за тобой.',[['Пойдём!',qBack]]);

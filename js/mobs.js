@@ -629,6 +629,7 @@ function updateMobs(dt){const night=isNight();hurtT-=dt;
   if(od<m.r+prey.r+.9&&m.atk<=0){m.atk=1.1;m.swing=.45;snd(90,.15);prey.hp=(prey.hp??MHP[prey.i])-4;prey.hitT=4;prey.vy=11;const k=1.2/Math.max(od,.1);if(!hitE(prey.x+ox*k,prey.y,prey.z+oz*k,prey.r,prey.hh)){prey.x+=ox*k;prey.z+=oz*k}if(prey.hp<=0)prey.dead=true}}
  else if(host&&dist<16&&mode==="survival"&&!dead){m.ta=Math.atan2(-ddx,-ddz);m.go=dist>.8;sp*=1.25;m.tm=.5;
   if(dist<m.r+.6&&Math.abs(p.y-m.y)<1.6&&hurtT<=0){hurtT=1;const k=.9/Math.max(dist,.1);if(!hit(p.x+ddx*k,p.y,p.z))p.x+=ddx*k;if(!hit(p.x,p.y,p.z+ddz*k))p.z+=ddz*k;p.vy=5;hurt(Math.max(1,Math.round((MDMG[m.i]||2)*[.5,1,1.6][WS.dif])))}}
+ else if(m.run){const rx=m.run[0]-m.x,rz=m.run[1]-m.z;m.ta=Math.atan2(-rx,-rz);m.go=Math.hypot(rx,rz)>.6;sp=m.rsp||sp;m.tm=.3}// races to a flag (a quest)
  else if(m.fol){m.ta=Math.atan2(-ddx,-ddz);m.go=dist>2.2;if(dist>6)sp*=2.2;else sp*=1.3;m.tm=.3}// follows you (a quest animal)
  else if(m.tm<0){m.tm=1.5+rnd()*3;m.go=rnd()<.65;if(m.go)m.ta=m.ang+(rnd()-.5)*2.4;
   // villagers and golems stay in their village

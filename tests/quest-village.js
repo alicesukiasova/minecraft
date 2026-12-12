@@ -6,7 +6,7 @@ const vv=await A.ev(`(()=>{const v=qFarVill();return v&&[v.x,v.z]})()`);
 ok(vv,'found a Manglisi village '+JSON.stringify(vv));
 // the journal before the goat: only the goat is open, the helper leads to the village
 await A.ev(`qJOpen();1`);
-ok(await A.ev(`qEl('qJList').children.length===6&&qEl('qJList').querySelectorAll('.lock').length===5`),'journal: 6 quests, 5 locked before the goat');
+ok(await A.ev(`qEl('qJList').children.length===QQ.length+1&&qEl('qJList').querySelectorAll('.lock').length===QQ.length`),'journal: all quests, locked before the goat');
 await A.ev(`qEl('qJList').querySelector('.open').click();1`);
 ok(await A.ev(`qTr==='goat'&&qEl('qJ').style.display==='none'`),'tap the goat quest: helper on');
 await A.ev(`qGuide();1`);

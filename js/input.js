@@ -81,7 +81,7 @@ function eat(n=8,hand=true){if(mode==='survival'){if(food>=20){say('Ты не г
  snd(300,.12);setTimeout(()=>snd(260,.12),120)}
 function hitMob(j,d){const m=mobs[j];// a hit takes hearts (in every mode): a hand one heart, a sword or an axe much more
  const dm=dmgOf(HB[cur]);m.hp=(m.hp??MHP[m.i])-dm;m.hitT=6;snd(220-dm*8,.08);const kb=.7+dm*.05,nx=m.x+d.x*kb,nz=m.z+d.z*kb;if(!hitE(nx,m.y,nz,m.r,m.hh)){m.x=nx;m.z=nz}m.vy=5;
- if(m.hp<=0){burst(Math.floor(m.x),Math.floor(m.y),Math.floor(m.z),3);scene.remove(m.g);mobs.splice(j,1);
+ if(m.hp<=0){burst(Math.floor(m.x),Math.floor(m.y),Math.floor(m.z),3);scene.remove(m.g);mobs.splice(j,1);qKill(m);
   if(m.i<=3)drop(m.x,m.y+.5,m.z,300,m.i===1?1:1+Math.floor(rnd()*2))}}
 // hearts over a mob's head: shown for a while after a hit, and always when you stand close
 const HTEX=[],HPIX=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
