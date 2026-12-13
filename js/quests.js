@@ -36,6 +36,7 @@ function qObj(id,at,kind,txt){const o=QOB[id],key=at?kind+at.join(','):'';if(o&&
  else if(kind==='glasses'){[-1,1].forEach(k=>{qBox(g,.16,.03,.03,'#111',k*.11,.12,0);qBox(g,.16,.03,.03,'#111',k*.11,.24,0);qBox(g,.03,.12,.03,'#111',k*.18,.18,0);qBox(g,.03,.12,.03,'#111',k*.04,.18,0);
   const l=qBox(g,.12,.1,.01,'#a8d4f2',k*.11,.18,0);l.material.transparent=true;l.material.opacity=.6});qBox(g,.05,.03,.03,'#111',0,.22,0)}
  else if(kind==='gift'){qBox(g,.5,.4,.5,txt||'#e02848',0,.2,0);qBox(g,.52,.42,.1,'#f0d040',0,.2,0);qBox(g,.1,.42,.52,'#f0d040',0,.2,0);qBox(g,.2,.12,.2,'#f0d040',0,.46,0)}
+ else if(kind==='kitten'){spin=0;qBox(g,.3,.2,.2,'#e08a3a',0,.1,0);qBox(g,.2,.18,.18,'#e89a4a',.18,.26,0);[-.06,.06].forEach(k=>qBox(g,.05,.07,.04,'#c06a20',.2,.4,k));qBox(g,.04,.04,.04,'#222',.28,.28,-.05);qBox(g,.04,.04,.04,'#222',.28,.28,.05);qBox(g,.04,.04,.04,'#e07080',.29,.24,0);qBox(g,.22,.05,.05,'#e08a3a',-.24,.14,0).rotation.z=.5;qBox(g,.05,.12,.05,'#f4e8d0',.1,.0,.07)}// a kitten sitting
  else if(kind==='flag'){spin=0;qBox(g,.1,3,.1,'#e8e8e8',0,1.5,0);qBox(g,.9,.6,.05,'#e02020',.5,2.6,0)}
  else{const sp=qSpr(kind==='note'?txt:'⭐',kind==='note');sp.scale.set(.7,.7,1);sp.position.y=.45;g.add(sp);spin=0}// a star or a note
  g.position.set(at[0]+.5,b,at[1]+.5);scene.add(g);return QOB[id]={g,key,b,spin,t:rnd()*6}}

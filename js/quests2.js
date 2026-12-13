@@ -60,3 +60,70 @@ qDef({id:'echo',n:'Эхо',who:'arshak',
  talk(a,vk){if(vk!=='arshak')return false;
   if(!a.st){qSay(QN.arshak,'Эхо живёт на самой высокой горке ⛰ Помощник покажет путь. Залезь на самый верх и крикни!',[['Иду!',qBack]]);return true}
   qWin(this,'Эхо ответило? 😄 Ах, как я рад! Теперь ты знаешь, как звучат горы. Держи рубиновый топор 🪓',[[TOOL0+21,1]]);return true}});
+
+// ================= step 3: Bella on the roof, a kitten in a tree, speed mail =================
+// ---- Bella climbed onto the flat roof of Arsen's white house (the roof is 5 blocks up, with a low rim) and cannot come down
+const qRoofAt=()=>{const[vx,vz]=qV();return qFreeAt(vx+17,vz-8,qVH()+6)};
+qDef({id:'roof',n:'Белла на крыше',who:'arsen',
+ ask:'Беда! Белла забралась на крышу моего дома 🏠 и боится спрыгнуть! Крыша высокая, а лестницы у меня нет. Построишь лесенку из блоков 🧱 и снимешь её оттуда?',
+ go:'Белла на плоской крыше белого дома. Построй лесенку из блоков, залезь к ней и нажми на неё 🐐 Потом отведи её в загон!',
+ start(a){a.r=qRoofAt()},
+ log:a=>['Залезь на крышу к Белле 🐐 Построй лесенку из блоков 🧱 и нажми на Беллу','Отведи Беллу в её загон 🐐 Она идёт за тобой','Расскажи Арсену, что Белла дома ⭐'][a.st],
+ goal:a=>a.st===0?{x:a.r[0]+.5,z:a.r[1]+.5,t:'🐐 Белла на крыше'}:a.st===1?{x:qPen(qV())[0]+.5,z:qPen(qV())[1]+.5,t:'🐐 Загон Беллы'}:qWho('arsen'),
+ want:a=>a.st===2?'arsen':null,
+ tick(a,dt){const b=qMob('bella');a.bt=(a.bt||0)-dt;
+  if(a.st===0&&b){const[x,z,y]=a.r;if(Math.hypot(b.x-x-.5,b.z-z-.5)>3||b.y<y-1){b.x=x+.5;b.z=z+.5;b.y=y+.1;b.vy=0}b.home=[x+.5,z+.5];b.hr=1;b.fol=false;b.run=null;// pinned on the roof, bleats now and then
+   if(a.bt<=0&&qDist(b.x,b.z)<30){a.bt=5+rnd()*4;snd(420,.2);setTimeout(()=>snd(360,.25),200);if(qDist(b.x,b.z)<9&&!a.sd){a.sd=1;say('🐐 Бе-е-е! Белла зовёт с крыши')}}}
+  if(a.st===1&&b&&qDist(b.x,b.z)>24){b.x=p.x+1;b.z=p.z+1;b.y=p.y+1;b.vy=0}},// left behind: catches up
+ slow(a){const b=qMob('bella');
+  if(a.st===0&&!b&&qDist(a.r[0],a.r[1])<45){spawnMob(GOAT,a.r[0]+.5,a.r[2]+.1,a.r[1]+.5,'bella');return}
+  if(a.st===1&&!b){spawnMob(GOAT,p.x+1,p.y+.5,p.z+1,'bella');mobs[mobs.length-1].fol=true;return}
+  const[px,pz]=qPen(qV());if(a.st===1&&Math.hypot(b.x-px-.5,b.z-pz-.5)<5){a.st=2;b.fol=false;b.home=[px,pz];b.hr=3;snd(700,.1);say('🐐 Белла дома! Расскажи Арсену');qJournal()}},
+ talk(a,vk,m){
+  if(vk==='bella'&&m){
+   if(a.st===0){if(Math.hypot(m.x-p.x,m.z-p.z)>3.5||Math.abs(p.y-m.y)>2.2){qSay('🐐 Белла','Бе-е-е! 🐐 Я застряла на крыше! Построй лесенку из блоков и подойди ко мне поближе.',[['Построю!',qBack]]);return true}
+    qSay('🐐 Белла','Бе-е! 🐐 Наконец-то! Я спрыгну вниз и пойду за тобой!',[['🐐 Пойдём домой!',()=>{a.st=1;m.fol=true;m.home=null;m.vy=6;snd(520,.1);setTimeout(()=>snd(390,.15),150);qJournal();qBack()}]]);return true}
+   if(a.st===1){qSay('🐐 Белла','Бе-е! 🐐 Я иду за тобой, веди меня в загон.',[['Пойдём!',qBack]]);return true}}
+  if(vk==='arsen'&&a.st===2){qWin(this,'Белла дома! Моя умница! Ты построила лесенку, как настоящий строитель 🧱 Держи подарок!',[[60,5],[eggId(2),1]]);return true}
+  return false}});
+
+// ---- Nino's kitten Murka sits at the top of a tall tree that is grown (once, at start) 24-42 blocks from the village
+function qKitTree(a){const[vx,vz]=qV();let best=null;
+ for(let t=0;t<60&&!best;t++){const s=qSpot(vx,vz,24,42),g=qGround(s[0],s[1]);if(g<=SEA)continue;let ok=1;
+  for(let dx=-2;dx<=2&&ok;dx++)for(let dz=-2;dz<=2&&ok;dz++){const y=qGround(s[0]+dx,s[1]+dz);if(y<=SEA||Math.abs(y-g)>1)ok=0;else for(let k=1;k<=12;k++)if(get(s[0]+dx,g+k,s[1]+dz))ok=0}
+  if(ok)best=[s[0],s[1],g]}
+ if(!best){const s=qSpot(vx,vz,24,42);best=[s[0],s[1],qGround(...s)]}
+ const[x,z,g]=best;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let k=1;k<=12;k++)put(x+dx,g+k,z+dz,0);
+ for(let k=1;k<=9;k++)put(x,g+k,z,7);// trunk 9 high
+ for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(const k of[7,8])if(Math.abs(dx)+Math.abs(dz)<=3&&(dx||dz))put(x+dx,g+k,z+dz,6);
+ for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)if(dx||dz)put(x+dx,g+9,z+dz,6);// the crown; the kitten sits on the trunk top
+ a.tr=best;a.b=1;a.k=[x,z,g+10]}
+qDef({id:'kitten',n:'Котёнок на дереве',who:'curly',
+ ask:'Ой, беда! Мой котёнок Мурка 🐱 залез на самое высокое дерево и боится слезть! Построй из блоков лесенку или столб, залезь наверх и возьми его. Потом принеси мне! Только осторожно, не упади.',
+ go:'Высокое дерево стоит за деревней — помощник покажет, а золотой столб будет виден издалека. Блоки для лесенки бери из сумки 🧱',
+ start(a){qKitTree(a)},
+ log:a=>a.st?'Отнеси котёнка Мурку Нино ⭐':'Залезь на высокое дерево 🌲 за котёнком Муркой 🐱 · Построй лесенку из блоков',
+ goal:a=>a.st?qWho('curly'):{x:a.k[0]+.5,z:a.k[1]+.5,t:'🐱 Мурка на дереве'},
+ want:a=>a.st?'curly':null,
+ tick(a,dt){if(a.st){qObj('kitten',null);return}a.mt=(a.mt||0)-dt;const d=qDist(a.k[0]+.5,a.k[1]+.5);
+  if(d<16&&a.mt<=0){a.mt=3+rnd()*3;snd(1100,.1);setTimeout(()=>snd(800,.18),120);if(d<8&&!a.sd){a.sd=1;say('🐱 Мяу! Мурка где-то высоко на дереве')}}
+  qPickOne('kitten',a.k,'kitten',()=>{a.st=1;qJingle();say('🐱 Мурка прыгнула тебе на плечо! Неси её к Нино');qJournal()})},
+ talk(a,vk){if(vk!=='curly'||!a.st)return false;qWin(this,'Мурка! Моя хорошая! 🐱 Спасибо, что достала её! Держи подарок.',[[60,5],[302,5]]);return true}});
+
+// ---- speed mail: 3 letters to 3 neighbours in 2 minutes. Out of time: the letters come back, you can take the quest again
+const QML=['arsen','bald','curly','arshak'];
+qDef({id:'mail',n:'Почта на скорость',who:'straight',
+ ask:'Давай играть в почтальонов! ✉ У меня три письма для трёх соседей. Отнеси их за 2 минуты ⏱ Если не успеешь, письма вернутся ко мне, и можно будет попробовать ещё раз. Согласна?',
+ go:a=>'Вот письма для: '+a.r.map(k=>QN[k]).join(', ')+'. Время пошло! ⏱ Беги, толкай джойстик до самого края!',
+ start(a){a.r=QML.slice().sort(()=>rnd()-.5).slice(0,3);a.g=[0,0,0];a.t=120},
+ log:a=>a.st?'Все письма отнесены! Скажи Мариам ⭐':`Письма ✉ ${a.g.filter(Boolean).length} из 3 · ⏱ ${qClock(a.t)} · ещё: `+a.r.filter((k,i)=>!a.g[i]).map(k=>QN[k]).join(', '),
+ goal(a){if(a.st)return qWho('straight');let b=null,bd=1e9;a.r.forEach((k,i)=>{if(a.g[i])return;const w=qWho(k),d=w?Math.hypot(w.x-p.x,w.z-p.z):1e9;if(d<bd){bd=d;b=Object.assign({},w,{t:'✉ '+QN[k]+' · ⏱ '+qClock(a.t)})}});return b},
+ want:a=>a.st?'straight':null,
+ tick(a,dt){if(a.st)return;const n=Math.ceil(a.t);a.t-=dt;
+  if(a.t<=0){delete QS.a.mail;qTrFix();snd(200,.3);say('⏰ Время вышло! Письма вернулись к Мариам. Подойди к ней — попробуем ещё раз!');qJournal();return}
+  if(Math.ceil(a.t)!==n&&(n===31||n===11)){snd(500,.12);say('⏱ Осталось '+(n-1)+' секунд!')}},
+ talk(a,vk){if(vk==='straight'&&a.st){qWin(this,'Все три письма доставлены! Ты быстрая, как ветер 💨 Держи подарок!',[[60,6],[CAKE[0],1]]);return true}
+  const i=a.r.indexOf(vk);if(i<0||a.st)return false;
+  if(a.g[i]){qSay(QN[vk],'Письмо от Мариам я уже получил(а), спасибо! Беги к другим ✉',[['Бегу!',qBack]]);return true}
+  a.g[i]=1;if(a.g.every(Boolean))a.st=1;snd(900,.1);qJournal();
+  qSay(QN[vk],a.st?'Письмо от Мариам! Ой, как приятно ✉ Это было последнее — беги скорее к Мариам!':'Письмо от Мариам! Ой, как приятно ✉ Спасибо! Беги к следующему, время идёт ⏱',[['Бегу!',qBack]]);return true}});
