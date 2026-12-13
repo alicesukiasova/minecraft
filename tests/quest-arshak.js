@@ -3,7 +3,7 @@ let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:f
 const A=await dev('A');await A.go('');
 await A.ev(`newWorld('manglisi','🏡 Манглиси',[]);1`);
 const vv=await A.ev(`(()=>{const v=qFarVill();return v&&[v.x,v.z]})()`);ok(vv,'village '+JSON.stringify(vv));
-await A.ev(`qLoad({s:4,v:${JSON.stringify(vv)},g:[0,0],d:['glasses','feed','compass','crow'],a:{}});document.getElementById('help').style.display='none';1`);
+await A.ev(`qLoad({s:4,v:${JSON.stringify(vv)},g:[0,0],d:['glasses','feed','compass','crow','cave'],a:{}});document.getElementById('help').style.display='none';1`);
 // ---- engine: a blocked quest is not skipped when it is the only one left (Vano's "night" with monsters off)
 ok(await A.ev(`WS.mon=false;qNext('bald')===QD.night&&!!QD.night.cant()&&qStat(QD.night)[0]==='open'`),'only blocked quest left (monsters off): still offered, journal says open');
 ok(await A.ev(`WS.mon=true;qNext('bald')===QD.night&&qStat(QD.night)[0]==='open'`),'monsters on: night is offered');

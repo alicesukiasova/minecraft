@@ -306,3 +306,98 @@ qDef({id:'flowers',n:'Цветы',who:'curly',
  tick(a){if(a.st){qObjDel('flowers');return}a.f.forEach((f,k)=>{if(!f[2])qPickOne('flowers'+k,[f[0],f[1]],'flower',()=>{f[2]=1;a.n++;snd(1000,.08);setTimeout(()=>snd(1400,.08),90);
    if(a.n>=8){a.st=1;qJingle();say('💐 Все 8 цветов! Неси букет Нино')}else say(QFL[k][1]+' Ты нашла: '+QFL[k][0]+'! '+a.n+' из 8');qJournal()},QFL[k][2])})},
  talk(a,vk){if(vk!=='curly'||!a.st)return false;qWin(this,'Какой букет! 💐 Ромашка, мак, василёк... Мама будет так рада! Спасибо! Держи подарок.',[[60,7],[CAKE[0],1]]);return true}});
+
+// ================= step 4: big adventures (a fir-tree maze, a cave under a hill, the treasure of Manglisi) =================
+// ---- 21: the maze (curly). 15x15 cells = 31x31 blocks of leaves, 3 high, built once on open ground; one entrance (south), one exit (north)
+const QMZ=31,qMzIn=(a,x,z)=>x>=a.o[0]&&x<a.o[0]+QMZ&&z>=a.o[1]&&z<a.o[1]+QMZ;
+function qMazeGen(){const G=Array.from({length:QMZ},()=>Array(QMZ).fill(1)),seen={},st=[[0,0]];G[1][1]=0;seen['0,0']=1;// recursive backtracker on 15x15 cells: every cell is reachable
+ const ci=Math.floor(rnd()*15),ce=Math.floor(rnd()*15);
+ while(st.length){const[cx,cz]=st[st.length-1],nb=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>{const x=cx+a,z=cz+b;return x>=0&&x<15&&z>=0&&z<15&&!seen[x+','+z]});
+  if(!nb.length){st.pop();continue}const[a,b]=nb[Math.floor(rnd()*nb.length)],x=cx+a,z=cz+b;seen[x+','+z]=1;G[2*z+1][2*x+1]=0;G[2*cz+1+b][2*cx+1+a]=0;st.push([x,z])}
+ G[QMZ-1][2*ci+1]=0;G[0][2*ce+1]=0;return{G,ci,ce}}// G[row=z][col=x]: 1 wall; the entrance is in the south row, the exit in the north row
+function qMazeBuild(a){const[vx,vz]=qV();let best=null;
+ for(let t=0;t<120;t++){const[cx,cz]=qSpot(vx,vz,40,62),x=cx-15,z=cz-15;let lo=99,hi=0,bad=0;
+  for(let i=0;i<QMZ;i+=3)for(let j=0;j<QMZ+1;j+=3){const y=qGround(x+i,z+j);if(y<=SEA)bad+=9;else{lo=Math.min(lo,y);hi=Math.max(hi,y)}}
+  const sc=hi-lo+bad+(qInVill(x-1,z-1,x+QMZ,z+QMZ+1)?99:0);if(!best||sc<best[0])best=[sc,x,z];if(sc<=2)break}
+ const[,x0,z0]=best,g=qGround(x0+15,z0+15),{G,ci,ce}=qMazeGen();// level the plot once (and the row in front of the entrance): clear it, fill holes, grass on top
+ for(let i=0;i<QMZ;i++)for(let j=0;j<QMZ+1;j++){const x=x0+i,z=z0+j,t=qGround(x,z),top=qTop(x,z);for(let y=g+1;y<=Math.max(top,g+5);y++)put(x,y,z,0);for(let y=Math.max(t,0)+1;y<g;y++)put(x,y,z,2);put(x,g,z,1)}
+ for(let j=0;j<QMZ;j++)for(let i=0;i<QMZ;i++)if(G[j][i])for(let y=g+1;y<=g+3;y++)put(x0+i,y,z0+j,i%2||j%2?6:7);// leaves, with log posts at the crossings
+ a.o=[x0,z0,g];a.m=G.map(r=>r.join(''));a.en=[x0+2*ci+1,z0+QMZ];a.gm=[x0+2*ce+1,z0+1];a.b=1}
+// the walls were broken (or filled in by a gap): put them back
+function qMazeFix(a){const[x0,z0,g]=a.o;let n=0;for(let j=0;j<QMZ;j++)for(let i=0;i<QMZ;i++)if(a.m[j][i]==='1')for(let y=g+1;y<=g+3;y++){const t=i%2||j%2?6:7;if(get(x0+i,y,z0+j)!==t){put(x0+i,y,z0+j,t);n++}}return n}
+function qMazeBack(a,txt){p.x=a.en[0]+.5;p.z=a.en[1]+.5;p.y=qGround(a.en[0],a.en[1])+1.2;p.vy=0;fly=false;document.body.classList.remove('fly');snd(200,.3);say(txt)}
+qDef({id:'maze',n:'Лабиринт',who:'curly',
+ ask:'В лесу за деревней выросла ёлочная ловушка 🌲 Лабиринт из ёлок! Он очень большой, а стены выше тебя. Зайди с одной стороны и найди выход с другой. Только по-честному: не летай и не ломай ёлки! В конце тебя ждёт подарок 🎁 Попробуешь?',
+ go:'Лабиринт — за деревней. Помощник покажет вход (там флажок 🚩). Внутри иди, куда хочешь, пока не найдёшь выход и подарок 🎁 Не летай и не ломай стены, а то я верну тебя к входу 😜',
+ start:qMazeBuild,
+ log:a=>a.st?'Ты нашла подарок! Отнеси его Нино ⭐':'Пройди ёлочный лабиринт 🌲 и найди подарок в конце. Не летай и не ломай ёлки!',
+ goal(a){if(a.st)return qWho('curly');if(qMzIn(a,Math.floor(p.x),Math.floor(p.z))&&p.y<a.o[2]+4)return{x:a.o[0]+15.5,z:a.o[1]+15.5,t:'🌲 Найди выход!',r:26,in:'🌲 Найди выход!'};return{x:a.en[0]+.5,z:a.en[1]+.5,t:'🌲 Вход в лабиринт'}},
+ want:a=>a.st?'curly':null,
+ tick(a){if(a.st){qObjDel('maze');return}qObj('maze0',[a.en[0],a.en[1]+1],'flag');
+  if(qMzIn(a,Math.floor(p.x),Math.floor(p.z))&&(fly||p.y>a.o[2]+3.6)){qMazeBack(a,'Нечестно! 😜');return}
+  qPickOne('maze1',[a.gm[0],a.gm[1],a.o[2]+1],'gift',()=>{a.st=1;qJingle();say('🎁 Ты прошла лабиринт! Неси подарок Нино');qJournal()},'#3a7ad8')},
+ slow(a){if(a.st||qDist(a.o[0]+15,a.o[1]+15)>45)return;if(qMazeFix(a)>0)qMazeBack(a,'Нечестно! 😜 Ёлки ломать нельзя')},
+ talk(a,vk){if(vk!=='curly'||!a.st)return false;qWin(this,'Ты прошла весь лабиринт! 🌲 Я знала, что ты не заблудишься. Держи подарок!',[[60,8],[eggId(6),1]]);return true}});
+
+// ---- 24: the cave under a hill (bald, uncle Vano). A winding tunnel (2 wide, 3 high) goes down from a hill, with dead-end side branches; a diamond lies at its end
+const QDX=[1,0,-1,0],QDZ=[0,1,0,-1],QLAT=[[0,1],[1,0],[0,1],[1,0]];
+function qCaveGen(cx,cz,g,d0){const used=new Map(),main=[],cells=[];let x=cx,z=cz,F=g+1,d=d0,last=0;const L=26+Math.floor(rnd()*10);
+ const foot=(x,z,d)=>{const l=QLAT[d];return[[x,z],[x+l[0],z+l[1]]]};
+ const bad=(x,z,d,F,i,id,pi,open)=>{for(const[fx,fz]of foot(x,z,d)){if(qInVill(fx-2,fz-2,fx+2,fz+2)||!open&&qGround(fx,fz)<F+3||qGround(fx,fz)<=SEA)return 1;
+   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const u=used.get((fx+a)+','+(fz+b));if(u&&!(u[0]===id&&u[1]>=i-3)&&!(id>0&&u[0]===0&&Math.abs(u[1]-pi)<=3))return 1}}return 0};
+ const add=(x,z,d,F,i,id)=>{foot(x,z,d).forEach(([fx,fz])=>{used.set(fx+','+fz,[id,i]);cells.push([fx,fz,F,i<4&&id===0])})};
+ for(let i=0;i<=L;i++){main.push([x,z,F,d]);add(x,z,d,F,i,0);if(i===L)break;
+  let nd=d;if(i>=4&&i-last>=5&&rnd()<.5){nd=(d+(rnd()<.5?1:3))%4;last=i}
+  let nF=F;if(F>4&&(i<4||i%4===0))nF=F-1;
+  let ok=0;for(const dd of nd===d?[d]:[nd,d]){const nx=x+QDX[dd],nz=z+QDZ[dd];if(!bad(nx,nz,dd,nF,i+1,0,0,i+1<4)){x=nx;z=nz;d=dd;F=nF;ok=1;break}}
+  if(!ok){const alt=[(d+1)%4,(d+3)%4];for(const dd of alt){const nx=x+QDX[dd],nz=z+QDZ[dd];if(!bad(nx,nz,dd,nF,i+1,0,0,0)){x=nx;z=nz;d=dd;F=nF;ok=1;break}}}
+  if(!ok)break}
+ const br=[];if(main.length>=22){const S=[7,13,19];
+  for(const s of S){const[sx,sz,sF,sd]=main[Math.min(s,main.length-6)],db=(sd+(rnd()<.5?1:3))%4;let bx=sx,bz=sz,n=0;const nid=br.length+1;
+   for(let k=1;k<=7;k++){const nx=bx+QDX[db],nz=bz+QDZ[db];if(bad(nx,nz,db,sF,k,nid,Math.min(s,main.length-6),0))break;bx=nx;bz=nz;add(bx,bz,db,sF,k,nid);n=k}
+   if(n>=3)br.push([sx,sz,bx,bz,sF])}}
+ return{main,cells,br}}
+function qCaveBuild(a){const[vx,vz]=qV();let best=null;
+ for(const lo of[SEA+4,SEA+1,0])for(let t=0;t<30&&!(best&&best.main.length>=26&&best.br.length>=2);t++){const[cx,cz]=qSpot(vx,vz,26,55),g=qGround(cx,cz);if(g<=lo||g>H-6)continue;
+  for(let d=0;d<4;d++){const r=qCaveGen(cx,cz,g,d);if(!best||r.main.length>best.main.length||r.main.length===best.main.length&&r.br.length>best.br.length||r.main.length===best.main.length&&r.br.length===best.br.length&&g>best.g){r.g=g;best=r}}}
+ const{main,cells,br}=best,key=new Set(cells.map(c=>c[0]+','+c[1]));
+ // carve air F..F+2 (the first steps are open to the sky), then wall the tunnel in so water or lava cannot flow in
+ const air=new Set();cells.forEach(([x,z,F,open])=>{const top=open?Math.max(F+2,qTop(x,z)):F+2;for(let y=F;y<=top;y++){put(x,y,z,0);air.add(x+','+y+','+z)}});
+ air.forEach(k=>{const[x,y,z]=k.split(',').map(Number);for(const[dx,dy,dz]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const nx=x+dx,ny=y+dy,nz=z+dz,t=get(nx,ny,nz);
+  if(!air.has(nx+','+ny+','+nz)&&ny<=qGround(nx,nz)&&ny>0&&(!t||t===9||t===XB.lava))put(nx,ny,nz,3)}});
+ const e=main[main.length-1];a.e=[main[0][0],main[0][1],best.g];a.d=[e[0],e[1],e[2]];a.t=main.length;a.br=br;a.pa=main.map(m=>[m[0],m[1],m[2]]);a.c=qArea([e[0],e[1]],14);a.b=1}
+qDef({id:'cave',n:'Пещера под холмом',who:'bald',
+ ask:'Внученька, у меня мечта: найти настоящий алмаз 💎 Говорят, под одним холмом есть тёмная пещера. Там глубоко, длинно и темно, и есть тупики. Возьми с собой факелы 🔥 (я не дам, у меня нет!) и принеси алмаз. Пойдёшь?',
+ go:'Вход в пещеру — в холме за деревней. Помощник покажет. Там темно: возьми факелы 🔥 и ставь их на стены, чтобы не заблудиться. Алмаз лежит в самом конце. Не заходи в тупики!',
+ start:qCaveBuild,
+ log:a=>a.st?'Алмаз у тебя! Отнеси его дяде Вано ⭐':'Найди в тёмной пещере под холмом алмаз 💎 Возьми факелы 🔥! Вход — в холме за деревней',
+ goal(a){if(a.st)return qWho('bald');if(qDist(a.e[0],a.e[1])<14||p.y<qGround(Math.floor(p.x),Math.floor(p.z))-1)return{x:a.c[0]+.5,z:a.c[1]+.5,t:'💎 Алмаз где-то в пещере',r:16,in:'💎 Ищи алмаз в глубине пещеры!'};return{x:a.e[0]+.5,z:a.e[1]+.5,t:'⛰ Вход в пещеру'}},
+ want:a=>a.st?'bald':null,
+ tick(a){if(a.st){qObjDel('cave');return}if(qDist(a.d[0],a.d[1])<40)qPickOne('cave0',a.d,'gem',()=>{a.st=1;qJingle();say('💎 Алмаз! Неси его дяде Вано');qJournal()})},
+ talk(a,vk){if(vk!=='bald'||!a.st)return false;qWin(this,'Настоящий алмаз! 💎 Ты нашла его в темноте! Ты самая смелая в Манглиси! Держи подарок.',[[60,10],[17,2]]);return true}});
+
+// ---- 9: the treasure of Manglisi (arshak). 4 riddles lead to 4 places in the village, each with a note; the last note says where to dig (outside the village)
+const qTrG=()=>{const[vx,vz]=qV(),h=qVH();let X=vx-20;for(let i=0;i<30&&!(get(X,h,vz-7)&&!get(X,h+1,vz-7));i++)X++;return[X,vz-7,h+1]};// a soil bed without wheat in grandpa's garden
+const qTrP=()=>{const[vx,vz]=qV(),h=qVH(),pen=qPen([vx,vz]);return[qTrG(),[vx-28,vz-10,h+1],qFreeAt(pen[0],pen[1],h+1),[vx+22,vz-11,h+1]]};// garden, bare tree, Bella's pen, the pool rim
+const QTR=['Колосится в поле, а потом из зёрен — хлеб 🍞 Где у дедушки растёт пшеница? Ищи записку там!',
+ 'Стоит голое дерево, ни одного листика, а ветки как руки 🌳 Оно во дворе у дедушки. Ищи записку у него!',
+ 'Рогатая, бородатая, говорит «бе-е» 🐐 Где её дом? Ищи записку там!',
+ 'Где плещется вода, но нет ни реки, ни моря? Тут купаются в жару 🏊 Ищи записку на краю!'];
+const qTrWords=a=>{const[tx,tz]=a.l;return`Клад зарыт за деревней! Встань у старого дерева дедушки Аршака, иди на ${a.sw} ${tx-a.s[0]} шагов и на север ${tz-a.s[1]} шагов. Там копай землю ⛏`};
+qDef({id:'treasure',n:'Клад Манглиси',who:'arshak',
+ ask:'Внученька, в Манглиси зарыт старый клад 💰 Я оставил записки в четырёх местах деревни. В каждой — загадка, куда идти дальше. В последней — где копать. Первая загадка:\n'+QTR[0]+'\nПоищешь?',
+ go:'Записки лежат в деревне. Ходи, смотри и подходи к записке вплотную 📜 Вот первая загадка:\n'+QTR[0],
+ start(a){const[vx,vz]=qV(),h=qVH(),tx=vx-29,tz=vz-11;a.l=[tx,tz];a.p=qTrP();a.k=0;a.sw='запад';let best=null;
+  for(const W of[15,20,25,30,35,40])for(const N of[5,10,15,20,25,30]){const x=tx-W,z=tz-N,y=qGround(x,z);if(y>SEA&&!qInVill(x-3,z-3,x+3,z+3)&&y<H-4&&(!best||best[2]!==(W<=25&&N<=20)&&W<=25&&N<=20||best[2]===(W<=25&&N<=20)&&rnd()<.3))best=[x,z,W<=25&&N<=20]}// dry ground, near is better
+  if(!best)best=[tx-20,tz-10];a.s=[best[0],best[1]];a.b=1},
+ log:a=>a.st?'Клад найден! Расскажи дедушке Аршаку ⭐':a.k<4?`Найди записку 📜 ${a.k+1} из 4. Загадка: ${QTR[a.k]}`:'Найди место клада и копай ⛏ '+qTrWords(a),
+ goal(a){if(a.st)return qWho('arshak');if(a.k<4)return{x:qV()[0]+.5,z:qV()[1]+.5,t:'🏡 Деревня Манглиси'};
+  const[x,z]=a.c||(a.c=qArea(a.s,12));return{x:x+.5,z:z+.5,t:'💰 Где-то тут клад',r:16,in:qHot(qDist(a.s[0]+.5,a.s[1]+.5))+' Копай!'}},
+ want:a=>a.st?'arshak':null,
+ tick(a){if(a.st){qObjDel('treasure');return}if(a.k<4){const k=a.k;qPickOne('treasure'+k,a.p[k],'note',()=>{a.k++;snd(900,.1);if(a.k===4){a.sn=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const x=a.s[0]+i,z=a.s[1]+j,y=qGround(x,z);for(let d=0;d<3;d++)a.sn.push([x,y-d,z])}}
+    qSay('📜 Записка',a.k<4?'Записка дедушки Аршака:\nСледующая загадка. '+QTR[a.k]:'Последняя записка:\n'+qTrWords(a),[['Понятно!',qBack]]);qJournal()},'📜')}},
+ slow(a){if(a.st||a.k<4||!a.sn)return;const c=a.sn.find(([x,y,z])=>!get(x,y,z));if(!c)return;
+  a.st=1;const[x,y,z]=c;put(x,y,z,XB.chest);rebuildAt(x,z);const ch=newChest();[[15,3],[17,2],[60,10],[eggId(9),1]].forEach((v,i)=>ch[i]=v);CHESTS[x+','+y+','+z]=ch;qJingle();say('💰 Клад! Открой сундук, а потом расскажи дедушке Аршаку');qJournal()},
+ talk(a,vk){if(vk!=='arshak')return false;
+  if(!a.st){qSay(QN.arshak,a.k<4?'Ищи записки в деревне, внученька. Вот загадка:\n'+QTR[a.k]:qTrWords(a),[['Иду!',qBack]]);return true}
+  qWin(this,'Ты нашла клад Манглиси! 💰 Я искал его всю жизнь, а ты — за один день. Ты самая умная и смелая! Держи ещё подарок.',[[60,10],[17,2],[eggId(8),1]]);return true}});
