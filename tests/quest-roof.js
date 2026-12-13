@@ -43,10 +43,10 @@ await A.ev(`window.__sn=0;if(!window.__so){window.__so=snd;snd=(f,d)=>{__sn++;__
 await tp(kx+9,kz);ok(await A.until(`__sn>=2`,20000),'near the tree the kitten meows');
 ok(await A.ev(`QS.a.kitten.st===0&&!!QOB.kitten`),'kitten model is in the world, not picked up yet');
 await tp(kx+1,kz,ky+.1);ok(await A.until(`QS.a.kitten.st===1`,20000),'on the crown: the kitten jumps on your shoulder');
-ok(/Нино/.test(await log()),'journal: '+await log());
-// mail is active and its letter to Nino is delivered: Nino must still accept the kitten
+ok(/Алис/.test(await log()),'journal: '+await log());
+// mail is active and its letter to Alice is delivered: Alice must still accept the kitten
 await A.ev(`QS.a.mail={st:0,r:['curly','arsen','bald'],g:[1,0,0],t:100};1`);
-await tp(vv[0]+10,vv[1]);t=await tap('curly');ok(await done('kitten')&&await A.ev(`!!QS.a.mail`),'kitten turn-in works while mail is active (letter to Nino already delivered)');await btn('Спасибо');await A.ev(`delete QS.a.mail;1`);
+await tp(vv[0]+10,vv[1]);t=await tap('curly');ok(await done('kitten')&&await A.ev(`!!QS.a.mail`),'kitten turn-in works while mail is active (letter to Alice already delivered)');await btn('Спасибо');await A.ev(`delete QS.a.mail;1`);
 // ---- 16: speed mail
 await tp(vv[0]+10,vv[1]);
 await take('straight','почтальон');
@@ -59,7 +59,7 @@ ok(!await done('mail')&&await A.ev(`qNext('straight').id==='mail'`),'not done, c
 await take('straight','почтальон');
 m=await A.ev(`QS.a.mail`);ok(m.t>110&&m.g.every(x=>!x),'taken again: fresh timer '+Math.round(m.t)+' s and no letters delivered');
 await tp(vv[0]+10,vv[1]);
-for(const vk of m.r){t=await tap(vk);ok(/Письмо от Мариам/.test(t),'letter to '+vk+': '+t.slice(0,40));await btn('Бегу')}
+for(const vk of m.r){t=await tap(vk);ok(/Письмо от Насти/.test(t),'letter to '+vk+': '+t.slice(0,40));await btn('Бегу')}
 ok(await A.ev(`QS.a.mail.st===1&&QS.a.mail.g.every(Boolean)`),'all 3 delivered: '+await log());
 const t0=await A.ev(`QS.a.mail.t`);await new Promise(x=>setTimeout(x,2500));ok(await A.ev(`Math.abs(QS.a.mail.t-${t0})<.01`),'timer stops after the last letter');
 t=await tap('straight');ok(await done('mail'),'mail done: '+t.slice(-45));await btn('Спасибо');

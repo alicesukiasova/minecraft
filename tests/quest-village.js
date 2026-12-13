@@ -23,7 +23,7 @@ const walkTo=k=>A.ev(`(()=>{const m=qMob('${k}');p.x=m.x+1.6;p.z=m.z;p.y=m.y+.2;
 const tap=async k=>{await A.until(`!!qMob('${k}')`);await A.ev(`(()=>{const m=qMob('${k}');for(const o of mobs)if(o!==m&&Math.hypot(o.x-m.x,o.z-m.z)<5){o.x+=8;o.z+=8}return 1})()`);await walkTo(k);await look(k);await A.ev(`act('break');1`);return A.ev(`qEl('qDlg').style.display==='flex'?qEl('qWho').textContent+': '+qEl('qText').textContent:''`)};
 const btn=t=>A.ev(`(()=>{const b=[...qEl('qBtns').children].find(b=>b.textContent.includes('${t}'))||qEl('qBtns').firstChild;b.click();return b.textContent})()`);
 await tp(vv[0]+10,vv[1]);// not right in the middle: villagers never appear next to you
-ok(await A.until(`!!qMob('arsen')&&!!qMob('curly')&&!!qMob('straight')`,60000),'Arsen, Nino and Mariam are in the village');
+ok(await A.until(`!!qMob('arsen')&&!!qMob('curly')&&!!qMob('straight')`,60000),'Arsen, Alice and Nastya are in the village');
 ok(await A.until(`qMob('arsen').qch==='!'&&qMob('curly').qch==='!'&&qMob('straight').qch==='!'`),'yellow ! over all three');
 // ---- bell
 let t=await tap('arsen');ok(/колокольчик/.test(t),'Arsen asks about the bell: '+t.slice(0,60));
@@ -33,24 +33,24 @@ ok(await A.until(`/Горячо|Тепло/.test(qEl('qLogT').textContent)`),'jo
 await tp(b[0],b[1]);ok(await A.until(`QS.a.bell&&QS.a.bell.st===1`),'found the bell');
 t=await tap('arsen');ok(/колокольчик/.test(t)&&await A.ev(`QS.d.includes('bell')`),'bell done: '+t.slice(0,70));await btn('Спасибо');
 // ---- quiz (one wrong answer first)
-t=await tap('curly');ok(/загад/.test(t),'Nino offers riddles');await btn('Помогу');
+t=await tap('curly');ok(/загад/.test(t),'Alice offers riddles');await btn('Помогу');
 const answer=()=>A.ev(`(()=>{const q=QZ.find(q=>qEl('qText').textContent.includes(q[0]));if(!q)return 'no';const b=[...qEl('qBtns').children].find(b=>b.textContent===q[1][0]);b.click();return 1})()`);
 await A.ev(`(()=>{const q=QZ.find(q=>qEl('qText').textContent.includes(q[0]));[...qEl('qBtns').children].find(b=>b.textContent!==q[1][0]).click();return 1})()`);
 ok(/сначала/.test(await A.ev(`qEl('qText').textContent`)),'a wrong answer: start again');await btn('Ещё раз');
 for(let i=0;i<5;i++)await answer();
 ok(await A.ev(`QS.d.includes('quiz')`),'quiz done: '+await A.ev(`qEl('qText').textContent`));await btn('Спасибо');
 // ---- hide and seek
-t=await tap('straight');ok(/прятки/.test(t),'Mariam: hide and seek');await btn('Помогу');await btn('Иду');
+t=await tap('straight');ok(/прятки/.test(t),'Nastya: hide and seek');await btn('Помогу');await btn('Иду');
 for(const r of[1,2]){const h=await A.ev(`QS.a.hide.h`);await A.until(`(()=>{const m=qMob('straight');return m&&Math.hypot(m.x-${h[0]}-.5,m.z-${h[1]}-.5)<3})()`);
  ok(await A.ev(`qEl('qLogT').textContent.includes('⏱')`),'round '+r+': '+await A.ev(`qEl('qLogT').textContent`));
- await walkTo('straight');ok(await A.until(`qEl('qDlg').style.display==='flex'`),'found Mariam in round '+r);await btn(r===1?'Давай':'Спасибо')}
+ await walkTo('straight');ok(await A.until(`qEl('qDlg').style.display==='flex'`),'found Nastya in round '+r);await btn(r===1?'Давай':'Спасибо')}
 ok(await A.ev(`QS.d.includes('hide')`),'hide and seek done');
-// ---- letter: Arsen -> Nino -> Mariam (riddle) -> Arsen
+// ---- letter: Arsen -> Alice -> Nastya (riddle) -> Arsen
 t=await tap('arsen');ok(/письмо/.test(t),'Arsen: a letter');await btn('Помогу');await btn('Иду');
-t=await tap('curly');ok(/приглашение/.test(t),'Nino reads the letter: '+t.slice(0,50));await btn('Несу');t=await tap('straight');ok(/потрогать/.test(t),'Mariam asks a riddle');await btn('Тень');await btn('Несу');
+t=await tap('curly');ok(/приглашение/.test(t),'Alice reads the letter: '+t.slice(0,50));await btn('Несу');t=await tap('straight');ok(/потрогать/.test(t),'Nastya asks a riddle');await btn('Тень');await btn('Несу');
 await tap('arsen');ok(await A.ev(`QS.d.includes('letter')&&HB.includes(60)`),'letter done, got emeralds');await btn('Спасибо');
 // ---- torches on the street
-t=await tap('straight');ok(/факел/.test(t),'Mariam: torches');await btn('Помогу');await btn('Иду');
+t=await tap('straight');ok(/факел/.test(t),'Nastya: torches');await btn('Помогу');await btn('Иду');
 await A.ev(`(()=>{const[vx,vz]=QS.v;for(let i=0;i<6;i++){const x=vx-20+i*7,y=qGround(x,vz+1);put(x,y+1,vz+1,XB.torch)}return 1})()`);
 ok(await A.until(`QS.a.torch&&QS.a.torch.n>=6`),'6 torches counted');
 await tap('straight');ok(await A.ev(`QS.d.includes('torch')&&HB.includes(eggId(10))`),'torches done, got a golem egg');await btn('Спасибо');

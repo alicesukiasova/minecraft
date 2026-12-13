@@ -15,10 +15,10 @@ const take=async(k,word)=>{const t=await tap(k);ok(t.includes(word),k+' offers: 
 const done=id=>A.ev(`QS.d.includes('${id}')`);
 const log=()=>A.ev(`qEl('qLogT').textContent`);
 await tp(vv[0]-5,vv[1]-3);
-ok(await A.until(`!!qMob('arshak')`,90000),'Arshak is here');
+ok(await A.until(`!!qMob('arshak')`,90000),'Vano (arshak) is here');
 
 // ---- 15: the bridge
-ok(await A.ev(`qNext('arshak').id==='bridge'`),'after the spider, Arshak offers the bridge');
+ok(await A.ev(`qNext('arshak').id==='bridge'`),'after the spider, Vano (arshak) offers the bridge');
 await take('arshak','ручей');
 const B=await A.ev(`QS.a.bridge`);
 ok(B.w[1]-B.w[0]-1>=2&&B.w[1]-B.w[0]-1<=6,'stream is '+(B.w[1]-B.w[0]-1)+' wide '+(B.b?'(dug)':'(natural)')+' '+JSON.stringify(B.w));
@@ -68,8 +68,8 @@ t=await tap('arsen');ok(await done('shed'),'shed done: '+t.slice(0,50));await bt
 
 // ---- 27: the heart
 await tp(vv[0]+5,vv[1]+2);
-ok(await A.until(`!!qMob('straight')`,90000),'Mariam is here');
-ok(await A.ev(`qNext('straight').id==='heart'`),'after the mail, Mariam offers the heart');
+ok(await A.until(`!!qMob('straight')`,90000),'Nastya is here');
+ok(await A.ev(`qNext('straight').id==='heart'`),'after the mail, Nastya offers the heart');
 t=await take('straight','картину');
 ok(t.includes('🟥')&&t.includes('⬜')&&t.includes('\n'),'the picture is in the dialog');
 const hv=await A.ev(`(()=>{const[vx,vz]=QS.v,h=qVH(),hx=vx-7,zw=vz+12;let wall=0;for(let i=0;i<9;i++)for(let y=1;y<=7;y++)if(get(hx+i,h+y,zw))wall++;return{wall,out:get(hx+3,h+3,zw+1),h,hx,zw}})()`);
@@ -91,8 +91,8 @@ t=await tap('straight');ok(await done('heart'),'heart done: '+t.slice(0,50));awa
 
 // ---- 33: flowers
 await tp(vv[0]+8,vv[1]);
-ok(await A.until(`!!qMob('curly')`,90000),'Nino is here');
-ok(await A.ev(`qNext('curly').id==='flowers'`),'after the fireflies, Nino offers flowers');
+ok(await A.until(`!!qMob('curly')`,90000),'Alice is here');
+ok(await A.ev(`qNext('curly').id==='flowers'`),'after the fireflies, Alice offers flowers');
 await take('curly','букет');
 const F=await A.ev(`QS.a.flowers`);
 const dd=F.f.map(f=>Math.hypot(f[0]-vv[0],f[1]-vv[1]));

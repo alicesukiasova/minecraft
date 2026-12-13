@@ -1,7 +1,7 @@
-// js/quests2.js: step 3 and 4 quests of Manglisi (grandpa Arshak, and more in later tasks). Same format as quests.js (see its header).
+// js/quests2.js: step 3 and 4 quests of Manglisi (uncle Vano, and more in later tasks). Same format as quests.js (see its header).
 // Things built in the world (a spring...) are built once, at start, and remembered in the quest state (a.b).
 
-// ================= grandpa Arshak: riddles, a spring, an echo =================
+// ================= uncle Vano: riddles, a spring, an echo =================
 // hard riddles: the first answer is the right one (qAsk shuffles the buttons)
 const QZ2=[['У пастуха было 10 коз. Все, кроме 7, убежали. Сколько коз осталось?',['7','3','10']],['Что тяжелее: килограмм ваты или килограмм камней?',['⚖ Одинаково','🪨 Камни','☁ Вата']],
  ['Сколько будет, если к 5 прибавить 5, а потом умножить на 0?',['0','10','50']],['Что можно приготовить, но нельзя съесть?',['📚 Уроки','🍲 Суп','🍰 Торт']],
@@ -12,11 +12,11 @@ const QZ2=[['У пастуха было 10 коз. Все, кроме 7, убе�
  ['Петух снёс яйцо на крыше. На какую сторону оно упадёт?',['🐓 Петухи яйца не несут!','На левую','На правую']],['Папа старше сына на 30 лет. Сыну 10. Сколько будет папе через 5 лет?',['45','40','35']],
  ['Что можно дать, но нельзя потрогать?',['🗣 Слово','🪨 Камень','🍎 Яблоко']]];
 function qGriddle(){const qs=QZ2.slice().sort(()=>rnd()-.5).slice(0,7);
- qAsk(QN.arshak,qs,0,()=>qWin(QD.griddle,'Все семь! 🧠 Ты умнее старого Аршака! Держи алмазный топор 🪓',[[TOOL0+17,1]]),
+ qAsk(QN.arshak,qs,0,()=>qWin(QD.griddle,'Все семь! 🧠 Ты умнее самого дяди Вано! Держи алмазный топор 🪓',[[TOOL0+17,1]]),
   ()=>qSay(QN.arshak,'Ай, ошибка! 🙈 Ничего, и у старика бывает. Начнём сначала? Загадки будут другие!',[['🔁 Ещё раз',qGriddle],['Потом',qBack]]))}
-qDef({id:'griddle',n:'Загадки дедушки',who:'arshak',
- ask:'Здравствуй, внученька! Я дедушка Аршак, я знаю очень хитрые загадки 🧠 Отгадаешь 7 подряд — получишь хороший подарок. Но если ошибёшься, начнём сначала! Попробуешь?',
- start(){qGriddle()},log:()=>'Отгадай 7 загадок дедушки Аршака подряд 🧩',goal:()=>qWho('arshak'),want:()=>'arshak',
+qDef({id:'griddle',n:'Загадки дяди Вано',who:'arshak',
+ ask:'Здравствуй, девочка! Я дядя Вано, я знаю очень хитрые загадки 🧠 Отгадаешь 7 подряд — получишь хороший подарок. Но если ошибёшься, начнём сначала! Попробуешь?',
+ start(){qGriddle()},log:()=>'Отгадай 7 загадок дяди Вано подряд 🧩',goal:()=>qWho('arshak'),want:()=>'arshak',
  talk(a,vk){if(vk!=='arshak')return false;qGriddle();return true}});
 
 // the spring: a stone ring with water on high ground 30-60 blocks from the village
@@ -36,7 +36,7 @@ qDef({id:'spring',n:'Родник',who:'arshak',
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let y=g+1;y<=g+3;y++)put(x+i,y,z+j,0);// clear the spot, then a stone ring with water in the middle
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){if(i||j){put(x+i,g,z+j,3);put(x+i,g+1,z+j,3)}else put(x,g,z,9)}
   put(x,g+2,z+1,3);put(x,g+1,z+2,3)},// the rock the water comes from
- log:a=>a.st?'Отнеси кувшин родниковой воды 💧 дедушке Аршаку ⭐':'Найди родник 💧 Иди туда, куда показал Аршак',
+ log:a=>a.st?'Отнеси кувшин родниковой воды 💧 дяде Вано ⭐':'Найди родник 💧 Иди туда, куда показал Вано',
  goal:a=>a.st?qWho('arshak'):{x:a.c[0]+.5,z:a.c[1]+.5,t:'💧 Родник где-то тут',r:20},
  want:a=>a.st?'arshak':null,
  tick(a){if(!a.st&&qDist(a.s[0]+.5,a.s[1]+.5)<2.8&&Math.abs(p.y-a.s[2]-1)<3){a.st=1;qJingle();say('💧 Ты набрала кувшин родниковой воды!');qJournal()}},
@@ -50,12 +50,12 @@ function qPeak(){const[vx,vz]=qV();let b=null;const out=(x,z)=>Math.abs(z-vz)<22
  if(b){const[cx,cz]=b;for(let x=cx-6;x<=cx+6;x++)for(let z=cz-6;z<=cz+6;z++)tryAt(x,z)}return b||[vx+40,vz-40,qGround(vx+40,vz-40)]}
 function qEcho(){say('⛰ Ты крикнула: «Э-ге-гей!»');snd(660,.25);setTimeout(()=>snd(880,.3),180);
  [[1300,'🔊 …э-ге-гей!',.6],[2500,'🔉 …э-ге-гей…',.35],[3700,'🔈 …гей…',.18]].forEach(([t,s,k])=>setTimeout(()=>{const o=VOL;VOL=o*k;snd(660,.25);setTimeout(()=>snd(880,.3),180);setTimeout(()=>VOL=o,600);say(s)},t));
- setTimeout(()=>say('🌄 Отсюда видно всю деревню и далёкие холмы! Как красиво. Пора рассказать дедушке Аршаку.'),5000)}
+ setTimeout(()=>say('🌄 Отсюда видно всю деревню и далёкие холмы! Как красиво. Пора рассказать дяде Вано.'),5000)}
 qDef({id:'echo',n:'Эхо',who:'arshak',
- ask:'Знаешь, внученька, есть в округе самая высокая горка ⛰ Когда я был молодой, я кричал оттуда, и мне отвечало эхо! Заберись на самую вершину и крикни — а потом расскажи мне, как оно отозвалось. Согласна?',
+ ask:'Знаешь, девочка, есть в округе самая высокая горка ⛰ Когда я был молодой, я кричал оттуда, и мне отвечало эхо! Заберись на самую вершину и крикни — а потом расскажи мне, как оно отозвалось. Согласна?',
  go:'Горку видно издалека — помощник покажет и поставит золотой столб. Залезай на самый верх! ⛰',
  start(a){a.e=qPeak()},
- log:a=>a.st?'Расскажи дедушке Аршаку про эхо ⭐':'Забирайся на самую высокую горку ⛰ и кричи с вершины'+(qDist(a.e[0]+.5,a.e[1]+.5)<30?' · '+qHot(qDist(a.e[0]+.5,a.e[1]+.5)):''),
+ log:a=>a.st?'Расскажи дяде Вано про эхо ⭐':'Забирайся на самую высокую горку ⛰ и кричи с вершины'+(qDist(a.e[0]+.5,a.e[1]+.5)<30?' · '+qHot(qDist(a.e[0]+.5,a.e[1]+.5)):''),
  goal:a=>a.st?qWho('arshak'):{x:a.e[0]+.5,z:a.e[1]+.5,t:'⛰ Самая высокая горка'},
  want:a=>a.st?'arshak':null,
  tick(a){if(!a.st&&qDist(a.e[0]+.5,a.e[1]+.5)<=3&&p.y>=a.e[2]+.7){a.st=1;qEcho();qJournal()}},
@@ -90,7 +90,7 @@ qDef({id:'roof',n:'Белла на крыше',who:'arsen',
   if(vk==='arsen'&&a.st===2){qWin(this,'Белла дома! Моя умница! Ты построила лесенку, как настоящий строитель 🧱 Держи подарок!',[[60,5],[eggId(2),1]]);return true}
   return false}});
 
-// ---- Nino's kitten Murka sits at the top of a tall tree that is grown (once, at start) 24-42 blocks from the village
+// ---- Alice's kitten Murka sits at the top of a tall tree that is grown (once, at start) 24-42 blocks from the village
 function qKitTree(a){const[vx,vz]=qV();let best=null;
  const want=(r0,r1,slope,free)=>{for(let t=0;t<80&&!best;t++){const s=qSpot(vx,vz,r0,r1),g=qGround(s[0],s[1]);if(g<=SEA||g>H-16)continue;let ok=1;
   for(let dx=-2;dx<=2&&ok;dx++)for(let dz=-2;dz<=2&&ok;dz++){const y=qGround(s[0]+dx,s[1]+dz);if(y<=SEA||Math.abs(y-g)>slope)ok=0;else if(free)for(let k=1;k<=12;k++)if(get(s[0]+dx,g+k,s[1]+dz))ok=0}
@@ -106,12 +106,12 @@ qDef({id:'kitten',n:'Котёнок на дереве',who:'curly',
  ask:'Ой, беда! Мой котёнок Мурка 🐱 залез на самое высокое дерево и боится слезть! Построй из блоков лесенку или столб, залезь наверх и возьми его. Потом принеси мне! Только осторожно, не упади.',
  go:'Высокое дерево стоит за деревней — помощник покажет, а золотой столб будет виден издалека. Блоки для лесенки бери из сумки 🧱',
  start(a){qKitTree(a)},
- log:a=>a.st?'Отнеси котёнка Мурку Нино ⭐':'Залезь на высокое дерево 🌲 за котёнком Муркой 🐱 · Построй лесенку из блоков',
+ log:a=>a.st?'Отнеси котёнка Мурку Алисе ⭐':'Залезь на высокое дерево 🌲 за котёнком Муркой 🐱 · Построй лесенку из блоков',
  goal:a=>a.st?qWho('curly'):{x:a.k[0]+.5,z:a.k[1]+.5,t:'🐱 Мурка на дереве'},
  want:a=>a.st?'curly':null,
  tick(a,dt){if(a.st){qObj('kitten',null);return}a.mt=(a.mt||0)-dt;const d=qDist(a.k[0]+.5,a.k[1]+.5);
   if(d<16&&a.mt<=0){a.mt=3+rnd()*3;snd(1100,.1);setTimeout(()=>snd(800,.18),120);if(d<8&&!a.sd){a.sd=1;say('🐱 Мяу! Мурка где-то высоко на дереве')}}
-  qPickOne('kitten',a.k,'kitten',()=>{a.st=1;qJingle();say('🐱 Мурка прыгнула тебе на плечо! Неси её к Нино');qJournal()})},
+  qPickOne('kitten',a.k,'kitten',()=>{a.st=1;qJingle();say('🐱 Мурка прыгнула тебе на плечо! Неси её к Алисе');qJournal()})},
  talk(a,vk){if(vk!=='curly'||!a.st)return false;qWin(this,'Мурка! Моя хорошая! 🐱 Спасибо, что достала её! Держи подарок.',[[60,5],[302,5]]);return true}});
 
 // ---- speed mail: 3 letters to 3 neighbours in 2 minutes. Out of time: the letters come back, you can take the quest again
@@ -120,20 +120,20 @@ qDef({id:'mail',n:'Почта на скорость',who:'straight',
  ask:'Давай играть в почтальонов! ✉ У меня три письма для трёх соседей. Отнеси их за 2 минуты ⏱ Если не успеешь, письма вернутся ко мне, и можно будет попробовать ещё раз. Согласна?',
  go:a=>'Вот письма для: '+a.r.map(k=>QN[k]).join(', ')+'. Время пошло! ⏱ Беги, толкай джойстик до самого края!',
  start(a){a.r=QML.slice().sort(()=>rnd()-.5).slice(0,3);a.g=[0,0,0];a.t=120},
- log:a=>a.st?'Все письма отнесены! Скажи Мариам ⭐':`Письма ✉ ${a.g.filter(Boolean).length} из 3 · ⏱ ${qClock(a.t)} · ещё: `+a.r.filter((k,i)=>!a.g[i]).map(k=>QN[k]).join(', '),
+ log:a=>a.st?'Все письма отнесены! Скажи Насте ⭐':`Письма ✉ ${a.g.filter(Boolean).length} из 3 · ⏱ ${qClock(a.t)} · ещё: `+a.r.filter((k,i)=>!a.g[i]).map(k=>QN[k]).join(', '),
  goal(a){if(a.st)return qWho('straight');let b=null,bd=1e9;a.r.forEach((k,i)=>{if(a.g[i])return;const w=qWho(k),d=w?Math.hypot(w.x-p.x,w.z-p.z):1e9;if(d<bd){bd=d;b=Object.assign({},w,{t:'✉ '+QN[k]+' · ⏱ '+qClock(a.t)})}});return b},
  want:a=>a.st?'straight':null,
  tick(a,dt){if(a.st)return;const n=Math.ceil(a.t);a.t-=dt;
-  if(a.t<=0){delete QS.a.mail;qTrFix();snd(200,.3);say('⏰ Время вышло! Письма вернулись к Мариам. Подойди к ней — попробуем ещё раз!');qJournal();return}
+  if(a.t<=0){delete QS.a.mail;qTrFix();snd(200,.3);say('⏰ Время вышло! Письма вернулись к Насте. Подойди к ней — попробуем ещё раз!');qJournal();return}
   if(Math.ceil(a.t)!==n&&(n===31||n===11)){snd(500,.12);say('⏱ Осталось '+(n-1)+' секунд!')}},
  talk(a,vk){if(vk==='straight'&&a.st){qWin(this,'Все три письма доставлены! Ты быстрая, как ветер 💨 Держи подарок!',[[60,6],[CAKE[0],1]]);return true}
   const i=a.r.indexOf(vk);if(i<0||a.st)return false;
   if(a.g[i])return false;// already delivered: let this villager's other quests work
   a.g[i]=1;if(a.g.every(Boolean))a.st=1;snd(900,.1);qJournal();
-  qSay(QN[vk],a.st?'Письмо от Мариам! Ой, как приятно ✉ Это было последнее — беги скорее к Мариам!':'Письмо от Мариам! Ой, как приятно ✉ Спасибо! Беги к следующему, время идёт ⏱',[['Бегу!',qBack]]);return true}});
+  qSay(QN[vk],a.st?'Письмо от Насти! Ой, как приятно ✉ Это было последнее — беги скорее к Насте!':'Письмо от Насти! Ой, как приятно ✉ Спасибо! Беги к следующему, время идёт ⏱',[['Бегу!',qBack]]);return true}});
 
 // ================= step 3: fireflies, a crow with a key, a spider in the cellar =================
-// ---- fireflies (Nino): at night glowing dots wander over a meadow and dodge a little. Touch 5 of them. By day they hide.
+// ---- fireflies (Alice): at night glowing dots wander over a meadow and dodge a little. Touch 5 of them. By day they hide.
 const QFN=7;
 function qFFNew(a,k){const an=rnd()*6.28,r=rnd()*9,x=a.m[0]+.5+Math.cos(an)*r,z=a.m[1]+.5+Math.sin(an)*r,y=Math.max(qGround(Math.floor(x),Math.floor(z)),SEA)+1.6;if(Math.hypot(x-p.x,z-p.z)<3.5)return;/* never pops up right on you (it would be caught at once) */const o=qObj('firefly'+k,[Math.floor(x),Math.floor(z),y],'firefly');
  if(o)o.ff={x,y,z,tx:x,ty:y,tz:z,t:rnd()*6,nt:0}}
@@ -141,7 +141,7 @@ qDef({id:'firefly',n:'Светлячки',who:'curly',
  ask:'Ночью на лугу летают светлячки ✨ Они светятся, как маленькие фонарики! Поймай 5 штук в банку и принеси мне. Только ночью, днём они спят. Если сейчас день — поспи в кровати, и ночь настанет скорее 🛏',
  go:'Светлячки живут на лугу недалеко от деревни. Ночью они светятся — просто касайся их, они ловятся! Они немножко пугливые ✨',
  start(a){a.m=qSpot(...qV(),22,36);a.n=0},
- log:a=>a.st?'Отнеси банку светлячков ✨ Нино ⭐':isNight()?`Поймай светлячков ✨ ${a.n} из 5 · просто коснись их`:'Светлячки прилетят ночью 🌙 Поспи в кровати — и ночь настанет скорее',
+ log:a=>a.st?'Отнеси банку светлячков ✨ Алисе ⭐':isNight()?`Поймай светлячков ✨ ${a.n} из 5 · просто коснись их`:'Светлячки прилетят ночью 🌙 Поспи в кровати — и ночь настанет скорее',
  goal:a=>a.st?qWho('curly'):{x:a.m[0]+.5,z:a.m[1]+.5,t:isNight()?'✨ Луг светлячков':'✨ Луг светлячков (ночью)',r:14},
  want:a=>a.st?'curly':null,
  tick(a,dt){if(a.st||!isNight()){qObjDel('firefly');return}
@@ -149,7 +149,7 @@ qDef({id:'firefly',n:'Светлячки',who:'curly',
    if(!o){if(qDist(a.m[0],a.m[1])<60&&rnd()<dt*2)qFFNew(a,k);continue}
    const f=o.ff;f.t+=dt;const dx=f.x-p.x,dz=f.z-p.z,hd=Math.hypot(dx,dz);
    if(Math.hypot(dx,f.y-(p.y+.9),dz)<1.3){qObjDel('firefly'+k);a.n++;snd(1300,.08);setTimeout(()=>snd(1700,.08),80);
-    if(a.n>=5){a.st=1;qObjDel('firefly');qJingle();say('✨ Банка светлячков полная! Неси её Нино')}else say('✨ Светлячок в банке! '+a.n+' из 5');qJournal();return}
+    if(a.n>=5){a.st=1;qObjDel('firefly');qJingle();say('✨ Банка светлячков полная! Неси её Алисе')}else say('✨ Светлячок в банке! '+a.n+' из 5');qJournal();return}
    if((f.nt-=dt)<=0||Math.hypot(f.tx-f.x,f.tz-f.z)<.5){f.nt=2+rnd()*3;const an=rnd()*6.28,r=rnd()*10;f.tx=a.m[0]+.5+Math.cos(an)*r;f.tz=a.m[1]+.5+Math.sin(an)*r;f.ty=Math.max(qGround(Math.floor(f.tx),Math.floor(f.tz)),SEA)+1.3+rnd()*1.5}
    let vx=f.tx-f.x,vz=f.tz-f.z;const vl=Math.hypot(vx,vz)||1;vx=vx/vl*1.1;vz=vz/vl*1.1;
    if(hd<4&&hd>.01){vx=dx/hd*2.4;vz=dz/hd*2.4}// dodges when you come close, but slower than you walk
@@ -157,7 +157,7 @@ qDef({id:'firefly',n:'Светлячки',who:'curly',
    f.y+=(f.ty-f.y)*Math.min(1,dt*.8);const y=f.y+Math.sin(f.t*3)*.15;o.b=y;o.g.position.set(f.x,y,f.z);o.g.userData.sp.material.opacity=.65+.35*Math.sin(f.t*5+k*1.7)}},
  talk(a,vk){if(vk!=='curly'||!a.st)return false;qWin(this,'Целая банка светлячков! ✨ Как красиво светится! Спасибо, ты настоящая ловкая охотница. Держи подарок!',[[60,6],[XB.torch,8]]);return true}});
 
-// ---- the crow (Vano): a crow with a key flies from perch to perch (a roof, a tree, a post). 4 times you catch up and it flies on; then it is tired and drops the key
+// ---- the crow (grandpa Arshak): a crow with a key flies from perch to perch (a roof, a tree, a post). 4 times you catch up and it flies on; then it is tired and drops the key
 function qTop(x,z){for(let y=H-1;y>0;y--)if(get(x,y,z))return y;return 0}
 function qPerches(){const[vx,vz]=qV(),h=qVH(),P=[];
  for(let t=0;t<400&&P.length<4;t++){const x=vx-34+Math.floor(rnd()*69),z=vz-22+Math.floor(rnd()*34),y=qTop(x,z);// something tall: a roof, a tree, a post
@@ -175,7 +175,7 @@ qDef({id:'crow',n:'Ключ и ворона',who:'bald',
  ask:'Беда! Ворона 🐦‍⬛ утащила мой ключ 🗝 и теперь летает по деревне с крыши на крышу! Догони её. Только она хитрая: когда подойдёшь близко, она улетит. Но она устанет, и тогда уронит ключ. Поможешь?',
  go:'Ворона сидит где-то повыше: на крыше, дереве или столбике. Помощник её видит! Подходи поближе — она каркнет и перелетит 🐦‍⬛',
  start(a){a.P=qPerches();a.pi=0;a.c=0},
- log:a=>a.st===0?`Догони ворону 🐦‍⬛ с ключом — подойди к ней поближе: ${a.c} из 4`:a.st===1?'Ворона устала и уронила ключ 🗝 Подбери его!':'Отнеси ключ 🗝 дяде Вано ⭐',
+ log:a=>a.st===0?`Догони ворону 🐦‍⬛ с ключом — подойди к ней поближе: ${a.c} из 4`:a.st===1?'Ворона устала и уронила ключ 🗝 Подбери его!':'Отнеси ключ 🗝 дедушке Аршаку ⭐',
  goal(a){if(a.st===2)return qWho('bald');if(a.st===1)return{x:a.k[0]+.5,z:a.k[1]+.5,t:'🗝 Ключ на земле'};const o=QOB.crow,P=a.P[a.pi];return{x:o?o.cx:P[0]+.5,z:o?o.cz:P[1]+.5,t:'🐦‍⬛ Ворона с ключом'}},
  want:a=>a.st===2?'bald':null,
  tick(a,dt){let o=QOB.crow;
@@ -185,10 +185,10 @@ qDef({id:'crow',n:'Ключ и ворона',who:'bald',
     else if(a.pi===4)qCrowDrop(a,o)}
    else if(!o.fl&&a.st===0&&a.pi===4)qCrowDrop(a,o);// (saved while it was flying to the last perch)
    else if(!o.fl&&a.st===0&&Math.hypot(p.x-o.cx,p.z-o.cz)<3.2&&Math.abs(p.y-o.cy)<9){a.c++;a.pi++;const P=a.P[a.pi];snd(300,.15);setTimeout(()=>snd(260,.2),180);say(a.c<4?'🐦‍⬛ Кар-р! Ворона перелетает дальше':'🐦‍⬛ Кар... Ворона уже совсем устала');qCrowGo(o,P[0]+.5,P[2],P[1]+.5);qJournal()}}
-  if(a.st===1)qPickOne('crowkey',a.k,'key',()=>{a.st=2;qJingle();say('🗝 Ты подняла ключ! Неси его дяде Вано');qJournal()})},
+  if(a.st===1)qPickOne('crowkey',a.k,'key',()=>{a.st=2;qJingle();say('🗝 Ты подняла ключ! Неси его дедушке Аршаку');qJournal()})},
  talk(a,vk){if(vk!=='bald'||a.st!==2)return false;qWin(this,'Мой ключ! 🗝 Спасибо! А эта ворона — хитрюга. Держи подарок!',[[60,8],[302,5]]);return true}});
 
-// ---- the spider in grandpa Arshak's cellar: a room is dug under his garden once, at start (6x5, 3 high, a stair down)
+// ---- the spider in uncle Vano's cellar: a room is dug under his garden once, at start (6x5, 3 high, a stair down)
 const qCel=()=>[qV()[0]-23,qV()[1]-8,qVH()];// west x, north z, ground height of the cellar (the stair is its west column)
 function qCellar(){const[x0,z0,h]=qCel();
  for(let x=x0-1;x<=x0+6;x++)for(let z=z0-1;z<=z0+5;z++)for(let y=h-4;y<=h-1;y++){const inside=x>=x0&&x<=x0+5&&z>=z0&&z<=z0+4&&y>=h-3;if(inside)put(x,y,z,0);else if(!get(x,y,z))put(x,y,z,3)}// room inside, solid walls around
@@ -197,20 +197,20 @@ function qCellar(){const[x0,z0,h]=qCel();
 function qSpiderLabel(m){const c=document.createElement('canvas');c.width=256;c.height=40;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,256,40);x.fillStyle='#ffd0d0';x.font='bold 26px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🕷 Большой паук',128,21);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(1.6/m.sc,.25/m.sc,1);s.position.set(0,(m.hh+.8)/m.sc,0);m.g.add(s)}
 qDef({id:'spider',n:'Паук в подвале',who:'arshak',
- ask:'Ой, внученька, беда! В моём подвале поселился огромный паук 🕷 Я не могу достать картошку 🥔 Прогонишь его? Возьми меч и спустись по лесенке: вход — дырка в грядках у моего маленького домика. Там темно, будь смелой!',
+ ask:'Ой, девочка, беда! В моём подвале поселился огромный паук 🕷 Я не могу достать картошку 🥔 Прогонишь его? Возьми меч и спустись по лесенке: вход — дырка в грядках у моего маленького домика. Там темно, будь смелой!',
  go:'Паук сидит внизу, в подвале. Помощник покажет вход. Побей паука мечом 🗡 — он большой, придётся ударить много раз!',
  start(a){qCellar();a.b=1;a.hp=30},
- log:a=>a.st?'Паука больше нет! Скажи дедушке Аршаку ⭐':'Прогони «🕷 Большой паук» из подвала дедушки Аршака 🗡 Вход — лесенка вниз у его домика',
- goal(a){if(a.st)return qWho('arshak');const[x,z]=qCel();return{x:x+.5,z:z+.5,t:'🕷 Подвал дедушки Аршака'}},
+ log:a=>a.st?'Паука больше нет! Скажи дяде Вано ⭐':'Прогони «🕷 Большой паук» из подвала дяди Вано 🗡 Вход — лесенка вниз у его домика',
+ goal(a){if(a.st)return qWho('arshak');const[x,z]=qCel();return{x:x+.5,z:z+.5,t:'🕷 Подвал дяди Вано'}},
  want:a=>a.st?'arshak':null,
  slow(a){if(a.st)return;const[x0,z0,h]=qCel();let m=qMob('bigspider');
   if(!m){if(qDist(x0,z0)<50&&get(x0+3,h-4,z0+2)){spawnMob(8,x0+3.5,h-2.9,z0+2.5,'bigspider');m=mobs[mobs.length-1];m.sc=1.7;m.g.scale.set(1.7,1.7,1.7);m.r*=1.7;m.hh*=1.7;m.hp=a.hp||30;m.home=[x0+3.5,z0+2.5];m.hr=2;qSpiderLabel(m)}return}
   a.hp=m.hp},
  tick(a){if(a.st)return;const m=qMob('bigspider');if(!m)return;const[x0,z0,h]=qCel();// it never leaves the cellar (and keeps off the stair)
   m.x=Math.min(Math.max(m.x,x0+1+m.r),x0+6-m.r);m.z=Math.min(Math.max(m.z,z0+m.r),z0+5-m.r);if(m.y>h-1.5||m.y<h-4){m.y=h-2.9;m.vy=0}},
- kill(a,m){if(a.st||m.vk!=='bigspider')return;a.st=1;qJingle();say('🕷 Большой паук побеждён! Расскажи дедушке Аршаку');qJournal()},
+ kill(a,m){if(a.st||m.vk!=='bigspider')return;a.st=1;qJingle();say('🕷 Большой паук побеждён! Расскажи дяде Вано');qJournal()},
  talk(a,vk){if(vk!=='arshak')return false;
-  if(!a.st){qSay(QN.arshak,'Паук ещё в подвале 🕷 Вход — дырка в грядках у моего маленького домика. Возьми меч, внученька!',[['Иду!',qBack]]);return true}
+  if(!a.st){qSay(QN.arshak,'Паук ещё в подвале 🕷 Вход — дырка в грядках у моего маленького домика. Возьми меч, девочка!',[['Иду!',qBack]]);return true}
   qWin(this,'Ай да молодец! Паука больше нет, картошка спасена 🥔 Держи рубиновый меч ⚔',[[TOOL0+20,1],[60,5]]);return true}});
 
 // ================= step 4: building quests (a bridge, a shed for Bella, a heart picture) and flowers =================
@@ -246,11 +246,11 @@ qDef({id:'bridge',n:'Мост',who:'arshak',
  start(a){let w=qWaterFind();
   if(!w){w=qWaterDig().slice(0,3);a.b=1}// a.b: dug by us
   a.w=w;a.fa=[w[0],w[2],qGround(w[0],w[2])+1];a.fb=[w[1],w[2],qGround(w[1],w[2])+1];a.pr=0},
- log:a=>a.st?'Мост готов! Расскажи дедушке Аршаку ⭐':`Построй мост 🌉 через ручей: дорожка из блоков от флажка до флажка · готово ${Math.min(a.pr,a.w[1]-a.w[0]-1)} из ${a.w[1]-a.w[0]-1} клеток`,
+ log:a=>a.st?'Мост готов! Расскажи дяде Вано ⭐':`Построй мост 🌉 через ручей: дорожка из блоков от флажка до флажка · готово ${Math.min(a.pr,a.w[1]-a.w[0]-1)} из ${a.w[1]-a.w[0]-1} клеток`,
  goal:a=>a.st?qWho('arshak'):{x:(a.w[0]+a.w[1])/2+.5,z:a.w[2]+.5,t:'🌉 Ручей без моста'},
  want:a=>a.st?'arshak':null,
  tick(a){if(a.st){qObjDel('bridge');return}qObj('bridge0',a.fa,'flag');qObj('bridge1',a.fb,'flag')},
- slow(a){if(a.st||qDist(a.w[0],a.w[2])>90)return;if(qBridgeScan(a)){a.st=1;qJingle();say('🌉 Мост готов! Расскажи дедушке Аршаку');qJournal()}},
+ slow(a){if(a.st||qDist(a.w[0],a.w[2])>90)return;if(qBridgeScan(a)){a.st=1;qJingle();say('🌉 Мост готов! Расскажи дяде Вано');qJournal()}},
  talk(a,vk){if(vk!=='arshak')return false;
   if(!a.st){qSay(QN.arshak,'Ручей без моста 💧 Построй дорожку из блоков от одного флажка до другого. Сможешь перейти и не замочить ноги — значит, мост готов!',[['Строю!',qBack]]);return true}
   qWin(this,'Какой крепкий мост! 🌉 Теперь я хожу на ту сторону сухим. Ты настоящий строитель! Держи подарок.',[[60,8],[15,3]]);return true}});
@@ -276,7 +276,7 @@ qDef({id:'shed',n:'Домик для Беллы',who:'arsen',
   if(a.st&&b){b.home=[x+2.5,z+2.5];b.hr=1.2;b.fol=false;if(!a.in){a.in=1;b.x=x+2.5;b.z=z+2.5;b.y=g+1.2;b.vy=0;snd(520,.1);setTimeout(()=>snd(390,.15),150);say('🐐 Белла зашла в свой домик! Расскажи Арсену');qJournal()}}},
  talk(a,vk){if(vk!=='arsen'||!a.st)return false;qWin(this,'Какой тёплый домик! 🏠 Белла сразу легла спать. Спасибо, строитель! Держи подарок.',[[60,6],[eggId(3),1]]);return true}});
 
-// ---- 27: the heart picture (straight, Mariam). 7x6 red blocks on the back wall of the green-roof two-storey house (any place on that wall)
+// ---- 27: the heart picture (straight, Nastya). 7x6 red blocks on the back wall of the green-roof two-storey house (any place on that wall)
 const QHEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'],QHN=27,qRC={},
  qRed=t=>t>0&&(qRC[t]===undefined?qRC[t]=/^Красн/.test(nameOf(t)):qRC[t]);
 const qHeartPic=()=>QHEART.map(r=>[...r].map(c=>c==='X'?'🟥':'⬜').join('')).join('\n');
@@ -286,27 +286,27 @@ qDef({id:'heart',n:'Картина',who:'straight',
  ask:'Хочу картину на стене 🖼 Сложи сердечко из красных блоков ❤ Вот такое:\n'+qHeartPic()+'\nСтена — задняя, во дворе двухэтажного дома с зелёной крышей. Красные блоки я дам. Сложишь?',
  go:'Вот сердечко ❤ (красные клетки — красные блоки):\n'+qHeartPic()+'\nСтавь блоки прямо у стены, во дворе дома с зелёной крышей. Между флажками 🚩 Можно в любом месте стены.',
  start(a){a.n=0;for(let i=0;i<QHN;i++)giveOrDrop(97)},
- log:a=>a.st?'Картина готова! Покажи Мариам ⭐':`Сердечко из красных блоков ❤ на стене: ${a.n} из ${QHN}`,
+ log:a=>a.st?'Картина готова! Покажи Насте ⭐':`Сердечко из красных блоков ❤ на стене: ${a.n} из ${QHN}`,
  goal:a=>a.st?qWho('straight'):{x:qV()[0]-2.5,z:qV()[1]+13.5,t:'❤ Стена для картины'},
  want:a=>a.st?'straight':null,
  tick(a){if(a.st){qObjDel('heart');return}const[vx,vz]=qV(),h=qVH();qObj('heart0',[vx-9,vz+14,h+1],'flag');qObj('heart1',[vx+3,vz+14,h+1],'flag')},
- slow(a){if(a.st||qDist(...qV())>90)return;a.n=qHeartCount();if(a.n>=QHN){a.st=1;qJingle();say('❤ Сердечко готово! Покажи Мариам');qJournal()}},
+ slow(a){if(a.st||qDist(...qV())>90)return;a.n=qHeartCount();if(a.n>=QHN){a.st=1;qJingle();say('❤ Сердечко готово! Покажи Насте');qJournal()}},
  talk(a,vk){if(vk!=='straight')return false;
   if(!a.st){qSay(QN.straight,'Сердечко из красных блоков ❤ на задней стене двухэтажного дома с зелёной крышей:\n'+qHeartPic(),[['Строю!',qBack]]);return true}
   qWin(this,'Ах, какое красивое сердечко! ❤ Это самая лучшая картина на свете! Держи подарок.',[[17,2],[60,4]]);return true}});
 
-// ---- 33: eight different flowers around the village for Nino's mum (curly)
+// ---- 33: eight different flowers around the village for Alice's mum (curly)
 const QFL=[['ромашка','🌼','#ffffff'],['мак','🌺','#e02020'],['василёк','🔵','#3a5ae0'],['колокольчик','🔔','#8a5ad8'],['тюльпан','🌷','#ff8a20'],['одуванчик','🌻','#f0d020'],['фиалка','🪻','#5a2aa8'],['роза','🌹','#e0307a']];
 qDef({id:'flowers',n:'Цветы',who:'curly',
  ask:'У мамы скоро праздник, и я хочу собрать ей букет 💐 Нужно 8 РАЗНЫХ цветов: ромашка, мак, василёк, колокольчик, тюльпан, одуванчик, фиалка и роза. Они растут на холмах вокруг деревни — в разные стороны. Поможешь найти?',
  go:'Цветы растут далеко от деревни, в разных сторонах. Помощник покажет, где искать ближайший. Просто подойди к цветку — и он твой 🌸',
  start(a){const[vx,vz]=qV(),a0=rnd()*6.28;a.f=QFL.map((_,k)=>{for(let t=0;t<60;t++){const an=a0+k*.785+(rnd()-.5)*.5,r=20+rnd()*50,x=Math.floor(vx+Math.cos(an)*r),z=Math.floor(vz+Math.sin(an)*r);
    if(Math.abs(z-vz)<20&&Math.abs(x-vx)<34||qGround(x,z)<SEA)continue;return[x,z,0]}const s=qSpot(vx,vz,24,60);return[s[0],s[1],0]});a.c=a.f.map(f=>qArea(f,10));a.n=0},
- log:a=>a.st?'Все 8 цветов собраны! Отнеси букет Нино ⭐':`Собери 8 разных цветов 💐: ${a.n} из 8 · ещё: `+QFL.filter((f,k)=>!a.f[k][2]).map(f=>f[0]).join(', '),
+ log:a=>a.st?'Все 8 цветов собраны! Отнеси букет Алисе ⭐':`Собери 8 разных цветов 💐: ${a.n} из 8 · ещё: `+QFL.filter((f,k)=>!a.f[k][2]).map(f=>f[0]).join(', '),
  goal(a){if(a.st)return qWho('curly');let b=-1,bd=1e9;a.f.forEach((f,k)=>{const d=qDist(a.c[k][0],a.c[k][1]);if(!f[2]&&d<bd){bd=d;b=k}});return{x:a.c[b][0]+.5,z:a.c[b][1]+.5,t:QFL[b][1]+' Где-то тут: '+QFL[b][0],r:14,in:'🌸 Ищи цветок '+QFL[b][0]+' здесь!'}},
  want:a=>a.st?'curly':null,
  tick(a){if(a.st){qObjDel('flowers');return}a.f.forEach((f,k)=>{if(!f[2])qPickOne('flowers'+k,[f[0],f[1]],'flower',()=>{f[2]=1;a.n++;snd(1000,.08);setTimeout(()=>snd(1400,.08),90);
-   if(a.n>=8){a.st=1;qJingle();say('💐 Все 8 цветов! Неси букет Нино')}else say(QFL[k][1]+' Ты нашла: '+QFL[k][0]+'! '+a.n+' из 8');qJournal()},QFL[k][2])})},
+   if(a.n>=8){a.st=1;qJingle();say('💐 Все 8 цветов! Неси букет Алисе')}else say(QFL[k][1]+' Ты нашла: '+QFL[k][0]+'! '+a.n+' из 8');qJournal()},QFL[k][2])})},
  talk(a,vk){if(vk!=='curly'||!a.st)return false;qWin(this,'Какой букет! 💐 Ромашка, мак, василёк... Мама будет так рада! Спасибо! Держи подарок.',[[60,7],[CAKE[0],1]]);return true}});
 
 // ================= step 4: big adventures (a fir-tree maze, a cave under a hill, the treasure of Manglisi) =================
@@ -332,16 +332,16 @@ qDef({id:'maze',n:'Лабиринт',who:'curly',
  ask:'В лесу за деревней выросла ёлочная ловушка 🌲 Лабиринт из ёлок! Он очень большой, а стены выше тебя. Зайди с одной стороны и найди выход с другой. Только по-честному: не летай и не ломай ёлки! В конце тебя ждёт подарок 🎁 Попробуешь?',
  go:'Лабиринт — за деревней. Помощник покажет вход (там флажок 🚩). Внутри иди, куда хочешь, пока не найдёшь выход и подарок 🎁 Не летай и не ломай стены, а то я верну тебя к входу 😜',
  start:qMazeBuild,
- log:a=>a.st?'Ты нашла подарок! Отнеси его Нино ⭐':'Пройди ёлочный лабиринт 🌲 и найди подарок в конце. Не летай и не ломай ёлки!',
+ log:a=>a.st?'Ты нашла подарок! Отнеси его Алисе ⭐':'Пройди ёлочный лабиринт 🌲 и найди подарок в конце. Не летай и не ломай ёлки!',
  goal(a){if(a.st)return qWho('curly');if(qMzIn(a,Math.floor(p.x),Math.floor(p.z))&&p.y<a.o[2]+4)return{x:a.o[0]+15.5,z:a.o[1]+15.5,t:'🌲 Найди выход!',r:26,in:'🌲 Найди выход!'};return{x:a.en[0]+.5,z:a.en[1]+.5,t:'🌲 Вход в лабиринт'}},
  want:a=>a.st?'curly':null,
  tick(a){if(a.st){qObjDel('maze');return}qObj('maze0',[a.en[0],a.en[1]+1],'flag');
   if(qMzIn(a,Math.floor(p.x),Math.floor(p.z))&&p.y<a.o[2]+9&&(fly||p.y>a.o[2]+3.6)){qMazeBack(a,'Нечестно! 😜');return}
-  qPickOne('maze1',[a.gm[0],a.gm[1],a.o[2]+1],'gift',()=>{a.st=1;qJingle();say('🎁 Ты прошла лабиринт! Неси подарок Нино');qJournal()},'#3a7ad8')},
+  qPickOne('maze1',[a.gm[0],a.gm[1],a.o[2]+1],'gift',()=>{a.st=1;qJingle();say('🎁 Ты прошла лабиринт! Неси подарок Алисе');qJournal()},'#3a7ad8')},
  slow(a){if(a.st||qDist(a.o[0]+15,a.o[1]+15)>45)return;if(qMazeFix(a)>0)qMazeBack(a,'Нечестно! 😜 Ёлки ломать нельзя')},
  talk(a,vk){if(vk!=='curly'||!a.st)return false;qWin(this,'Ты прошла весь лабиринт! 🌲 Я знала, что ты не заблудишься. Держи подарок!',[[60,8],[eggId(6),1]]);return true}});
 
-// ---- 24: the cave under a hill (bald, uncle Vano). A winding tunnel (2 wide, 3 high) goes down from a hill, with dead-end side branches; a diamond lies at its end
+// ---- 24: the cave under a hill (bald, grandpa Arshak). A winding tunnel (2 wide, 3 high) goes down from a hill, with dead-end side branches; a diamond lies at its end
 const QDX=[1,0,-1,0],QDZ=[0,1,0,-1],QLAT=[[0,1],[1,0],[0,1],[1,0]];
 function qCaveGen(cx,cz,g,d0){const used=new Map(),main=[],cells=[];let x=cx,z=cz,F=g+1,d=d0,last=0;const L=26+Math.floor(rnd()*10);
  const foot=(x,z,d)=>{const l=QLAT[d];return[[x,z],[x+l[0],z+l[1]]]};
@@ -372,34 +372,34 @@ qDef({id:'cave',n:'Пещера под холмом',who:'bald',
  ask:'Внученька, у меня мечта: найти настоящий алмаз 💎 Говорят, под одним холмом есть тёмная пещера. Там глубоко, длинно и темно, и есть тупики. Возьми с собой факелы 🔥 (я не дам, у меня нет!) и принеси алмаз. Пойдёшь?',
  go:'Вход в пещеру — в холме за деревней. Помощник покажет. Там темно: возьми факелы 🔥 и ставь их на стены, чтобы не заблудиться. Алмаз лежит в самом конце. Не заходи в тупики!',
  start:qCaveBuild,
- log:a=>a.st?'Алмаз у тебя! Отнеси его дяде Вано ⭐':'Найди в тёмной пещере под холмом алмаз 💎 Возьми факелы 🔥! Вход — в холме за деревней',
+ log:a=>a.st?'Алмаз у тебя! Отнеси его дедушке Аршаку ⭐':'Найди в тёмной пещере под холмом алмаз 💎 Возьми факелы 🔥! Вход — в холме за деревней',
  goal(a){if(a.st)return qWho('bald');if(qDist(a.e[0],a.e[1])<14||p.y<qGround(Math.floor(p.x),Math.floor(p.z))-1)return{x:a.c[0]+.5,z:a.c[1]+.5,t:'💎 Алмаз где-то в пещере',r:16,in:'💎 Ищи алмаз в глубине пещеры!'};return{x:a.e[0]+.5,z:a.e[1]+.5,t:'⛰ Вход в пещеру'}},
  want:a=>a.st?'bald':null,
- tick(a){if(a.st){qObjDel('cave');return}if(qDist(a.d[0],a.d[1])<40)qPickOne('cave0',a.d,'gem',()=>{a.st=1;qJingle();say('💎 Алмаз! Неси его дяде Вано');qJournal()})},
+ tick(a){if(a.st){qObjDel('cave');return}if(qDist(a.d[0],a.d[1])<40)qPickOne('cave0',a.d,'gem',()=>{a.st=1;qJingle();say('💎 Алмаз! Неси его дедушке Аршаку');qJournal()})},
  talk(a,vk){if(vk!=='bald'||!a.st)return false;qWin(this,'Настоящий алмаз! 💎 Ты нашла его в темноте! Ты самая смелая в Манглиси! Держи подарок.',[[60,10],[17,2]]);return true}});
 
 // ---- 9: the treasure of Manglisi (arshak). 4 riddles lead to 4 places in the village, each with a note; the last note says where to dig (outside the village)
-const qTrG=()=>{const[vx,vz]=qV(),h=qVH();let X=vx-20;for(let i=0;i<30&&!(get(X,h,vz-7)&&!get(X,h+1,vz-7));i++)X++;return[X,vz-7,h+1]};// a soil bed without wheat in grandpa's garden
+const qTrG=()=>{const[vx,vz]=qV(),h=qVH();let X=vx-20;for(let i=0;i<30&&!(get(X,h,vz-7)&&!get(X,h+1,vz-7));i++)X++;return[X,vz-7,h+1]};// a soil bed without wheat in uncle Vano's garden
 const qTrP=()=>{const[vx,vz]=qV(),h=qVH(),pen=qPen([vx,vz]);return[qTrG(),[vx-28,vz-10,h+1],qFreeAt(pen[0],pen[1],h+1),[vx+22,vz-11,h+1]]};// garden, bare tree, Bella's pen, the pool rim
-const QTR=['Колосится в поле, а потом из зёрен — хлеб 🍞 Где у дедушки растёт пшеница? Ищи записку там!',
- 'Стоит голое дерево, ни одного листика, а ветки как руки 🌳 Оно во дворе у дедушки. Ищи записку у него!',
+const QTR=['Колосится в поле, а потом из зёрен — хлеб 🍞 Где у дяди Вано растёт пшеница? Ищи записку там!',
+ 'Стоит голое дерево, ни одного листика, а ветки как руки 🌳 Оно во дворе у дяди Вано. Ищи записку у него!',
  'Рогатая, бородатая, говорит «бе-е» 🐐 Где её дом? Ищи записку там!',
  'Где плещется вода, но нет ни реки, ни моря? Тут купаются в жару 🏊 Ищи записку на краю!'];
-const qTrWords=a=>{const[tx,tz]=a.l;return`Клад зарыт за деревней! Встань у старого дерева дедушки Аршака, иди на ${a.sw} ${tx-a.s[0]} шагов и на север ${tz-a.s[1]} шагов. Там копай землю ⛏`};
+const qTrWords=a=>{const[tx,tz]=a.l;return`Клад зарыт за деревней! Встань у старого дерева дяди Вано, иди на ${a.sw} ${tx-a.s[0]} шагов и на север ${tz-a.s[1]} шагов. Там копай землю ⛏`};
 qDef({id:'treasure',n:'Клад Манглиси',who:'arshak',
- ask:'Внученька, в Манглиси зарыт старый клад 💰 Я оставил записки в четырёх местах деревни. В каждой — загадка, куда идти дальше. В последней — где копать. Первая загадка:\n'+QTR[0]+'\nПоищешь?',
+ ask:'Девочка, в Манглиси зарыт старый клад 💰 Я оставил записки в четырёх местах деревни. В каждой — загадка, куда идти дальше. В последней — где копать. Первая загадка:\n'+QTR[0]+'\nПоищешь?',
  go:'Записки лежат в деревне. Ходи, смотри и подходи к записке вплотную 📜 Вот первая загадка:\n'+QTR[0],
  start(a){const[vx,vz]=qV(),h=qVH(),tx=vx-29,tz=vz-11;a.l=[tx,tz];a.p=qTrP();a.k=0;a.sw='запад';let best=null;
   for(const W of[15,20,25,30,35,40])for(const N of[5,10,15,20,25,30]){const x=tx-W,z=tz-N,y=qGround(x,z);if(y>SEA&&!qInVill(x-3,z-3,x+3,z+3)&&y<H-4&&(!best||best[2]!==(W<=25&&N<=20)&&W<=25&&N<=20||best[2]===(W<=25&&N<=20)&&rnd()<.3))best=[x,z,W<=25&&N<=20]}// dry ground, near is better
   if(!best)best=[tx-20,tz-10];a.s=[best[0],best[1]];a.b=1},
- log:a=>a.st?'Клад найден! Расскажи дедушке Аршаку ⭐':a.k<4?`Найди записку 📜 ${a.k+1} из 4. Загадка: ${QTR[a.k]}`:'Найди место клада и копай ⛏ '+qTrWords(a),
+ log:a=>a.st?'Клад найден! Расскажи дяде Вано ⭐':a.k<4?`Найди записку 📜 ${a.k+1} из 4. Загадка: ${QTR[a.k]}`:'Найди место клада и копай ⛏ '+qTrWords(a),
  goal(a){if(a.st)return qWho('arshak');if(a.k<4)return{x:qV()[0]+.5,z:qV()[1]+.5,t:'🏡 Деревня Манглиси'};
   const[x,z]=a.c||(a.c=qArea(a.s,12));return{x:x+.5,z:z+.5,t:'💰 Где-то тут клад',r:16,in:qHot(qDist(a.s[0]+.5,a.s[1]+.5))+' Копай!'}},
  want:a=>a.st?'arshak':null,
  tick(a){if(a.st){qObjDel('treasure');return}if(a.k<4){const k=a.k;qPickOne('treasure'+k,a.p[k],'note',()=>{a.k++;snd(900,.1);if(a.k===4){a.sn=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const x=a.s[0]+i,z=a.s[1]+j,y=qGround(x,z);for(let d=0;d<3;d++){const t=get(x,y-d,z);if(y-d>0&&t&&t!==9)a.sn.push([x,y-d,z])}}}
-    qSay('📜 Записка',a.k<4?'Записка дедушки Аршака:\nСледующая загадка. '+QTR[a.k]:'Последняя записка:\n'+qTrWords(a),[['Понятно!',qBack]]);qJournal()},'📜')}},
+    qSay('📜 Записка',a.k<4?'Записка дяди Вано:\nСледующая загадка. '+QTR[a.k]:'Последняя записка:\n'+qTrWords(a),[['Понятно!',qBack]]);qJournal()},'📜')}},
  slow(a){if(a.st||a.k<4||!a.sn)return;const c=a.sn.find(([x,y,z])=>!get(x,y,z));if(!c)return;
-  a.st=1;const[x,y,z]=c;put(x,y,z,XB.chest);rebuildAt(x,z);const ch=newChest();[[15,3],[17,2],[60,10],[eggId(9),1]].forEach((v,i)=>ch[i]=v);CHESTS[x+','+y+','+z]=ch;qJingle();say('💰 Клад! Открой сундук, а потом расскажи дедушке Аршаку');qJournal()},
+  a.st=1;const[x,y,z]=c;put(x,y,z,XB.chest);rebuildAt(x,z);const ch=newChest();[[15,3],[17,2],[60,10],[eggId(9),1]].forEach((v,i)=>ch[i]=v);CHESTS[x+','+y+','+z]=ch;qJingle();say('💰 Клад! Открой сундук, а потом расскажи дяде Вано');qJournal()},
  talk(a,vk){if(vk!=='arshak')return false;
-  if(!a.st){qSay(QN.arshak,a.k<4?'Ищи записки в деревне, внученька. Вот загадка:\n'+QTR[a.k]:qTrWords(a),[['Иду!',qBack]]);return true}
+  if(!a.st){qSay(QN.arshak,a.k<4?'Ищи записки в деревне, девочка. Вот загадка:\n'+QTR[a.k]:qTrWords(a),[['Иду!',qBack]]);return true}
   qWin(this,'Ты нашла клад Манглиси! 💰 Я искал его всю жизнь, а ты — за один день. Ты самая умная и смелая! Держи ещё подарок.',[[60,10],[17,2],[eggId(8),1]]);return true}});

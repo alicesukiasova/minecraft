@@ -20,7 +20,7 @@ await tp(vv[0]+10,vv[1]);
 ok(await A.until(`!!qMob('arsen')&&!!qMob('curly')&&!!qMob('straight')&&!!qMob('bald')`,90000),'villagers are here');
 
 // ---- engine: crow is offered although night (monsters off) is blocked; the journal says so
-ok(await A.ev(`qNext('bald')===QD.crow`),'monsters off: Vano offers the crow quest (night is skipped)');
+ok(await A.ev(`qNext('bald')===QD.crow`),'monsters off: Arshak (bald) offers the crow quest (night is skipped)');
 let rows=await jrows();
 ok(rows.some(r=>r.startsWith('open|')&&r.includes('Ключ и ворона'))&&rows.some(r=>r.startsWith('lock|')&&r.includes('Ночной дозор')),'journal: crow is open, night is locked');
 // ---- 34: crow
@@ -50,7 +50,7 @@ const kp=await A.ev(`QS.a.crow.k`);ok(Math.abs(kp[0]-P[4][0])<1&&/уронила
 ok(await A.until(`!!QOB.crowkey`,10000),'key lies on the ground');
 ok(await A.until(`!QOB.crow`,30000),'the crow flew away');
 await tp(kp[0],kp[1],kp[2]);ok(await A.until(`QS.a.crow.st===2`,20000),'picked up the key');
-ok(/Вано/.test(await log()),'journal: '+await log());
+ok(/Аршак/.test(await log()),'journal: '+await log());
 let t=await tap('bald');ok(await done('crow'),'crow done: '+t.slice(-45));await btn('Спасибо');
 
 // ---- 19: fireflies
@@ -82,8 +82,8 @@ await tp(vv[0]+10,vv[1]);t=await tap('curly');ok(await done('firefly'),'firefly 
 // ---- 29: spider (monsters still off)
 await A.ev(`tod=PER*.3;1`);
 await tp(vv[0]-5,vv[1]-6);
-ok(await A.until(`!!qMob('arshak')`,90000),'Arshak is here');
-ok(await A.ev(`qNext('arshak').id==='spider'`),'spider is Arshak\'s next quest');
+ok(await A.until(`!!qMob('arshak')`,90000),'Vano (arshak) is here');
+ok(await A.ev(`qNext('arshak').id==='spider'`),'spider is Vano (arshak)\'s next quest');
 await take('arshak','паук');
 const c=await A.ev(`(()=>{const[x0,z0,h]=qCel();let air=1,wall=1,roof=1;for(let x=x0;x<=x0+5;x++)for(let z=z0;z<=z0+4;z++)for(let y=h-3;y<=h-1;y++)if(get(x,y,z)&&!(x===x0&&z<=z0+2&&y===h-1-(z-z0)))air=0;
  for(let y=h-3;y<=h-1;y++)for(let z=z0;z<=z0+4;z++)if(!get(x0-1,y,z)||!get(x0+6,y,z))wall=0;for(let x=x0+1;x<=x0+5;x++)for(let z=z0;z<=z0+4;z++)if(!get(x,h,z))roof=0;
@@ -102,7 +102,7 @@ ok(!!await A.ev(`!!qMob('bigspider')`),'it is not removed after some time (monst
 await A.ev(`(()=>{const m=qMob('bigspider');p.x=m.x+1.8;p.z=m.z;p.y=m.y+.1;p.vy=0;return 1})()`);
 let hits=0;for(;hits<80&&await A.ev(`!!qMob('bigspider')`);hits++){await A.ev(`(()=>{const m=qMob('bigspider');if(m){p.x=m.x+1.8;p.z=m.z;p.y=m.y+.1;p.vy=0}return 1})()`);await look('bigspider');await A.ev(`act('break');1`);await sleep(120)}
 ok(!await A.ev(`!!qMob('bigspider')`)&&hits>5,'the spider is beaten after '+hits+' hits');
-ok(await A.ev(`QS.a.spider.st===1`)&&/Аршак/.test(await log()),'kill hook worked with monsters off: '+await log());
+ok(await A.ev(`QS.a.spider.st===1`)&&/Вано/.test(await log()),'kill hook worked with monsters off: '+await log());
 await sleep(1500);ok(!await A.ev(`!!qMob('bigspider')`),'it does not come back');
 await tp(vv[0]-5,vv[1]-6);t=await tap('arshak');ok(await done('spider'),'spider done: '+t.slice(-45));await btn('Спасибо');
 // ---- save keeps it

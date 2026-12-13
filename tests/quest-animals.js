@@ -61,7 +61,7 @@ await tap('curly');await A.ev(`[...qEl('qBtns').children].find(b=>b.textContent=
 // ---- stars (one on Arsen's roof)
 await take('straight','звёздоч');const S=await A.ev(`QS.a.stars.s`);for(const s of S){await tp(s[0],s[1],s[2]);await A.until(`QS.a.stars.s[${S.indexOf(s)}][3]===1`,8000)}
 ok(await A.ev(`QS.a.stars.s.every(s=>s[3])`),'5 stars, the first on the roof at y='+S[0][2]);await tp(vv[0]+10,vv[1]);await tap('straight');ok(await done('stars'),'stars done');await btn('Спасибо');
-// ---- birthday: hints from Arsen, Vano, Nino and Bella, then the presents
+// ---- birthday: hints from Arsen, Arshak (bald), Alice and Bella, then the presents
 await take('straight','день рождения');
 for(const k of['arsen','bald','curly','bella']){const t=await tap(k);ok(/подар|Бе-е/.test(t),'hint from '+k+': '+t.slice(0,60));await btn('Найду')}
 const P=await A.ev(`QS.a.bday.p`);for(const q of P){await tp(q[0],q[1],q[2]);await A.until(`QS.a.bday.p[${P.indexOf(q)}][3]===2`,8000)}

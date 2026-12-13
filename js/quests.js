@@ -75,36 +75,36 @@ const QZ=[['Зимой и летом одним цветом. Что это?',['
 function qNino(){const qs=QZ.slice().sort(()=>rnd()-.5).slice(0,5);
  qAsk(QN.curly,qs,0,()=>qWin(QD.quiz,'Все пять правильно! Ты самая умная в Манглиси! 🧠',[[TOOL0+20,1]]),
   ()=>qSay(QN.curly,'Не-а! 😜 Неправильно. Начнём сначала? Загадки будут другие!',[['🔁 Ещё раз',qNino],['Потом',qBack]]))}
-qDef({id:'quiz',n:'Загадки Нино',who:'curly',
- ask:'Привет! Я Нино. Я знаю много загадок! Отгадаешь 5 подряд — получишь подарок. Но если ошибёшься — начнём сначала! Готова?',
- start(){qNino()},log:()=>'Отгадай 5 загадок Нино подряд 🧩',goal:()=>qWho('curly'),want:()=>'curly',
+qDef({id:'quiz',n:'Загадки Алисы',who:'curly',
+ ask:'Привет! Я Алиса. Я знаю много загадок! Отгадаешь 5 подряд — получишь подарок. Но если ошибёшься — начнём сначала! Готова?',
+ start(){qNino()},log:()=>'Отгадай 5 загадок Алисы подряд 🧩',goal:()=>qWho('curly'),want:()=>'curly',
  talk(a,vk){if(vk!=='curly')return false;qNino();return true}});
 
 function qHide(a){a.h=qSpot(...qV(),a.r>1?34:22,a.r>1?48:34);a.c=qArea(a.h,16);a.t=a.r>1?80:120;qJournal()}
 function qFree(){const m=qMob('straight');if(m){m.home=[...qV()];m.hr=22}}
 qDef({id:'hide',n:'Прятки',who:'straight',
- ask:'Привет! Я Мариам. Давай играть в прятки! Я спрячусь за деревней, а ты найди меня, пока не кончилось время ⏱. Подсказка вверху: холодно или горячо. Будет два кона. Играем?',
+ ask:'Привет! Я Настя. Давай играть в прятки! Я спрячусь за деревней, а ты найди меня, пока не кончилось время ⏱. Подсказка вверху: холодно или горячо. Будет два кона. Играем?',
  go:'Закрываю глаза... Нет, это ты закрывай! Раз, два, три... Ищи! 🙈',
  start(a){a.r=1;qHide(a)},
- log:a=>`Найди Мариам! Кон ${a.r} из 2 · ⏱ ${qClock(a.t)} · ${qHot(qDist(a.h[0]+.5,a.h[1]+.5))}`,
- goal:a=>({x:a.c[0]+.5,z:a.c[1]+.5,t:'🙈 Мариам где-то тут',r:20}),
+ log:a=>`Найди Настю! Кон ${a.r} из 2 · ⏱ ${qClock(a.t)} · ${qHot(qDist(a.h[0]+.5,a.h[1]+.5))}`,
+ goal:a=>({x:a.c[0]+.5,z:a.c[1]+.5,t:'🙈 Настя где-то тут',r:20}),
  tick(a,dt){a.t-=dt;const m=qMob('straight'),[x,z]=a.h;
   if(m){if(Math.hypot(m.x-x-.5,m.z-z-.5)>3){const y=qGround(x,z);if(y>0){m.x=x+.5;m.z=z+.5;m.y=y+1.1;m.vy=0}}m.home=[x+.5,z+.5];m.hr=1;
    if(Math.hypot(m.x-p.x,m.z-p.z)<2.2){this.found(a);return}}
-  if(a.t<=0){delete QS.a.hide;qFree();qTrFix();snd(200,.3);say('⏰ Время вышло! Мариам выбежала сама: «Ха-ха, не нашла!» Подойди к ней, чтобы сыграть ещё раз');qJournal()}},
+  if(a.t<=0){delete QS.a.hide;qFree();qTrFix();snd(200,.3);say('⏰ Время вышло! Настя выбежала сама: «Ха-ха, не нашла!» Подойди к ней, чтобы сыграть ещё раз');qJournal()}},
  found(a){if(a.r<2){a.r=2;qJingle();qSay(QN.straight,'Ой! Нашла! 🙈 Ладно, ещё кон — теперь я спрячусь дальше, и времени будет меньше!',[['Давай!',()=>{qHide(a);qBack()}]])}
   else{qFree();qWin(this,'Опять нашла! Ты лучше всех играешь в прятки! 🏆',[[eggId(12),1],[eggId(14),1]])}},
  talk(a,vk){if(vk!=='straight')return false;this.found(a);return true}});
 
 qDef({id:'letter',n:'Письмо',who:'arsen',
- ask:'У меня важное письмо ✉ для Нино. А я не могу уйти — вдруг Белла опять убежит! Отнесёшь?',
- go:'Вот письмо ✉ Нино — это девочка с кудряшками, она гуляет в деревне.',
- log:a=>['Отнеси письмо ✉ Нино (девочка с кудряшками)','Отнеси рисунок 🎨 Мариам (девочка с бантиком)','Отнеси ответ Мариам Арсену ⭐'][a.st],
+ ask:'У меня важное письмо ✉ для Алисы. А я не могу уйти — вдруг Белла опять убежит! Отнесёшь?',
+ go:'Вот письмо ✉ Алисе — это девочка с кудряшками, она гуляет в деревне.',
+ log:a=>['Отнеси письмо ✉ Алисе (девочка с кудряшками)','Отнеси рисунок 🎨 Насте (девочка с бантиком)','Отнеси ответ Насти Арсену ⭐'][a.st],
  want:a=>['curly','straight','arsen'][a.st],goal(a){return qWho(this.want(a))},
  talk(a,vk){if(vk!==this.want(a))return false;
-  if(a.st===0){a.st=1;qJournal();qSay(QN.curly,'Письмо от Арсена? Ура, это приглашение в гости 🎉 Отнеси Мариам вот этот рисунок 🎨 — пусть тоже порадуется!',[['Несу!',qBack]])}
+  if(a.st===0){a.st=1;qJournal();qSay(QN.curly,'Письмо от Арсена? Ура, это приглашение в гости 🎉 Отнеси Насте вот этот рисунок 🎨 — пусть тоже порадуется!',[['Несу!',qBack]])}
   else if(a.st===1)qAsk(QN.straight,[['Какой красивый рисунок! А ответ Арсену отдам, если отгадаешь: что есть у каждого, но потрогать его нельзя?',['👤 Тень','🎩 Шапка','🧦 Носок']]],0,
-   ()=>{a.st=2;qJournal();qSay(QN.straight,'Правильно! Передай Арсену: мы с Нино обязательно придём! 💌',[['Несу!',qBack]])},()=>qSay(QN.straight,'Не-а! 😜 Подумай и приходи снова.',[['Хорошо',qBack]]));
+   ()=>{a.st=2;qJournal();qSay(QN.straight,'Правильно! Передай Арсену: мы с Алисой обязательно придём! 💌',[['Несу!',qBack]])},()=>qSay(QN.straight,'Не-а! 😜 Подумай и приходи снова.',[['Хорошо',qBack]]));
   else qWin(this,'Они придут? Чудесно! Ты лучший почтальон в Манглиси ✉',[[60,5]]);return true}});
 
 function qTorches(){const[vx,vz]=qV(),h=qGround(vx,vz);let n=0;for(let x=vx-32;x<=vx+32;x++)for(let z=vz-4;z<=vz+4;z++)for(let y=h-3;y<=h+5;y++)if(get(x,y,z)===XB.torch)n++;return n}
@@ -112,7 +112,7 @@ qDef({id:'torch',n:'Светлая улица',who:'straight',
  ask:'Ночью на нашей улице темно, и мне страшно 😟 Поставь 6 факелов вдоль улицы — на дорогу или рядом с ней! Факел делают в крафте из угля и доски.',
  go:'Улица — это дорога между заборами. Я жду! 🔦',
  start(a){a.n=qTorches()},
- log:a=>`Поставь факелы на улице 🔥: ${Math.min(6,a.n)} из 6`+(a.n>=6?' — покажи Мариам ⭐':''),
+ log:a=>`Поставь факелы на улице 🔥: ${Math.min(6,a.n)} из 6`+(a.n>=6?' — покажи Насте ⭐':''),
  goal:a=>a.n>=6?qWho('straight'):{x:qV()[0]+.5,z:qV()[1]+.5,t:'🔥 Улица деревни'},
  want:a=>a.n>=6?'straight':null,slow(a){a.n=qTorches()},
  talk(a,vk){if(vk!=='straight')return false;a.n=qTorches();if(a.n<6){qSay(QN.straight,`Пока на улице ${a.n} из 6 факелов. Ставь их на дорогу или рядом 🔥`,[['Хорошо',qBack]]);return true}
@@ -121,7 +121,7 @@ qDef({id:'torch',n:'Светлая улица',who:'straight',
 // ================= step 2: animals, searching and puzzles =================
 // the village in numbers (see buildDacha in terrain.js): its ground height, house rooms, free spots
 const qVO=()=>vill(Math.floor(QS.v[0]/VC),Math.floor(QS.v[1]/VC)),qVH=()=>{const v=qVO();return v?v.h:qGround(...QS.v)};
-// rooms: [x from, x to, z from, z to, floor y] - grandpa Arshak's two houses (and upstairs), Arsen's house, the three across the road
+// rooms: [x from, x to, z from, z to, floor y] - uncle Vano's two houses (and upstairs), Arsen's house, the three across the road
 function qRooms(){const[vx,vz]=qV(),h=qVH(),R=[[vx-24,vx-20,vz-14,vz-11,h+1],[vx-8,vx-2,vz-15,vz-11,h+1],[vx-8,vx-2,vz-15,vz-11,h+5],[vx+14,vx+19,vz-10,vz-7,h+1]];
  [0,1,2].forEach(n=>{const hx=vx-28+n*21,W=n===1?9:7,D=n===1?7:6;R.push([hx+1,hx+W-2,vz+7,vz+4+D,h+1]);if(n===1)R.push([hx+1,hx+W-2,vz+7,vz+4+D,h+5])});return R}
 // a free spot in the village: on the ground, in a yard or on a roof
@@ -130,14 +130,14 @@ function qVSpot(){const[vx,vz]=qV();for(let t=0;t<50;t++){const x=vx-30+Math.flo
 function qFreeAt(x,z,y){for(let r=0;r<3;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(!get(x+a,y,z+b)&&!get(x+a,y+1,z+b))return[x+a,z+b,y];return[x,z,y]}
 const qVill2=(t,r)=>({x:qV()[0]+.5,z:qV()[1]+.5,t,r:r||34});
 
-// ---- Nino's hens: three of them ran off in three directions
+// ---- Alice's hens: three of them ran off in three directions
 const HENS=['Пеструшка','Чернушка','Рябушка'];
-qDef({id:'hens',n:'Куры Нино',who:'curly',
+qDef({id:'hens',n:'Куры Алисы',who:'curly',
  ask:'Беда! Мои куры Пеструшка, Чернушка и Рябушка разбежались по холмам — в разные стороны! 🐔 Найди всех трёх и приведи ко мне. Нажми на курицу — она пойдёт за тобой.',
  go:'Помощник покажет, где искать. Удачи!',
  start(a){const[vx,vz]=qV(),a0=rnd()*6.28;a.h=[0,1,2].map(k=>{const an=a0+k*2.09;for(let t=0;t<40;t++){const b=an+(rnd()-.5)*.9,r=30+rnd()*22,x=Math.floor(vx+Math.cos(b)*r),z=Math.floor(vz+Math.sin(b)*r),y=qGround(x,z);
    if(y>SEA&&y<H-4&&!(Math.abs(z-vz)<19&&Math.abs(x-vx)<33))return[x,z,0]}return[Math.floor(vx+Math.cos(an)*40),Math.floor(vz+Math.sin(an)*40),0]});a.c=a.h.map(h=>qArea(h,12))},
- log(a){const n=a.h.filter(h=>h[2]===2).length;return `Найди кур Нино 🐔 Дома: ${n} из 3`+(a.h.some(h=>h[2]===1)?' · веди к Нино ⭐':'')},
+ log(a){const n=a.h.filter(h=>h[2]===2).length;return `Найди кур Алисы 🐔 Дома: ${n} из 3`+(a.h.some(h=>h[2]===1)?' · веди к Алисе ⭐':'')},
  want:a=>a.h.some(h=>h[2]===1)?'curly':null,
  goal(a){if(a.h.some(h=>h[2]===1))return qWho('curly');const k=a.h.findIndex(h=>h[2]===0);return k<0?qWho('curly'):{x:a.c[k][0]+.5,z:a.c[k][1]+.5,t:'🐔 '+HENS[k]+' где-то тут',r:14}},
  tick(a){a.h.forEach((h,k)=>{const m=qMob('hen'+k);if(m&&h[2]===1&&qDist(m.x,m.z)>24){m.x=p.x+1;m.z=p.z+1;m.y=p.y+1;m.vy=0}})},// left behind: catches up
@@ -147,7 +147,7 @@ qDef({id:'hens',n:'Куры Нино',who:'curly',
    if(h[2]===1&&m&&n&&Math.hypot(m.x-n.x,m.z-n.z)<6){h[2]=2;m.fol=false;m.home=[n.x,n.z];m.hr=5;snd(700,.1);say('🐔 '+HENS[k]+' дома!');qJournal()}});
   if(a.h.every(h=>h[2]===2))qWin(this,'Все три дома! Спасибо! 🐔🐔🐔 Вот тебе яйца — у тебя тоже будут куры 🐣',[[eggId(1),3]])},
  talk(a,vk,m){if(!/^hen/.test(vk))return false;const k=+vk[3],h=a.h[k];
-  if(h[2]===0){h[2]=1;m.fol=true;m.home=null;snd(900,.08);qJournal();qSay('🐔 '+HENS[k],'Ко-ко-ко! Это '+HENS[k]+'. Она пойдёт за тобой к Нино.',[['🐔 Пойдём!',qBack]])}
+  if(h[2]===0){h[2]=1;m.fol=true;m.home=null;snd(900,.08);qJournal();qSay('🐔 '+HENS[k],'Ко-ко-ко! Это '+HENS[k]+'. Она пойдёт за тобой к Алисе.',[['🐔 Пойдём!',qBack]])}
   else qSay('🐔 '+HENS[k],h[2]===1?'Ко-ко! '+HENS[k]+' идёт за тобой.':'Ко-ко! '+HENS[k]+' уже дома.',[['🙂',qBack]]);return true}});
 
 // ---- race with Bella: from her pen to a flag far away
@@ -181,15 +181,15 @@ qDef({id:'frogs',n:'Лягушки в бассейне',who:'arsen',
 QD.frogs.talk=function(a,vk,m){if(/^frog/.test(vk)){const k=+vk[4];a.f[k]=1;const j=mobs.indexOf(m);if(j>=0){scene.remove(m.g);mobs.splice(j,1)}snd(1000,.06);setTimeout(()=>snd(1300,.06),80);say('🐸 Поймала! '+a.f.filter(Boolean).length+' из 5');qJournal();return true}
  if(vk!=='arsen'||!a.f.every(Boolean))return false;qWin(this,'Ура, бассейн свободен! 🏊 Я отнесу лягушек на речку. Держи изумруды!',[[60,3],[eggId(4),1]]);return true};
 
-// ---- uncle Vano's glasses: somewhere in one of the houses
-qDef({id:'glasses',n:'Очки дяди Вано',who:'bald',
+// ---- grandpa Arshak's glasses: somewhere in one of the houses
+qDef({id:'glasses',n:'Очки дедушки Аршака',who:'bald',
  ask:'Ой, где же мои очки? 👓 Без них я ничего не вижу! Я ходил в гости во все дома нашей деревни... Они где-то в одном из домов. Поищешь? Вверху будет подсказка: холодно или горячо.',
  go:'Заходи в дома — и на второй этаж тоже! Очки маленькие, смотри на полу 👓',
  start(a){const R=qRooms();for(let t=0;t<80;t++){const r=R[Math.floor(rnd()*R.length)],x=r[0]+Math.floor(rnd()*(r[1]-r[0]+1)),z=r[2]+Math.floor(rnd()*(r[3]-r[2]+1));if(!get(x,r[4],z)&&!get(x,r[4]+1,z)){a.g=[x,z,r[4]];return}}a.g=[...qV(),qVH()+1]},
- log:a=>a.st?'Отнеси очки дяде Вано ⭐':'Найди очки 👓 в домах деревни · '+qHot(Math.hypot(p.x-a.g[0]-.5,p.z-a.g[1]-.5,(p.y-a.g[2])*2)),
+ log:a=>a.st?'Отнеси очки дедушке Аршаку ⭐':'Найди очки 👓 в домах деревни · '+qHot(Math.hypot(p.x-a.g[0]-.5,p.z-a.g[1]-.5,(p.y-a.g[2])*2)),
  goal:a=>a.st?qWho('bald'):qVill2('👓 Очки в одном из домов'),
  want:a=>a.st?'bald':null,
- tick(a){if(!a.st)qPickOne('glasses',a.g,'glasses',()=>{a.st=1;qJingle();say('👓 Ты нашла очки дяди Вано!');qJournal()})},
+ tick(a){if(!a.st)qPickOne('glasses',a.g,'glasses',()=>{a.st=1;qJingle();say('👓 Ты нашла очки дедушки Аршака!');qJournal()})},
  talk(a,vk){if(vk!=='bald'||!a.st)return false;qWin(this,'Мои очки! Теперь я снова всё вижу 😄 Спасибо!',[[TOOL0+12,1]]);return true}});
 
 // ---- feed 5 different animals: bread, wheat or seeds in your hand, tap the animal
@@ -199,7 +199,7 @@ qDef({id:'feed',n:'Покорми животных',who:'bald',
  ask:'Животные в Манглиси проголодались! 🥕 Покорми 5 РАЗНЫХ животных: возьми в руку хлеб, пшеницу или семена и нажми на животное. Одно и то же животное два раза не считается!',
  go:'Ищи животных на холмах вокруг деревни: свиней, коров, коз, кроликов...',
  start(a){a.k=[]},
- log:a=>a.k.length>=5?'Расскажи дяде Вано, что все сыты ⭐':`Покорми 5 разных животных 🥕: ${a.k.length} из 5`+(a.k.length?' ('+a.k.map(i=>MOBS[i][0]).join(', ')+')':''),
+ log:a=>a.k.length>=5?'Расскажи дедушке Аршаку, что все сыты ⭐':`Покорми 5 разных животных 🥕: ${a.k.length} из 5`+(a.k.length?' ('+a.k.map(i=>MOBS[i][0]).join(', ')+')':''),
  goal:a=>a.k.length>=5?qWho('bald'):Object.assign(qVill2('🐾 Животные на холмах',70),{in:'🐾 Ищи животных вокруг'}),
  want:a=>a.k.length>=5?'bald':null,
  feed(a,m){if(a.k.length>=5||!qFood(HB[cur]))return false;const nm=MOBS[m.i][0];
@@ -229,11 +229,11 @@ qDef({id:'compass',n:'Компас',who:'bald',
 // natural monsters and quest creatures (they have a vk) call the quests' kill hooks
 function qKill(m){if(!QS||!QS.a||!MOBS[m.i][11]&&!m.vk)return;for(const id in QS.a){const q=QD[id];q&&q.kill&&q.kill(QS.a[id],m)}}
 qDef({id:'night',n:'Ночной дозор',who:'bald',
- ask:'Здравствуй! Я дядя Вано. По ночам к деревне приходят монстры и топчут грядки 😟 Постой ночью на страже и прогони 5 монстров рядом с деревней! Возьми меч.',
+ ask:'Здравствуй! Я дедушка Аршак. По ночам к деревне приходят монстры и топчут грядки 😟 Постой ночью на страже и прогони 5 монстров рядом с деревней! Возьми меч.',
  go:'Монстры приходят ночью 🌙 Ночь можно позвать кнопкой «🌗 Сменить время» в меню ⋯',
  cant:()=>WS.mon?'':'В этом мире монстры выключены — у нас тихо 😊 Включи монстров в «🌍 Настройки мира» и приходи.',
  start(a){a.k=0},
- log:a=>a.st?'Расскажи дяде Вано, что ночь прошла спокойно ⭐':`Ночной дозор 🌙 Прогони монстров у деревни: ${a.k} из 5`,
+ log:a=>a.st?'Расскажи дедушке Аршаку, что ночь прошла спокойно ⭐':`Ночной дозор 🌙 Прогони монстров у деревни: ${a.k} из 5`,
  goal:a=>a.st?qWho('bald'):Object.assign(qVill2('🌙 Деревня',60),{in:'🌙 Стой на страже здесь'}),
  want:a=>a.st?'bald':null,
  talk(a,vk){if(vk!=='bald')return false;if(!a.st){qSay(QN.bald,`Пока прогнано ${a.k} из 5. Монстры приходят ночью 🌙`,[['Хорошо',qBack]]);return true}
@@ -246,7 +246,7 @@ qDef({id:'word',n:'Секретное слово',who:'curly',
  ask:'Я спрятала по деревне записки, и на каждой — одна буква 📝 Собери их все и догадайся, какое слово я загадала! Записки бывают даже на крышах.',
  go:'Ищи белые записки с буквами! 📝',
  start(a){const w=QWORD[Math.floor(rnd()*QWORD.length)];a.w=w;a.l=[...w[0]].sort(()=>rnd()-.5).map(ch=>[...qVSpot(),ch,0])},
- log:a=>{const got=a.l.filter(l=>l[4]).map(l=>l[3]);return got.length<a.l.length?`Собери записки с буквами 📝 ${got.length} из ${a.l.length}`+(got.length?' · буквы: '+got.join(' '):''):'Буквы: '+got.join(' ')+' — какое слово? Скажи Нино ⭐'},
+ log:a=>{const got=a.l.filter(l=>l[4]).map(l=>l[3]);return got.length<a.l.length?`Собери записки с буквами 📝 ${got.length} из ${a.l.length}`+(got.length?' · буквы: '+got.join(' '):''):'Буквы: '+got.join(' ')+' — какое слово? Скажи Алисе ⭐'},
  goal:a=>a.l.every(l=>l[4])?qWho('curly'):qVill2('📝 Записки в деревне'),
  want:a=>a.l.every(l=>l[4])?'curly':null,
  tick(a){a.l.forEach((l,i)=>{if(!l[4])qPickOne('word'+i,[l[0],l[1],l[2]],'note',()=>{l[4]=1;snd(900,.08);say('📝 Буква «'+l[3]+'»!');qJournal()},l[3])})},
@@ -259,21 +259,21 @@ qDef({id:'stars',n:'Тайные звёздочки',who:'straight',
  ask:'Ночью с неба упали 5 звёздочек ⭐ и спрятались в нашей деревне — даже на крышах! Собери их все, а я загадаю на них желание ✨',
  go:'Смотри внимательно: на земле, во дворах и на крышах! Чтобы залезть на крышу, поставь блоки как лесенку 🧱',
  start(a){const[vx,vz]=qV(),h=qVH();a.s=[[...qFreeAt(vx+16,vz-9,h+6),0]];for(let i=0;i<4;i++)a.s.push([...qVSpot(),0])},
- log:a=>{const n=a.s.filter(s=>s[3]).length;return n<5?`Собери звёздочки ⭐: ${n} из 5`:'Отнеси звёздочки Мариам ⭐'},
+ log:a=>{const n=a.s.filter(s=>s[3]).length;return n<5?`Собери звёздочки ⭐: ${n} из 5`:'Отнеси звёздочки Насте ⭐'},
  goal:a=>a.s.every(s=>s[3])?qWho('straight'):qVill2('⭐ Звёздочки в деревне'),
  want:a=>a.s.every(s=>s[3])?'straight':null,
  tick(a){a.s.forEach((s,i)=>{if(!s[3])qPickOne('stars'+i,[s[0],s[1],s[2]],'star',()=>{s[3]=1;snd(1200,.08);setTimeout(()=>snd(1600,.08),90);say('⭐ Звёздочка! '+a.s.filter(s=>s[3]).length+' из 5');qJournal()})})},
  talk(a,vk){if(vk!=='straight'||!a.s.every(s=>s[3]))return false;qWin(this,'Все пять! ✨ Загадываю желание: чтобы ты всегда была счастливой! Держи подарок.',[[17,2],[15,3]]);return true}});
 
-// ---- Mariam's birthday: friends hid 4 presents; each friend (and Bella) gives a hint
-const QBD=[['arsen','Мой подарок лежит на крыше моего белого дома 🏠 Поставь блоки как лесенку и залезай!','#e02848'],['bald','Мой подарок спрятан в огороде дедушки Аршака, между грядками 🌾','#3a9a3a'],
- ['curly','Мой подарок — у бассейна Арсена 💧','#3a7ad8'],['bella','Бе-е-е! 🐐 (Белла смотрит на двухэтажный дом дедушки Аршака... на второй этаж! Туда ведёт лестница снаружи)','#a040c0']];
-qDef({id:'bday',n:'День рождения Мариам',who:'straight',
- ask:'Сегодня мой день рождения! 🎂 Друзья спрятали для меня 4 подарка, а я не могу их найти. Спроси подсказки у Арсена, дяди Вано, Нино и козы Беллы — и принеси подарки мне!',
+// ---- Nastya's birthday: friends hid 4 presents; each friend (and Bella) gives a hint
+const QBD=[['arsen','Мой подарок лежит на крыше моего белого дома 🏠 Поставь блоки как лесенку и залезай!','#e02848'],['bald','Мой подарок спрятан в огороде дяди Вано, между грядками 🌾','#3a9a3a'],
+ ['curly','Мой подарок — у бассейна Арсена 💧','#3a7ad8'],['bella','Бе-е-е! 🐐 (Белла смотрит на двухэтажный дом дяди Вано... на второй этаж! Туда ведёт лестница снаружи)','#a040c0']];
+qDef({id:'bday',n:'День рождения Насти',who:'straight',
+ ask:'Сегодня мой день рождения! 🎂 Друзья спрятали для меня 4 подарка, а я не могу их найти. Спроси подсказки у Арсена, дедушки Аршака, Алисы и козы Беллы — и принеси подарки мне!',
  go:'Ура! Начни с подсказок. Нажми на каждого друга 🎁',
  start(a){const[vx,vz]=qV(),h=qVH(),gx=vx-29+Math.floor(rnd()*12);a.p=[[...qFreeAt(vx+17,vz-8,h+6),0],[...qFreeAt(gx,vz-6,h+1),0],[...qFreeAt(vx+21,vz-11,h+1),0],[...qFreeAt(vx-5,vz-13,h+5),0]]},
- log:a=>{const n=a.p.filter(q=>q[3]===2).length,ask=QBD.filter((d,i)=>!a.p[i][3]).map(d=>({arsen:'Арсена',bald:'дяди Вано',curly:'Нино',bella:'Беллы'})[d[0]]);
-  return n<4?`Подарки для Мариам 🎁: ${n} из 4 · `+(ask.length?'спроси подсказки у '+ask.join(', '):'ищи по подсказкам'):'Отнеси подарки Мариам ⭐'},
+ log:a=>{const n=a.p.filter(q=>q[3]===2).length,ask=QBD.filter((d,i)=>!a.p[i][3]).map(d=>({arsen:'Арсена',bald:'дедушки Аршака',curly:'Алиса',bella:'Беллы'})[d[0]]);
+  return n<4?`Подарки для Насти 🎁: ${n} из 4 · `+(ask.length?'спроси подсказки у '+ask.join(', '):'ищи по подсказкам'):'Отнеси подарки Насте ⭐'},
  goal(a){if(a.p.every(q=>q[3]===2))return qWho('straight');const i=a.p.findIndex(q=>q[3]===0);if(i>=0)return i===3?(()=>{const b=qMob('bella');return b?{x:b.x,z:b.z,t:'🐐 Белла'}:qWho('arsen')})():qWho(QBD[i][0]);return qVill2('🎁 Подарки по подсказкам')},
  want:a=>a.p.every(q=>q[3]===2)?'straight':(QBD.find((d,i)=>!a.p[i][3])||[null])[0],
  tick(a){a.p.forEach((q,i)=>{if(q[3]===1)qPickOne('bday'+i,[q[0],q[1],q[2]],'gift',()=>{q[3]=2;qJingle();say('🎁 Подарок! '+a.p.filter(q=>q[3]===2).length+' из 4');qJournal()},QBD[i][2])})},
@@ -297,13 +297,13 @@ function qStart(q){QS.d=QS.d||[];QS.a=QS.a||{};const a=QS.a[q.id]={st:0};q.start
 function qTrFix(){if(qTr&&!qD(qTr)&&(qTr==='goat'||QD[qTr]))return;qTr=QS&&QS.a&&Object.keys(QS.a)[0]||null}
 function qWin(q,text,gifts){QS.d.push(q.id);delete QS.a[q.id];qObjDel(q.id);qTrFix();(gifts||[]).forEach(([t,n])=>{for(let i=0;i<n;i++)giveOrDrop(t)});qJournal();qJingle();say('✅ Задание выполнено: «'+q.n+'»');
  const g=(gifts||[]).map(([t,n])=>nameOf(t)+(n>1?' ×'+n:'')).join(', ');qSay(QN[q.who],text+(g?' 🎁 Подарок: '+g:''),[['Спасибо!',qBack]])}
-const QBYE={arsen:'Белла передаёт привет: бе-е! 🐐',bald:'Хорошего дня! Скоро у меня будет для тебя дело 😉',curly:'Приходи ещё поиграть! 🧩',straight:'Ты моя лучшая подружка! 💕',arshak:'Спасибо, внученька! Заходи, когда захочешь ещё дело 👴'};
+const QBYE={arsen:'Белла передаёт привет: бе-е! 🐐',bald:'Хорошего дня! Скоро у меня будет для тебя дело 😉',curly:'Приходи ещё поиграть! 🧩',straight:'Ты моя лучшая подружка! 💕',arshak:'Спасибо, девочка! Заходи, когда захочешь ещё дело 👴'};
 // talking to a villager after the goat (Arsen) or any time (the others)
 function qTalk(k,m){if(QS&&QS.a)for(const id in QS.a){const q=QD[id];if(q.talk&&q.talk(QS.a[id],k,m))return}
  if(k==='bella'){qSay('🐐 Белла','Бе-е-е! 🐐 Белла рада тебя видеть.',[['🙂',qBack]]);return}
  if(!QN[k]){qSay(/^frog/.test(k)?'🐸 Лягушка':'🐔 Курица',/^frog/.test(k)?'Ква-ква! 🐸':'Ко-ко-ко! 🐔',[['🙂',qBack]]);return}
  const who=QN[k];
- if(!qGoat()){qSay(who,k==='arsen'?'Белла уже дома? Спасибо!':k==='arshak'?'Здравствуй, внученька! Я дедушка Аршак. Сначала помоги соседу Арсену: у него убежала коза Белла. А потом приходи ко мне — у меня есть для тебя хитрые дела 🧠':'Привет! Ты видела Арсена? У него убежала коза Белла. Помоги ему, пожалуйста!',[['Хорошо',qBack]]);return}
+ if(!qGoat()){qSay(who,k==='arsen'?'Белла уже дома? Спасибо!':k==='arshak'?'Здравствуй, девочка! Я дядя Вано. Сначала помоги соседу Арсену: у него убежала коза Белла. А потом приходи ко мне — у меня есть для тебя хитрые дела 🧠':'Привет! Ты видела Арсена? У него убежала коза Белла. Помоги ему, пожалуйста!',[['Хорошо',qBack]]);return}
  const n=qNext(k);if(n){const c=n.cant&&n.cant();if(c){qSay(who,c,[['Хорошо',qBack]]);return}qSay(who,n.ask,[['✅ Помогу!',()=>qStart(n)],['Потом',qBack]]);return}
  const mine=QQ.find(q=>q.who===k&&qA(q.id));if(mine){qSay(who,'Как дела? '+mine.log(qA(mine.id)),[['Стараюсь!',qBack]]);return}
  qSay(who,QBYE[k],[['Пока!',qBack]])}

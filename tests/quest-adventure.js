@@ -17,8 +17,8 @@ const log=()=>A.ev(`qEl('qLogT').textContent`);
 
 // ---- 21: the maze
 await tp(vv[0]+8,vv[1]);
-ok(await A.until(`!!qMob('curly')`,90000),'Nino is here');
-ok(await A.ev(`qNext('curly').id==='maze'`),'after the flowers, Nino offers the maze');
+ok(await A.until(`!!qMob('curly')`,90000),'Alice is here');
+ok(await A.ev(`qNext('curly').id==='maze'`),'after the flowers, Alice offers the maze');
 await take('curly','Лабиринт');
 const M=await A.ev(`QS.a.maze`),[x0,z0,g]=M.o;
 ok(await A.ev(`!qInVill(${x0},${z0},${x0}+30,${z0}+31)`),'the whole maze (31x32 with margin) is outside the village rectangle: '+JSON.stringify(M.o));
@@ -55,8 +55,8 @@ let t=await tap('curly');ok(await done('maze'),'maze done: '+t.slice(0,50));awai
 
 // ---- 24: the cave
 await tp(vv[0]-3,vv[1]+2);
-ok(await A.until(`!!qMob('bald')`,90000),'Vano is here');
-ok(await A.ev(`qNext('bald').id==='cave'`),'after the crow, Vano offers the cave');
+ok(await A.until(`!!qMob('bald')`,90000),'Arshak (bald) is here');
+ok(await A.ev(`qNext('bald').id==='cave'`),'after the crow, Arshak (bald) offers the cave');
 await take('bald','алмаз');
 const C=await A.ev(`QS.a.cave`);
 ok(C.t>=25&&C.t<=40,'main tunnel is '+C.t+' steps long');
@@ -85,8 +85,8 @@ t=await tap('bald');ok(await done('cave'),'cave done: '+t.slice(0,50));await btn
 
 // ---- 9: the treasure
 await tp(vv[0]-5,vv[1]-3);
-ok(await A.until(`!!qMob('arshak')`,90000),'Arshak is here');
-ok(await A.ev(`qNext('arshak').id==='treasure'`),'after the bridge, Arshak offers the treasure');
+ok(await A.until(`!!qMob('arshak')`,90000),'Vano (arshak) is here');
+ok(await A.ev(`qNext('arshak').id==='treasure'`),'after the bridge, Vano (arshak) offers the treasure');
 await take('arshak','клад');
 const T=await A.ev(`QS.a.treasure`);
 ok(T.p.length===4&&new Set(T.p.map(q=>q.join())).size===4&&T.p.every(q=>Math.abs(q[0]-vv[0])<34&&Math.abs(q[1]-vv[1])<20),'4 different note places inside the village');

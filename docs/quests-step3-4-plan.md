@@ -1,3 +1,5 @@
+> Renamed by Alice: дядя Вано -> дедушка Аршак (bald), дедушка Аршак -> дядя Вано (new villager arshak), Нино -> Алиса, Мариам -> Настя. Below is the old text; vk keys unchanged.
+
 # Manglisi quests, steps 3 and 4: implementation plan
 
 Spec: [docs/quests-plan.md](quests-plan.md) (Alice's approved list, in Russian). The quest ideas, as Alice approved them:
