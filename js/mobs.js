@@ -620,7 +620,7 @@ function updateMobs(dt){const night=isNight();hurtT-=dt;
  // monsters vanish in daylight (only the ones that spawned on their own)
  if(host&&m.nat&&!night&&!s[8]&&rnd()<dt*.4){burst(Math.floor(m.x),Math.floor(m.y),Math.floor(m.z),3);scene.remove(m.g);mobs.splice(q,1);continue}
  if(m.nat&&(!WS.mon&&MOBS[m.i][11]||WS.rm.includes(m.i)))m.dead=true;
- if(m.dead){burst(Math.floor(m.x),Math.floor(m.y),Math.floor(m.z),3);scene.remove(m.g);mobs.splice(q,1);continue}
+ if(m.dead){burst(Math.floor(m.x),Math.floor(m.y),Math.floor(m.z),3);scene.remove(m.g);mobs.splice(q,1);if(m.hp<=0)qKill(m);continue}// beaten by a golem or lava: quests count it too
  const ddx=p.x-m.x,ddz=p.z-m.z,dist=Math.hypot(ddx,ddz);
  if(m.nat&&dist>90){scene.remove(m.g);mobs.splice(q,1);continue}
  if(m.ta===undefined)m.ta=m.ang;m.stk=(m.stk||0)-dt;

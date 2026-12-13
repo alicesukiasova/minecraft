@@ -9,6 +9,8 @@ const qGoat=()=>!!(QS&&QS.s===4),qD=id=>id==='goat'?qGoat():!!(QS&&QS.d&&QS.d.in
 const qV=()=>QS.v,qDist=(x,z)=>Math.hypot(p.x-x,p.z-z);
 const qHot=d=>d<5?'🔥 Горячо!':d<12?'♨ Тепло':d<25?'🙂 Прохладно':'❄ Холодно';
 const qClock=t=>Math.floor(t/60)+':'+String(Math.max(0,Math.floor(t%60))).padStart(2,'0');
+// how to make it night: the menu button, or (when the world's time stands still) the world settings
+const qNightTip=()=>WS.tm&&WS.tm!==4?'В этом мире время стоит ⏸ Сделать ночь можно так: пауза → «🌍 Настройки мира» → «🌙 Ночь».':'Ночь можно позвать кнопкой «🌗 Сменить время» в меню ⋯';
 const qBl=n=>n+' '+(n%10===1&&n%100!==11?'блок':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'блока':'блоков');
 // where a villager is: the real one if it is near, else its home (Arsen) or the village middle
 function qWho(vk){const m=qMob(vk);if(m)return{x:m.x,z:m.z,t:QN[vk]};if(!QS)return null;const[x,z]=vk==='arsen'?qHome(QS.v):vk==='arshak'?qAHome(QS.v):QS.v;return{x:x+.5,z:z+.5,t:QN[vk]}}
@@ -230,7 +232,7 @@ qDef({id:'compass',n:'Компас',who:'bald',
 function qKill(m){if(!QS||!QS.a||!MOBS[m.i][11]&&!m.vk)return;for(const id in QS.a){const q=QD[id];q&&q.kill&&q.kill(QS.a[id],m)}}
 qDef({id:'night',n:'Ночной дозор',who:'bald',
  ask:'Здравствуй! Я дедушка Аршак. По ночам к деревне приходят монстры и топчут грядки 😟 Постой ночью на страже и прогони 5 монстров рядом с деревней! Возьми меч.',
- go:'Монстры приходят ночью 🌙 Ночь можно позвать кнопкой «🌗 Сменить время» в меню ⋯',
+ go:()=>'Монстры приходят ночью 🌙 '+qNightTip(),
  cant:()=>WS.mon?'':'В этом мире монстры выключены — у нас тихо 😊 Включи монстров в «🌍 Настройки мира» и приходи.',
  start(a){a.k=0},
  log:a=>a.st?'Расскажи дедушке Аршаку, что ночь прошла спокойно ⭐':`Ночной дозор 🌙 Прогони монстров у деревни: ${a.k} из 5`,
@@ -282,40 +284,59 @@ qDef({id:'bday',n:'День рождения Насти',who:'straight',
   if(vk!=='straight'||!a.p.every(q=>q[3]===2))return false;
   qWin(this,'Целых четыре подарка! 🎁🎁🎁🎁 Спасибо! Это самый лучший день рождения! Угощайся тортом 🎂',[[CAKE[0],1],[eggId(24),1]]);return true}});
 
+// ================= quest builds =================
+// after put() the chunk meshes (and the light) must be rebuilt, or the build is invisible but solid
+const qRemesh=(x0,z0,x1,z1)=>{for(let cx=(x0-1)>>4;cx<=(x1+1)>>4;cx++)for(let cz=(z0-1)>>4;cz<=(z1+1)>>4;cz++)remesh(cx,cz)};
+// QS.bb: the boxes [x0,z0,x1,z1] of everything quests built, so a new build keeps away from them
+const qBB=(x0,z0,x1,z1)=>{QS.bb=Array.isArray(QS.bb)?QS.bb:[];QS.bb.push([x0,z0,x1,z1])},
+ qOverBB=(x0,z0,x1,z1,m=2)=>Array.isArray(QS.bb)&&QS.bb.some(b=>x1+m>=b[0]&&x0-m<=b[2]&&z1+m>=b[1]&&z0-m<=b[3]);
+// has anybody changed these columns (the player built or dug, or a quest built)? compared with the world as it was generated
+const qGenC=new Map();
+function qTouched(x0,z0,x1,z1){for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const k=ck(x>>4,z>>4),c=CH.get(k);if(!c||!c.mod)continue;
+  let g=qGenC.get(k);if(!g){g=genChunk(x>>4,z>>4).b;qGenC.set(k,g)}for(let y=0;y<H;y++){const i=ci(x,y,z);if(c.b[i]!==g[i])return true}}return false}
+// a place where a quest may build: nothing built there by you or another quest
+const qFreeLand=(x0,z0,x1,z1)=>!qOverBB(x0,z0,x1,z1)&&!qTouched(x0,z0,x1,z1);
+
 // ================= the engine =================
 // the next quest a villager can give: their quests go one after another
 // a quest that cannot be given now (cant() says why) is skipped when a later one can be given; if all are blocked, the first one is returned (its cant text is shown)
-function qNext(vk){if(!qGoat()||QQ.some(q=>q.who===vk&&qA(q.id)))return null;let bl=null;for(const q of QQ){if(q.who!==vk||qD(q.id))continue;if(q.cant&&q.cant()){bl=bl||q;continue}return q}return bl}
+// a quest you are doing that is blocked now (e.g. monsters were switched off) does not hold the villager's next quests back
+const qBlk=q=>!!(q.cant&&q.cant()),qBusy=vk=>QQ.find(q=>q.who===vk&&qA(q.id)&&!qBlk(q));
+function qNext(vk){if(!qGoat()||qBusy(vk))return null;let bl=null;for(const q of QQ){if(q.who!==vk||qD(q.id))continue;if(qBlk(q)){bl=bl||q;continue}if(qA(q.id))continue;return q}return bl}
 // a quest's place in the journal: done, doing, open (who gives it) or locked (what to do first)
-function qStat(q){if(qD(q.id))return['done'];if(qA(q.id))return['act'];if(!qGoat())return['lock','Сначала помоги Арсену найти козу'];
+function qStat(q){if(qD(q.id))return['done'];if(qA(q.id)){const c=q.cant&&q.cant();return c?['lock',c]:['act']}if(!qGoat())return['lock','Сначала помоги Арсену найти козу'];
  const c=q.cant&&q.cant();if(c)return['lock',c];const n=qNext(q.who);if(n===q)return['open','Возьми у: '+QN[q.who]];
- const act=QQ.find(o=>o.who===q.who&&qA(o.id));if(act)return['lock','Сначала закончи: «'+act.n+'»'];// a later quest is being done
+ const act=qBusy(q.who);if(act)return['lock','Сначала закончи: «'+act.n+'»'];// a later quest is being done
  const prev=n||QQ.find(o=>o.who===q.who&&!qD(o.id));return['lock','Сначала: «'+prev.n+'»']}
 // a villager has a quest for you now (not one that is blocked: it only shows its reason when you talk)
 const qOffer=k=>{const n=qNext(k);return !!n&&!(n.cant&&n.cant())};
-function qStart(q){QS.d=QS.d||[];QS.a=QS.a||{};const a=QS.a[q.id]={st:0};q.start&&q.start(a);qTr=q.id;snd(660,.1);qJournal();
+function qStart(q){QS.d=QS.d||[];QS.a=QS.a||{};const a=QS.a[q.id]={st:0},no=q.start&&q.start(a);qGenC.clear();
+ if(typeof no==='string'){delete QS.a[q.id];qTrFix();qJournal();qSay(QN[q.who],no,[['Хорошо',qBack]]);return}// start() said why it cannot begin now
+ qTr=q.id;snd(660,.1);qJournal();
  if(!qOpen){if(q.go)qSay(QN[q.who],typeof q.go==='function'?q.go(a):q.go,[['Иду!',qBack]]);else qBack()}}
 // the helper moves on when its quest is done or stopped
 function qTrFix(){if(qTr&&!qD(qTr)&&(qTr==='goat'||QD[qTr]))return;qTr=QS&&QS.a&&Object.keys(QS.a)[0]||null}
 function qWin(q,text,gifts){QS.d.push(q.id);delete QS.a[q.id];qObjDel(q.id);qTrFix();(gifts||[]).forEach(([t,n])=>{for(let i=0;i<n;i++)giveOrDrop(t)});qJournal();qJingle();say('✅ Задание выполнено: «'+q.n+'»');
  const g=(gifts||[]).map(([t,n])=>nameOf(t)+(n>1?' ×'+n:'')).join(', ');qSay(QN[q.who],text+(g?' 🎁 Подарок: '+g:''),[['Спасибо!',qBack]])}
-const QBYE={arsen:'Белла передаёт привет: бе-е! 🐐',bald:'Хорошего дня! Скоро у меня будет для тебя дело 😉',curly:'Приходи ещё поиграть! 🧩',straight:'Ты моя лучшая подружка! 💕',arshak:'Спасибо, девочка! Заходи, когда захочешь ещё дело 👴'};
+const QBYE={arsen:'Белла передаёт привет: бе-е! 🐐',bald:'Хорошего дня! Скоро у меня будет для тебя дело 😉',curly:'Приходи ещё поиграть! 🧩',straight:'Ты моя лучшая подружка! 💕',arshak:'Спасибо, девочка! Заходи, когда захочешь новое дело 👴'};
 // talking to a villager after the goat (Arsen) or any time (the others)
-function qTalk(k,m){if(QS&&QS.a)for(const id in QS.a){const q=QD[id];if(q.talk&&q.talk(QS.a[id],k,m))return}
+const qWants=(q,a,k)=>{const w=q.want&&q.want(a);return w===k||Array.isArray(w)&&w.includes(k)};
+function qTalk(k,m){if(QS&&QS.a){const rank=id=>(qWants(QD[id],QS.a[id],k)?0:2)+(QD[id].pri?0:1);// e.g. speed mail is not stuck behind a quest that answers every tap
+  for(const id of Object.keys(QS.a).sort((x,y)=>rank(x)-rank(y))){const q=QD[id];if(!QS.a[id]||qBlk(q))continue;if(q.talk&&q.talk(QS.a[id],k,m))return}}
  if(k==='bella'){qSay('🐐 Белла','Бе-е-е! 🐐 Белла рада тебя видеть.',[['🙂',qBack]]);return}
  if(!QN[k]){qSay(/^frog/.test(k)?'🐸 Лягушка':'🐔 Курица',/^frog/.test(k)?'Ква-ква! 🐸':'Ко-ко-ко! 🐔',[['🙂',qBack]]);return}
  const who=QN[k];
  if(!qGoat()){qSay(who,k==='arsen'?'Белла уже дома? Спасибо!':k==='arshak'?'Здравствуй, девочка! Я дядя Вано. Сначала помоги соседу Арсену: у него убежала коза Белла. А потом приходи ко мне — у меня есть для тебя хитрые дела 🧠':'Привет! Ты видела Арсена? У него убежала коза Белла. Помоги ему, пожалуйста!',[['Хорошо',qBack]]);return}
- const n=qNext(k);if(n){const c=n.cant&&n.cant();if(c){qSay(who,c,[['Хорошо',qBack]]);return}qSay(who,n.ask,[['✅ Помогу!',()=>qStart(n)],['Потом',qBack]]);return}
- const mine=QQ.find(q=>q.who===k&&qA(q.id));if(mine){qSay(who,'Как дела? '+mine.log(qA(mine.id)),[['Стараюсь!',qBack]]);return}
+ const n=qNext(k);if(n){const c=n.cant&&n.cant();if(c){qSay(who,c,[['Хорошо',qBack]]);return}qSay(who,typeof n.ask==='function'?n.ask():n.ask,[['✅ Помогу!',()=>qStart(n)],['Потом',qBack]]);return}
+ const mine=qBusy(k);if(mine){qSay(who,'Как дела? '+mine.log(qA(mine.id)),[['Стараюсь!',qBack]]);return}
  qSay(who,QBYE[k],[['Пока!',qBack]])}
 // every frame: marks over heads, the quests' own work, the helper
 let qT2=0;
 function qChain(dt){qGuide();if(!qGoat())return;
- for(const k in QN){const m=qMob(k);if(!m)continue;let ch=qOffer(k)?'!':'';for(const id in QS.a){const q=QD[id];if(q.want&&q.want(QS.a[id])===k)ch='?'}qMark(m,ch)}
+ for(const k in QN){const m=qMob(k);if(!m)continue;let ch=qOffer(k)?'!':'';for(const id in QS.a){if(qWants(QD[id],QS.a[id],k))ch='?'}qMark(m,ch)}
  for(const k in QOB){const o=QOB[k];o.t+=dt;if(o.spin)o.g.rotation.y+=dt*1.5;else o.g.position.y=o.b+Math.sin(o.t*2.5)*.08}
- if(qOpen)return;for(const id in QS.a){const q=QD[id];q.tick&&q.tick(QS.a[id],dt)}
- if((qT2-=dt)<=0){qT2=.5;for(const id in QS.a){const q=QD[id];q.slow&&q.slow(QS.a[id])}qJournal()}}
+ if(qOpen)return;for(const id in QS.a){const q=QD[id];if(q.tick)try{q.tick(QS.a[id],dt)}catch(e){console.warn('quest',id,e)}}
+ if((qT2-=dt)<=0){qT2=.5;for(const id in QS.a){const q=QD[id];if(q.slow)try{q.slow(QS.a[id])}catch(e){console.warn('quest',id,e)}}qJournal()}}
 
 // ================= the helper: an arrow at the top, a star on the minimap, a light pillar over the goal =================
 // the nearest Manglisi village, even far away (for the goat before it starts)
@@ -325,7 +346,7 @@ function qGoal(id){
  if(id==='goat'){const s=QS?QS.s:0;if(s===1)return{x:QS.g[0]+.5,z:QS.g[1]+.5,t:'🐐 Белла где-то тут',r:14};
   const a=qMob('arsen');if(a)return{x:a.x,z:a.z,t:QN.arsen};const v=QS?{x:QS.v[0],z:QS.v[1]}:qFarVill();if(!v)return null;
   const[hx,hz]=qHome([v.x,v.z]);return Math.hypot(hx-p.x,hz-p.z)<60?{x:hx+.5,z:hz+.5,t:QN.arsen}:{x:v.x+.5,z:v.z+.5,t:'🏡 Деревня Манглиси'}}
- const q=QD[id],a=qA(id);if(!q)return null;return a?(q.goal?q.goal(a):qWho(q.who)):qWho(q.who)}
+ const q=QD[id],a=qA(id);if(!q)return null;try{return a?(q.goal?q.goal(a):qWho(q.who)):qWho(q.who)}catch(e){return null}}// (a broken quest state: no helper)
 const qArEl=qEl('qArrow');let qPil=null;
 function qGuide(){const g=qTr&&!qOpen?qGoal(qTr):null;
  if(!g){qArEl.style.display='none';if(qPil)qPil.visible=false;return}

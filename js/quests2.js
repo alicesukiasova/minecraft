@@ -12,7 +12,7 @@ const QZ2=[['У пастуха было 10 коз. Все, кроме 7, убе�
  ['Петух снёс яйцо на крыше. На какую сторону оно упадёт?',['🐓 Петухи яйца не несут!','На левую','На правую']],['Папа старше сына на 30 лет. Сыну 10. Сколько будет папе через 5 лет?',['45','40','35']],
  ['Что можно дать, но нельзя потрогать?',['🗣 Слово','🪨 Камень','🍎 Яблоко']]];
 function qGriddle(){const qs=QZ2.slice().sort(()=>rnd()-.5).slice(0,7);
- qAsk(QN.arshak,qs,0,()=>qWin(QD.griddle,'Все семь! 🧠 Ты умнее самого дяди Вано! Держи алмазный топор 🪓',[[TOOL0+17,1]]),
+ qAsk(QN.arshak,qs,0,()=>qWin(QD.griddle,'Все семь! 🧠 Ты умнее меня самого! Держи алмазный топор 🪓',[[TOOL0+17,1]]),
   ()=>qSay(QN.arshak,'Ай, ошибка! 🙈 Ничего, и у старика бывает. Начнём сначала? Загадки будут другие!',[['🔁 Ещё раз',qGriddle],['Потом',qBack]]))}
 qDef({id:'griddle',n:'Загадки дяди Вано',who:'arshak',
  ask:'Здравствуй, девочка! Я дядя Вано, я знаю очень хитрые загадки 🧠 Отгадаешь 7 подряд — получишь хороший подарок. Но если ошибёшься, начнём сначала! Попробуешь?',
@@ -28,14 +28,15 @@ qDef({id:'spring',n:'Родник',who:'arshak',
  go:a=>qSpringWords(a),
  start(a){const[vx,vz]=qV();let best=null;
   for(let t=0;t<80;t++){const an=rnd()*6.28,r=30+rnd()*30,x=Math.floor(vx+Math.cos(an)*r),z=Math.floor(vz+Math.sin(an)*r);if(Math.abs(z-vz)<19&&Math.abs(x-vx)<33)continue;
-   const y=qGround(x,z);if(y>SEA+1&&y<H-6&&(!best||y>best[2]))best=[x,z,y]}
+   const y=qGround(x,z);if(y>SEA+1&&y<H-6&&(!best||y>best[2])&&qFreeLand(x-1,z-1,x+1,z+2))best=[x,z,y]}
   if(!best){const s=qSpot(vx,vz,30,50);best=[s[0],s[1],qGround(...s)]}
   for(let it=0,mv=1;it<8&&mv;it++){mv=0;const[bx,bz]=best;// climb to the top of the hill: no higher ground within 4 blocks, so the spring really is "near the summit"
-   for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const x=bx+i,z=bz+j,d=Math.hypot(x-vx,z-vz);if(d<30||d>60||Math.abs(z-vz)<19&&Math.abs(x-vx)<33)continue;const y=qGround(x,z);if(y>best[2]&&y<H-6){best=[x,z,y];mv=1}}}
+   for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const x=bx+i,z=bz+j,d=Math.hypot(x-vx,z-vz);if(d<30||d>60||Math.abs(z-vz)<19&&Math.abs(x-vx)<33)continue;const y=qGround(x,z);if(y>best[2]&&y<H-6&&qFreeLand(x-1,z-1,x+1,z+2)){best=[x,z,y];mv=1}}}
   a.s=best;a.c=qArea(best,20);a.b=1;const[x,z,g]=best;
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let y=g+1;y<=g+3;y++)put(x+i,y,z+j,0);// clear the spot, then a stone ring with water in the middle
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){if(i||j){put(x+i,g,z+j,3);put(x+i,g+1,z+j,3)}else put(x,g,z,9)}
-  put(x,g+2,z+1,3);put(x,g+1,z+2,3)},// the rock the water comes from
+  put(x,g+2,z+1,3);put(x,g+1,z+2,3);// the rock the water comes from
+  qRemesh(x-1,z-1,x+1,z+2);qBB(x-1,z-1,x+1,z+2)},
  log:a=>a.st?'Отнеси кувшин родниковой воды 💧 дяде Вано ⭐':'Найди родник 💧 Иди туда, куда показал Вано',
  goal:a=>a.st?qWho('arshak'):{x:a.c[0]+.5,z:a.c[1]+.5,t:'💧 Родник где-то тут',r:20},
  want:a=>a.st?'arshak':null,
@@ -84,9 +85,10 @@ qDef({id:'roof',n:'Белла на крыше',who:'arsen',
   const[px,pz]=qPen(qV());if(a.st===1&&Math.hypot(b.x-px-.5,b.z-pz-.5)<5){a.st=2;b.fol=false;b.home=[px,pz];b.hr=3;snd(700,.1);say('🐐 Белла дома! Расскажи Арсену');qJournal()}},
  talk(a,vk,m){
   if(vk==='bella'&&m){
-   if(a.st===0){if(Math.hypot(m.x-p.x,m.z-p.z)>3.5||Math.abs(p.y-m.y)>2.2){qSay('🐐 Белла','Бе-е-е! 🐐 Я застряла на крыше! Построй лесенку из блоков и подойди ко мне поближе.',[['Построю!',qBack]]);return true}
+   const bd=qA('bday'),hint=bd&&bd.p[3][3]===0;// Nastya's birthday still needs Bella's hint
+   if(a.st===0){if(Math.hypot(m.x-p.x,m.z-p.z)>3.5||Math.abs(p.y-m.y)>2.2){if(hint)return false;qSay('🐐 Белла','Бе-е-е! 🐐 Я застряла на крыше! Построй лесенку из блоков и подойди ко мне поближе.',[['Построю!',qBack]]);return true}
     qSay('🐐 Белла','Бе-е! 🐐 Наконец-то! Я спрыгну вниз и пойду за тобой!',[['🐐 Пойдём домой!',()=>{a.st=1;m.fol=true;m.home=null;m.vy=6;snd(520,.1);setTimeout(()=>snd(390,.15),150);qJournal();qBack()}]]);return true}
-   if(a.st===1){qSay('🐐 Белла','Бе-е! 🐐 Я иду за тобой, веди меня в загон.',[['Пойдём!',qBack]]);return true}}
+   if(a.st===1){if(hint)return false;qSay('🐐 Белла','Бе-е! 🐐 Я иду за тобой, веди меня в загон.',[['Пойдём!',qBack]]);return true}}
   if(vk==='arsen'&&a.st===2){qWin(this,'Белла дома! Моя умница! Ты построила лесенку, как настоящий строитель 🧱 Держи подарок!',[[60,5],[eggId(2),1]]);return true}
   return false}});
 
@@ -94,14 +96,14 @@ qDef({id:'roof',n:'Белла на крыше',who:'arsen',
 function qKitTree(a){const[vx,vz]=qV();let best=null;
  const want=(r0,r1,slope,free)=>{for(let t=0;t<80&&!best;t++){const s=qSpot(vx,vz,r0,r1),g=qGround(s[0],s[1]);if(g<=SEA||g>H-16)continue;let ok=1;
   for(let dx=-2;dx<=2&&ok;dx++)for(let dz=-2;dz<=2&&ok;dz++){const y=qGround(s[0]+dx,s[1]+dz);if(y<=SEA||Math.abs(y-g)>slope)ok=0;else if(free)for(let k=1;k<=12;k++)if(get(s[0]+dx,g+k,s[1]+dz))ok=0}
-  if(ok)best=[s[0],s[1],g]}};
+  if(ok&&qFreeLand(s[0]-2,s[1]-2,s[0]+2,s[1]+2))best=[s[0],s[1],g]}};
  [[24,42,1,1],[18,60,1,1],[18,60,2,0],[60,90,2,0]].forEach(w=>{if(!best)want(...w)});// wider and looser, but never water
  if(!best){const g=qGround(vx+30,vz-30);best=[vx+30,vz-30,Math.max(g,SEA+1)]}
  const[x,z,g]=best;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let k=1;k<=12;k++)put(x+dx,g+k,z+dz,0);
  for(let k=1;k<=9;k++)put(x,g+k,z,7);// trunk 9 high
  for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(const k of[7,8])if(Math.abs(dx)+Math.abs(dz)<=3&&(dx||dz))put(x+dx,g+k,z+dz,6);
  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)if(dx||dz)put(x+dx,g+9,z+dz,6);// the crown; the kitten sits on the trunk top
- a.tr=best;a.b=1;a.k=[x,z,g+10]}
+ qRemesh(x-2,z-2,x+2,z+2);qBB(x-2,z-2,x+2,z+2);a.tr=best;a.b=1;a.k=[x,z,g+10]}
 qDef({id:'kitten',n:'Котёнок на дереве',who:'curly',
  ask:'Ой, беда! Мой котёнок Мурка 🐱 залез на самое высокое дерево и боится слезть! Построй из блоков лесенку или столб, залезь наверх и возьми его. Потом принеси мне! Только осторожно, не упади.',
  go:'Высокое дерево стоит за деревней — помощник покажет, а золотой столб будет виден издалека. Блоки для лесенки бери из сумки 🧱',
@@ -116,13 +118,13 @@ qDef({id:'kitten',n:'Котёнок на дереве',who:'curly',
 
 // ---- speed mail: 3 letters to 3 neighbours in 2 minutes. Out of time: the letters come back, you can take the quest again
 const QML=['arsen','bald','curly','arshak'];
-qDef({id:'mail',n:'Почта на скорость',who:'straight',
+qDef({id:'mail',n:'Почта на скорость',who:'straight',pri:1,// pri: timed, so its taps come before other quests'
  ask:'Давай играть в почтальонов! ✉ У меня три письма для трёх соседей. Отнеси их за 2 минуты ⏱ Если не успеешь, письма вернутся ко мне, и можно будет попробовать ещё раз. Согласна?',
  go:a=>'Вот письма для: '+a.r.map(k=>QN[k]).join(', ')+'. Время пошло! ⏱ Беги, толкай джойстик до самого края!',
  start(a){a.r=QML.slice().sort(()=>rnd()-.5).slice(0,3);a.g=[0,0,0];a.t=120},
  log:a=>a.st?'Все письма отнесены! Скажи Насте ⭐':`Письма ✉ ${a.g.filter(Boolean).length} из 3 · ⏱ ${qClock(a.t)} · ещё: `+a.r.filter((k,i)=>!a.g[i]).map(k=>QN[k]).join(', '),
  goal(a){if(a.st)return qWho('straight');let b=null,bd=1e9;a.r.forEach((k,i)=>{if(a.g[i])return;const w=qWho(k),d=w?Math.hypot(w.x-p.x,w.z-p.z):1e9;if(d<bd){bd=d;b=Object.assign({},w,{t:'✉ '+QN[k]+' · ⏱ '+qClock(a.t)})}});return b},
- want:a=>a.st?'straight':null,
+ want:a=>a.st?'straight':a.r.filter((k,i)=>!a.g[i]),
  tick(a,dt){if(a.st)return;const n=Math.ceil(a.t);a.t-=dt;
   if(a.t<=0){delete QS.a.mail;qTrFix();snd(200,.3);say('⏰ Время вышло! Письма вернулись к Насте. Подойди к ней — попробуем ещё раз!');qJournal();return}
   if(Math.ceil(a.t)!==n&&(n===31||n===11)){snd(500,.12);say('⏱ Осталось '+(n-1)+' секунд!')}},
@@ -138,10 +140,10 @@ const QFN=7;
 function qFFNew(a,k){const an=rnd()*6.28,r=rnd()*9,x=a.m[0]+.5+Math.cos(an)*r,z=a.m[1]+.5+Math.sin(an)*r,y=Math.max(qGround(Math.floor(x),Math.floor(z)),SEA)+1.6;if(Math.hypot(x-p.x,z-p.z)<3.5)return;/* never pops up right on you (it would be caught at once) */const o=qObj('firefly'+k,[Math.floor(x),Math.floor(z),y],'firefly');
  if(o)o.ff={x,y,z,tx:x,ty:y,tz:z,t:rnd()*6,nt:0}}
 qDef({id:'firefly',n:'Светлячки',who:'curly',
- ask:'Ночью на лугу летают светлячки ✨ Они светятся, как маленькие фонарики! Поймай 5 штук в банку и принеси мне. Только ночью, днём они спят. Если сейчас день — поспи в кровати, и ночь настанет скорее 🛏',
+ ask:()=>'Ночью на лугу летают светлячки ✨ Они светятся, как маленькие фонарики! Поймай 5 штук в банку и принеси мне. Только ночью, днём они спят. '+qNightTip(),
  go:'Светлячки живут на лугу недалеко от деревни. Ночью они светятся — просто касайся их, они ловятся! Они немножко пугливые ✨',
  start(a){a.m=qSpot(...qV(),22,36);a.n=0},
- log:a=>a.st?'Отнеси банку светлячков ✨ Алисе ⭐':isNight()?`Поймай светлячков ✨ ${a.n} из 5 · просто коснись их`:'Светлячки прилетят ночью 🌙 Поспи в кровати — и ночь настанет скорее',
+ log:a=>a.st?'Отнеси банку светлячков ✨ Алисе ⭐':isNight()?`Поймай светлячков ✨ ${a.n} из 5 · просто коснись их`:'Светлячки прилетят ночью 🌙 '+qNightTip(),
  goal:a=>a.st?qWho('curly'):{x:a.m[0]+.5,z:a.m[1]+.5,t:isNight()?'✨ Луг светлячков':'✨ Луг светлячков (ночью)',r:14},
  want:a=>a.st?'curly':null,
  tick(a,dt){if(a.st||!isNight()){qObjDel('firefly');return}
@@ -193,7 +195,8 @@ const qCel=()=>[qV()[0]-23,qV()[1]-8,qVH()];// west x, north z, ground height of
 function qCellar(){const[x0,z0,h]=qCel();
  for(let x=x0-1;x<=x0+6;x++)for(let z=z0-1;z<=z0+5;z++)for(let y=h-4;y<=h-1;y++){const inside=x>=x0&&x<=x0+5&&z>=z0&&z<=z0+4&&y>=h-3;if(inside)put(x,y,z,0);else if(!get(x,y,z))put(x,y,z,3)}// room inside, solid walls around
  for(let x=x0+1;x<=x0+5;x++)for(let z=z0;z<=z0+4;z++)if(!get(x,h,z))put(x,h,z,3);// a solid ceiling
- for(let z=z0;z<=z0+2;z++){put(x0,h,z,0);put(x0,h+1,z,0);put(x0,h-1-(z-z0),z,3)}}// the stair: 3 steps down along the west wall, a hole in the garden
+ for(let z=z0;z<=z0+2;z++){put(x0,h,z,0);put(x0,h+1,z,0);put(x0,h-1-(z-z0),z,3)}// the stair: 3 steps down along the west wall, a hole in the garden
+ qRemesh(x0-1,z0-1,x0+6,z0+5);qBB(x0-1,z0-1,x0+6,z0+5)}
 function qSpiderLabel(m){const c=document.createElement('canvas');c.width=256;c.height=40;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,256,40);x.fillStyle='#ffd0d0';x.font='bold 26px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🕷 Большой паук',128,21);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(1.6/m.sc,.25/m.sc,1);s.position.set(0,(m.hh+.8)/m.sc,0);m.g.add(s)}
 qDef({id:'spider',n:'Паук в подвале',who:'arshak',
@@ -204,7 +207,7 @@ qDef({id:'spider',n:'Паук в подвале',who:'arshak',
  goal(a){if(a.st)return qWho('arshak');const[x,z]=qCel();return{x:x+.5,z:z+.5,t:'🕷 Подвал дяди Вано'}},
  want:a=>a.st?'arshak':null,
  slow(a){if(a.st)return;const[x0,z0,h]=qCel();let m=qMob('bigspider');
-  if(!m){if(qDist(x0,z0)<50&&get(x0+3,h-4,z0+2)){spawnMob(8,x0+3.5,h-2.9,z0+2.5,'bigspider');m=mobs[mobs.length-1];m.sc=1.7;m.g.scale.set(1.7,1.7,1.7);m.r*=1.7;m.hh*=1.7;m.hp=a.hp||30;m.home=[x0+3.5,z0+2.5];m.hr=2;qSpiderLabel(m)}return}
+  if(!m){if(qDist(x0,z0)<50&&get(x0+3,h-4,z0+2)){spawnMob(8,x0+3.5,h-2.9,z0+2.5,'bigspider');m=mobs[mobs.length-1];m.sc=1.7;m.g.scale.set(1.7,1.7,1.7);m.r*=1.7;m.hh*=1.7;m.hp=a.hp>0?a.hp:30;m.home=[x0+3.5,z0+2.5];m.hr=2;qSpiderLabel(m)}return}
   a.hp=m.hp},
  tick(a){if(a.st)return;const m=qMob('bigspider');if(!m)return;const[x0,z0,h]=qCel();// it never leaves the cellar (and keeps off the stair)
   m.x=Math.min(Math.max(m.x,x0+1+m.r),x0+6-m.r);m.z=Math.min(Math.max(m.z,z0+m.r),z0+5-m.r);if(m.y>h-1.5||m.y<h-4){m.y=h-2.9;m.vy=0}},
@@ -228,12 +231,13 @@ function qWaterFind(){const[vx,vz]=qV(),C=[];
 function qWaterDig(){const[vx,vz]=qV();let best=null;
  for(let t=0;t<60;t++){const[cx,cz]=qSpot(vx,vz,26,46);let lo=99,hi=0,bad=0;
   for(let x=cx-3;x<=cx+3;x++)for(let z=cz-7;z<=cz+6;z++){const y=qGround(x,z);if(y<=SEA)bad+=9;else{lo=Math.min(lo,y);hi=Math.max(hi,y);for(let k=1;k<=3;k++)if(get(x,y+k,z))bad++}}
-  const sc=hi-lo+bad+(qInVill(cx-3,cz-7,cx+3,cz+6)?99:0);if(!best||sc<best[0])best=[sc,cx,cz];if(sc<=1)break}
+  const sc=hi-lo+bad+(qInVill(cx-3,cz-7,cx+3,cz+6)?99:0);if(best&&sc>=best[0]||!qFreeLand(cx-3,cz-7,cx+3,cz+6))continue;best=[sc,cx,cz];if(sc<=1)break}
+ if(!best)best=[0,...qSpot(vx,vz,26,46)];// (everything around is built over: any spot)
  const[,cx,cz]=best,L=qGround(cx,cz);
  for(let x=cx-3;x<=cx+3;x++)for(let z=cz-7;z<=cz+6;z++){const ch=Math.abs(x-cx)<=1,bank=Math.abs(x-cx)===2;if(!(ch||bank)||z<cz-6||z>cz+5)continue;
   const top=qGround(x,z);for(let y=L+1;y<=Math.max(top,L+4);y++)put(x,y,z,0);// clear the space above
   if(ch){put(x,L-2,z,2);put(x,L-1,z,9);put(x,L,z,9)}else{for(let y=Math.max(top,0)+1;y<L;y++)put(x,y,z,2);put(x,L,z,1)}}// water 2 deep; banks are grass at the same height
- return[cx-2,cx+2,cz,L]}
+ qRemesh(cx-3,cz-7,cx+3,cz+6);qBB(cx-3,cz-7,cx+3,cz+6);return[cx-2,cx+2,cz,L]}
 // does a box (+1 margin) touch the village rectangle (yards, houses, street)?
 const qInVill=(x0,z0,x1,z1)=>{const[vx,vz]=qV();return x1+1>vx-33&&x0-1<vx+33&&z1+1>vz-19&&z0-1<vz+19};
 function qBridgeScan(a){const[xl,xr,z]=a.w,seen=new Map(),q=[];let mx=xl;for(let k=-2;k<=2;k++){const s=qStand(xl,z+k,a.fa[2]);if(s>=0){q.push([xl,z+k,s]);seen.set(xl+','+(z+k),1)}}if(!q.length)return;// start from any standable bank cell near the flag
@@ -263,10 +267,11 @@ qDef({id:'shed',n:'Домик для Беллы',who:'arsen',
  go:'Домик — внутри четырёх флажков 🚩 Он 5 на 5 блоков. Стены в 2 блока высотой, дверь — одна дырка в стене, и крыша сверху. Блоки бери из сумки 🧱',
  start(a){const[px,pz]=qPen(qV());let best=null;
   for(let t=0;t<60;t++){const[x,z]=qSpot(px,pz,12,34);let lo=99,hi=0,bad=0;for(let i=0;i<5;i++)for(let j=0;j<5;j++){const y=qGround(x+i,z+j);if(y<=SEA)bad+=9;else{lo=Math.min(lo,y);hi=Math.max(hi,y)}}
-   const sc=hi-lo+bad+(qInVill(x,z,x+4,z+4)?99:0);if(!best||sc<best[0])best=[sc,x,z];if(sc===0)break}
+   const sc=hi-lo+bad+(qInVill(x,z,x+4,z+4)?99:0);if(best&&sc>=best[0]||!qFreeLand(x,z,x+4,z+4))continue;best=[sc,x,z];if(sc===0)break}
+  if(!best)best=[0,...qSpot(px,pz,12,34)];// (everything around is built over: any spot)
   const[,x,z]=best,g=qGround(x+2,z+2);// level the plot once: clear it, fill holes, grass on top
   for(let i=0;i<5;i++)for(let j=0;j<5;j++){const t=qGround(x+i,z+j);for(let y=g+1;y<=Math.max(t,g+6);y++)put(x+i,y,z+j,0);for(let y=Math.max(t,0)+1;y<g;y++)put(x+i,y,z+j,2);put(x+i,g,z+j,1)}
-  a.p=[x,z,g];a.b=1;a.n=[0,0]},
+  qRemesh(x,z,x+4,z+4);qBB(x,z,x+4,z+4);a.p=[x,z,g];a.b=1;a.n=[0,0]},
  log:a=>a.st?'Белла в домике! Расскажи Арсену ⭐':`Построй домик для Беллы 🏠 внутри 4 флажков: стены ${a.n[0]} из 16, крыша ${a.n[1]} из 25 (в стене оставь дырку-дверь)`,
  goal:a=>a.st?qWho('arsen'):{x:a.p[0]+2.5,z:a.p[1]+2.5,t:'🏠 Место для домика Беллы'},
  want:a=>a.st?'arsen':null,
@@ -280,8 +285,9 @@ qDef({id:'shed',n:'Домик для Беллы',who:'arsen',
 const QHEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'],QHN=27,qRC={},
  qRed=t=>t>0&&(qRC[t]===undefined?qRC[t]=/^Красн/.test(nameOf(t)):qRC[t]);
 const qHeartPic=()=>QHEART.map(r=>[...r].map(c=>c==='X'?'🟥':'⬜').join('')).join('\n');
+// the heart may stand anywhere between the flags, from the ground up to the top of the gable
 function qHeartCount(){const[vx,vz]=qV(),h=qVH(),hx=vx-7,zw=vz+12;let best=0;
- for(const z of[zw+1,zw])for(let ox=0;ox<=2;ox++)for(let oy=1;oy<=2;oy++){let n=0;QHEART.forEach((row,r)=>{for(let c=0;c<7;c++)if(row[c]==='X'&&qRed(get(hx+ox+c,h+oy+5-r,z)))n++});best=Math.max(best,n)}return best}
+ for(const z of[zw+1,zw])for(let ox=-2;ox<=4;ox++)for(let oy=1;oy<=7;oy++){let n=0;QHEART.forEach((row,r)=>{for(let c=0;c<7;c++)if(row[c]==='X'&&qRed(get(hx+ox+c,h+oy+5-r,z)))n++});best=Math.max(best,n)}return best}
 qDef({id:'heart',n:'Картина',who:'straight',
  ask:'Хочу картину на стене 🖼 Сложи сердечко из красных блоков ❤ Вот такое:\n'+qHeartPic()+'\nСтена — задняя, во дворе двухэтажного дома с зелёной крышей. Красные блоки я дам. Сложишь?',
  go:'Вот сердечко ❤ (красные клетки — красные блоки):\n'+qHeartPic()+'\nСтавь блоки прямо у стены, во дворе дома с зелёной крышей. Между флажками 🚩 Можно в любом месте стены.',
@@ -320,13 +326,13 @@ function qMazeGen(){const G=Array.from({length:QMZ},()=>Array(QMZ).fill(1)),seen
 function qMazeBuild(a){const[vx,vz]=qV();let best=null;
  for(let t=0;t<240;t++){const[cx,cz]=qSpot(vx,vz,t<120?40:62,t<120?62:90),x=cx-15,z=cz-15;let lo=99,hi=0,bad=0;
   for(let i=0;i<QMZ;i+=3)for(let j=0;j<QMZ+1;j+=3){const y=qGround(x+i,z+j);if(y<=SEA)bad+=9;else{lo=Math.min(lo,y);hi=Math.max(hi,y)}}
-  if(qInVill(x-1,z-1,x+QMZ,z+QMZ+1))continue;const sc=hi-lo+bad;if(!best||sc<best[0])best=[sc,x,z];if(sc<=2)break}
+  if(qInVill(x-1,z-1,x+QMZ,z+QMZ+1))continue;const sc=hi-lo+bad;if(best&&sc>=best[0]||!qFreeLand(x,z,x+QMZ-1,z+QMZ))continue;best=[sc,x,z];if(sc<=2)break}
  const[,x0,z0]=best||[0,vx+36,vz-15],g=Math.max(qGround(x0+15,z0+15),SEA+1),{G,ci,ce}=qMazeGen();// level the plot once (and the row in front of the entrance): clear it, fill holes, grass on top
  for(let i=0;i<QMZ;i++)for(let j=0;j<QMZ+1;j++){const x=x0+i,z=z0+j,t=qGround(x,z),top=qTop(x,z);for(let y=g+1;y<=Math.max(top,g+5);y++)put(x,y,z,0);for(let y=Math.max(t,0)+1;y<g;y++)put(x,y,z,2);put(x,g,z,1)}
  for(let j=0;j<QMZ;j++)for(let i=0;i<QMZ;i++)if(G[j][i])for(let y=g+1;y<=g+3;y++)put(x0+i,y,z0+j,i%2||j%2?6:7);// leaves, with log posts at the crossings
- a.o=[x0,z0,g];a.m=G.map(r=>r.join(''));a.en=[x0+2*ci+1,z0+QMZ];a.gm=[x0+2*ce+1,z0+1];a.b=1}
+ qRemesh(x0,z0,x0+QMZ-1,z0+QMZ);qBB(x0,z0,x0+QMZ-1,z0+QMZ);a.o=[x0,z0,g];a.m=G.map(r=>r.join(''));a.en=[x0+2*ci+1,z0+QMZ];a.gm=[x0+2*ce+1,z0+1];a.b=1}
 // the walls were broken (or filled in by a gap): put them back
-function qMazeFix(a){const[x0,z0,g]=a.o;let n=0;for(let j=0;j<QMZ;j++)for(let i=0;i<QMZ;i++)if(a.m[j][i]==='1')for(let y=g+1;y<=g+3;y++){const t=i%2||j%2?6:7;if(get(x0+i,y,z0+j)!==t){put(x0+i,y,z0+j,t);n++}}return n}
+function qMazeFix(a){const[x0,z0,g]=a.o;let n=0;for(let j=0;j<QMZ;j++)for(let i=0;i<QMZ;i++)if(a.m[j][i]==='1')for(let y=g+1;y<=g+3;y++){const t=i%2||j%2?6:7;if(get(x0+i,y,z0+j)!==t){put(x0+i,y,z0+j,t);n++}}if(n)qRemesh(x0,z0,x0+QMZ-1,z0+QMZ-1);return n}
 function qMazeBack(a,txt){p.x=a.en[0]+.5;p.z=a.en[1]+.5;p.y=qGround(a.en[0],a.en[1])+1.2;p.vy=0;fly=false;document.body.classList.remove('fly');snd(200,.3);say(txt)}
 qDef({id:'maze',n:'Лабиринт',who:'curly',
  ask:'В лесу за деревней выросла ёлочная ловушка 🌲 Лабиринт из ёлок! Он очень большой, а стены выше тебя. Зайди с одной стороны и найди выход с другой. Только по-честному: не летай и не ломай ёлки! В конце тебя ждёт подарок 🎁 Попробуешь?',
@@ -361,21 +367,23 @@ function qCaveGen(cx,cz,g,d0){const used=new Map(),main=[],cells=[];let x=cx,z=c
  return{main,cells,br}}
 function qCaveBuild(a){const[vx,vz]=qV();let best=null;
  for(const lo of[SEA+4,SEA+1,0])for(let t=0;t<30&&!(best&&best.main.length>=26&&best.br.length>=2);t++){const[cx,cz]=qSpot(vx,vz,26,55),g=qGround(cx,cz);if(g<=lo||g>H-6)continue;
-  for(let d=0;d<4;d++){const r=qCaveGen(cx,cz,g,d);if(!best||r.main.length>best.main.length||r.main.length===best.main.length&&r.br.length>best.br.length||r.main.length===best.main.length&&r.br.length===best.br.length&&g>best.g){r.g=g;best=r}}}
+  for(let d=0;d<4;d++){const r=qCaveGen(cx,cz,g,d);if((!best||r.main.length>best.main.length||r.main.length===best.main.length&&r.br.length>best.br.length||r.main.length===best.main.length&&r.br.length===best.br.length&&g>best.g)&&r.cells.every(([x,z])=>!qOverBB(x,z,x,z)&&!qTouched(x,z,x,z))){r.g=g;best=r}}}
+ if(!best)return'Ой, я сегодня не нашёл тот холм с пещерой 🤔 Приходи ко мне попозже — поищу ещё раз!';// (start() gives text: the quest is not taken)
  const{main,cells,br}=best,key=new Set(cells.map(c=>c[0]+','+c[1]));
  // carve air F..F+2 (the first steps are open to the sky), then wall the tunnel in so water or lava cannot flow in
  const air=new Set();cells.forEach(([x,z,F,open])=>{const top=open?Math.max(F+2,qTop(x,z)):F+2;for(let y=F;y<=top;y++){put(x,y,z,0);air.add(x+','+y+','+z)}});
  air.forEach(k=>{const[x,y,z]=k.split(',').map(Number);for(const[dx,dy,dz]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const nx=x+dx,ny=y+dy,nz=z+dz,t=get(nx,ny,nz);
   if(!air.has(nx+','+ny+','+nz)&&ny<=qGround(nx,nz)&&ny>0&&(!t||t===9||t===XB.lava))put(nx,ny,nz,3)}});
- const e=main[main.length-1];a.e=[main[0][0],main[0][1],best.g];a.d=[e[0],e[1],e[2]];a.t=main.length;a.br=br;a.pa=main.map(m=>[m[0],m[1],m[2]]);a.c=qArea([e[0],e[1]],14);a.b=1}
+ const e=main[main.length-1];a.e=[main[0][0],main[0][1],best.g];a.d=[e[0],e[1],e[2]];a.t=main.length;a.br=br;a.pa=main.map(m=>[m[0],m[1],m[2]]);a.c=qArea([e[0],e[1]],14);a.b=1;
+ let X0=1e9,Z0=1e9,X1=-1e9,Z1=-1e9;cells.forEach(([x,z])=>{X0=Math.min(X0,x);Z0=Math.min(Z0,z);X1=Math.max(X1,x);Z1=Math.max(Z1,z)});qRemesh(X0-1,Z0-1,X1+1,Z1+1);qBB(X0-1,Z0-1,X1+1,Z1+1)}
 qDef({id:'cave',n:'Пещера под холмом',who:'bald',
  ask:'Внученька, у меня мечта: найти настоящий алмаз 💎 Говорят, под одним холмом есть тёмная пещера. Там глубоко, длинно и темно, и есть тупики. Возьми с собой факелы 🔥 (я не дам, у меня нет!) и принеси алмаз. Пойдёшь?',
  go:'Вход в пещеру — в холме за деревней. Помощник покажет. Там темно: возьми факелы 🔥 и ставь их на стены, чтобы не заблудиться. Алмаз лежит в самом конце. Не заходи в тупики!',
- start:qCaveBuild,
+ start:qCaveBuild,ok:a=>Array.isArray(a.d)&&Array.isArray(a.e)&&Array.isArray(a.c),// (a broken save of it is dropped)
  log:a=>a.st?'Алмаз у тебя! Отнеси его дедушке Аршаку ⭐':'Найди в тёмной пещере под холмом алмаз 💎 Возьми факелы 🔥! Вход — в холме за деревней',
  goal(a){if(a.st)return qWho('bald');if(qDist(a.e[0],a.e[1])<14||p.y<qGround(Math.floor(p.x),Math.floor(p.z))-1)return{x:a.c[0]+.5,z:a.c[1]+.5,t:'💎 Алмаз где-то в пещере',r:16,in:'💎 Ищи алмаз в глубине пещеры!'};return{x:a.e[0]+.5,z:a.e[1]+.5,t:'⛰ Вход в пещеру'}},
  want:a=>a.st?'bald':null,
- tick(a){if(a.st){qObjDel('cave');return}if(qDist(a.d[0],a.d[1])<40)qPickOne('cave0',a.d,'gem',()=>{a.st=1;qJingle();say('💎 Алмаз! Неси его дедушке Аршаку');qJournal()})},
+ tick(a){if(a.st){qObjDel('cave');return}if(!a.d)return;if(qDist(a.d[0],a.d[1])<40)qPickOne('cave0',a.d,'gem',()=>{a.st=1;qJingle();say('💎 Алмаз! Неси его дедушке Аршаку');qJournal()})},
  talk(a,vk){if(vk!=='bald'||!a.st)return false;qWin(this,'Настоящий алмаз! 💎 Ты нашла его в темноте! Ты самая смелая в Манглиси! Держи подарок.',[[60,10],[17,2]]);return true}});
 
 // ---- 9: the treasure of Manglisi (arshak). 4 riddles lead to 4 places in the village, each with a note; the last note says where to dig (outside the village)
@@ -418,7 +426,7 @@ function qKingField(){const[vx,vz]=qV();let best=null;
 function qCrown(m){[[0,0,.26],[0,0,-.26],[.26,0,0],[-.26,0,0]].forEach(([x,y,z])=>qBox(m.g,x?.06:.52,.14,z?.06:.52,'#f0c020',x,m.hh+.05,z));[[.24,.24],[-.24,.24],[.24,-.24],[-.24,-.24],[0,0]].forEach(([x,z])=>qBox(m.g,.08,.2,.08,'#ffd84a',x,m.hh+.2,z))}
 function qKingDraw(m){const x=m.kl.c.getContext('2d'),f=Math.max(0,Math.min(1,m.hp/KH));x.clearRect(0,0,256,64);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,256,64);x.fillStyle='#ffe080';x.font='bold 24px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('👑 Король монстров',128,19);
  x.fillStyle='#401010';x.fillRect(12,38,232,16);x.fillStyle=f>.5?'#40c040':f>.25?'#e0b020':'#e03030';x.fillRect(12,38,232*f,16);m.kl.t.needsUpdate=true;m.klh=m.hp}
-function qKingSpawn(a){const[x,z]=a.f,y=qGround(x,z);if(y<=0)return;spawnMob(7,x+.5,y+1.1,z+.5,'king');const m=mobs[mobs.length-1];qCrown(m);m.sc=2.2;m.g.scale.set(2.2,2.2,2.2);m.r*=2.2;m.hh*=2.2;m.hp=a.hp||KH;m.home=[x+.5,z+.5];m.hr=14;
+function qKingSpawn(a){const[x,z]=a.f,y=qGround(x,z);if(y<=0)return;spawnMob(7,x+.5,y+1.1,z+.5,'king');const m=mobs[mobs.length-1];qCrown(m);m.sc=2.2;m.g.scale.set(2.2,2.2,2.2);m.r*=2.2;m.hh*=2.2;m.hp=a.hp>0?a.hp:KH;m.home=[x+.5,z+.5];m.hr=14;
  const c=document.createElement('canvas');c.width=256;c.height=64;const t=new THREE.CanvasTexture(c),s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(2.6/m.sc,.65/m.sc,1);s.position.set(0,(m.hh+.9)/m.sc,0);m.g.add(s);m.kl={c,t};qKingDraw(m);
  a.wn=0;a.wt=0;snd(90,.4);setTimeout(()=>snd(70,.4),300);say('👑 Король монстров вышел на поле! Бей его мечом 🗡')}
 function qKingWave(a){const m=qMob('king');if(!m)return;a.wn++;a.wt=9;const n=2+Math.floor(rnd()*2);
@@ -427,11 +435,11 @@ function qKingWave(a){const m=qMob('king');if(!m)return;a.wn++;a.wt=9;const n=2+
 function qKingGone(a,txt){for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];if(m.vk==='king'||m.vk==='kingm'){burst(Math.floor(m.x),Math.floor(m.y),Math.floor(m.z),3);scene.remove(m.g);mobs.splice(i,1)}}a.hp=0;a.wn=0;if(txt){snd(200,.3);say(txt)}}
 qDef({id:'king',n:'Король монстров',who:'bald',
  ask:'Внучка, у меня страшная новость! 😟 По ночам на поле за деревней появляется Король монстров 👑 Он огромный, в короне, и ему помогают другие монстры. Только ты можешь его победить! Возьми меч и приходи на поле ночью. Не бойся: если упадёшь, Король уйдёт, и можно попробовать ещё раз. Согласна?',
- go:'Поле Короля отмечено флажками 🚩 Он приходит только ночью 🌙 Если сейчас день — поспи в кровати, и ночь настанет скорее. Бей Короля мечом много раз, а помощников побей тоже!',
+ go:()=>'Поле Короля отмечено флажками 🚩 Он приходит только ночью 🌙 '+qNightTip()+' Бей Короля мечом много раз, а помощников побей тоже!',
  cant:()=>!WS.mon?'В этом мире монстры выключены — Король не придёт 😊 Включи монстров в «🌍 Настройки мира», если хочешь с ним сразиться.':!qAllDone(['king','fest'])?'Король монстров — самое трудное дело. Сначала сделай все остальные задания в Манглиси 📜 Загляни в журнал!':'',
  start(a){a.f=qKingField();a.hp=0;a.wn=0;a.wt=0},
  log(a){if(a.st)return'Король монстров побеждён! Расскажи дедушке Аршаку ⭐';const m=qMob('king');if(m)return`Победи «👑 Короля монстров» 🗡 ❤ ${Math.max(0,Math.ceil(m.hp))} из ${KH} · помощников тоже бей!`;
-  return isNight()?'Иди на поле Короля 👑 за деревней: там флажки 🚩':'Король придёт ночью 🌙 Поспи в кровати — и ночь настанет скорее. Жди на поле у флажков 🚩'},
+  return isNight()?'Иди на поле Короля 👑 за деревней: там флажки 🚩':'Король придёт ночью 🌙 '+qNightTip()+' Жди на поле у флажков 🚩'},
  goal:a=>a.st?qWho('bald'):{x:a.f[0]+.5,z:a.f[1]+.5,t:'👑 Поле Короля монстров'},
  want:a=>a.st?'bald':null,
  tick(a,dt){if(a.st){qObjDel('king');return}[[-6,-6],[6,-6],[-6,6],[6,6]].forEach(([i,j],k)=>qObj('king'+k,[a.f[0]+i,a.f[1]+j],'flag'));
@@ -448,7 +456,7 @@ qDef({id:'king',n:'Король монстров',who:'bald',
 
 // ---- 10: the festival: all the villagers gather in the middle of the street, fireworks fly for 15 seconds, everyone says thanks. Then you are an honorary citizen (QS.d has 'fest': the journal shows the title)
 const QFWC=['#ff4040','#ffd030','#40e060','#40b0ff','#d060ff','#ff90d0','#ffffff'],QFT={},QFV=['arsen','bald','curly','arshak','straight'],
- QFS={arsen:'Спасибо, что вернула Беллу и построила ей домик! 🐐',bald:'Спасибо за ключ, очки и алмаз! А Короля монстров ты вообще победила! 👑',curly:'Спасибо за котёнка, кур и цветы! 🌸',arshak:'Спасибо за паука, мост и клад! 🕷🌉💰',straight:'Ты наша лучшая подружка! 💕'};
+ QFS0='Спасибо за ключ, очки и алмаз! Ты самая смелая внучка! 💎',QFS={arsen:'Спасибо, что вернула Беллу и построила ей домик! 🐐',bald:'Спасибо за ключ, очки и алмаз! А Короля монстров ты вообще победила! 👑',curly:'Спасибо за котёнка, кур и цветы! 🌸',arshak:'Спасибо за паука, мост и клад! 🕷🌉💰',straight:'Ты наша лучшая подружка! 💕'};
 function qFwTex(c){if(!QFT[c]){const k=document.createElement('canvas');k.width=k.height=32;const x=k.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,15);g.addColorStop(0,'#fff');g.addColorStop(.3,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,32,32);QFT[c]=new THREE.CanvasTexture(k)}return QFT[c]}
 function qFwGroup(){let o=QOB.festfw;if(!o){const g=new THREE.Group();scene.add(g);o=QOB.festfw={g,key:'',b:0,spin:0,t:0,P:[]}}return o}// (QOB: removed with the quest, and when a world loads)
 function qFwAdd(o,x,y,z,vx,vy,vz,life,col,size,rocket){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:qFwTex(col),transparent:true,depthWrite:false}));s.position.set(x,y,z);s.scale.set(size,size,1);o.g.add(s);o.P.push({s,vx,vy,vz,l:life,L:life,size,rocket})}
@@ -468,6 +476,6 @@ qDef({id:'fest',n:'Праздник',who:'straight',
  tick(a,dt){if(!a.st){if(qDist(qV()[0]+.5,qV()[1]+.5)<7){a.st=1;a.t=0;a.ln=0;qFestGather(a);qJingle();say('🎉 Праздник начинается!');qJournal()}return}
   a.t+=dt;a.fl=(a.fl||0)-dt;const o=qFwGroup(),[vx,vz]=qV(),h=qVH();qFwFly(o,dt);qFestGather(a);
   if(a.t<12.5&&a.fl<=0){a.fl=.6+rnd()*.5;const x=vx-10+rnd()*20,z=vz-6+rnd()*12;qFwAdd(o,x,h+1,z,0,0,0,0,'#ffe080',.5,0);const q=o.P[o.P.length-1];q.vy=13+rnd()*3;q.vx=(rnd()-.5)*2;q.vz=(rnd()-.5)*2;q.l=1+rnd()*.3;q.rocket=true;snd(500,.1);setTimeout(()=>snd(700,.1),80);setTimeout(()=>snd(900,.1),160)}
-  if(a.ln<QFV.length&&a.t>=1+a.ln*2.4){const k=QFV[a.ln++],m=qMob(k);if(m)m.vy=6;say(QN[k]+': '+QFS[k])}
+  if(a.ln<QFV.length&&a.t>=1+a.ln*2.4){const k=QFV[a.ln++],m=qMob(k);if(m)m.vy=6;say(QN[k]+': '+(k==='bald'&&!qD('king')?QFS0:QFS[k]))}// (no King in a world without monsters)
   if(a.t>=15){qFestFree();qWin(this,'Праздник удался! 🎉 Все жители Манглиси говорят тебе спасибо. Теперь ты 🏅 Почётный житель Манглиси! Это звание будет в твоём журнале. Держи большой подарок!',[[60,20],[17,5],[eggId(10),1],[CAKE[0],3],[TOOL0+21,1]])}},
  talk(a,vk){if(vk!=='straight')return false;if(a.st)return false;qSay(QN.straight,'Праздник будет в середине улицы 🎆 Приходи туда — все жители уже собираются!',[['Иду!',qBack]]);return true}});

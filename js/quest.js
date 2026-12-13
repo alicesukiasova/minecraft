@@ -98,4 +98,4 @@ function qMap(mx,rot,C,dpr){qMap2(mx,rot,C,dpr);if(qGoat()||!QS&&!qMob('arsen'))
 // after a world is loaded or made: prints and journal for its quest
 
 function qLoad(q){QS=q&&typeof q.s==='number'&&Array.isArray(q.v)&&Array.isArray(q.g)?q:null;qTr=null;qObjClear();
- if(QS){if(!Array.isArray(QS.d))QS.d=[];if(!QS.a||typeof QS.a!=='object')QS.a={};for(const k in QS.a)if(!QD[k])delete QS.a[k];qTr=QS.tr||null;qTrFix()}qPrints();qJournal()}
+ if(QS){if(!Array.isArray(QS.d))QS.d=[];if(!QS.a||typeof QS.a!=='object')QS.a={};for(const k in QS.a)if(!QD[k]||!QS.a[k]||QD[k].ok&&!QD[k].ok(QS.a[k]))delete QS.a[k];if(QS.bb&&!Array.isArray(QS.bb))delete QS.bb;qTr=QS.tr||null;qTrFix()}qPrints();qJournal()}
