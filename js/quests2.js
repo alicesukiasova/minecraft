@@ -30,6 +30,8 @@ qDef({id:'spring',n:'Родник',who:'arshak',
   for(let t=0;t<80;t++){const an=rnd()*6.28,r=30+rnd()*30,x=Math.floor(vx+Math.cos(an)*r),z=Math.floor(vz+Math.sin(an)*r);if(Math.abs(z-vz)<19&&Math.abs(x-vx)<33)continue;
    const y=qGround(x,z);if(y>SEA+1&&y<H-6&&(!best||y>best[2]))best=[x,z,y]}
   if(!best){const s=qSpot(vx,vz,30,50);best=[s[0],s[1],qGround(...s)]}
+  for(let it=0,mv=1;it<8&&mv;it++){mv=0;const[bx,bz]=best;// climb to the top of the hill: no higher ground within 4 blocks, so the spring really is "near the summit"
+   for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const x=bx+i,z=bz+j,d=Math.hypot(x-vx,z-vz);if(d<30||d>60||Math.abs(z-vz)<19&&Math.abs(x-vx)<33)continue;const y=qGround(x,z);if(y>best[2]&&y<H-6){best=[x,z,y];mv=1}}}
   a.s=best;a.c=qArea(best,20);a.b=1;const[x,z,g]=best;
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let y=g+1;y<=g+3;y++)put(x+i,y,z+j,0);// clear the spot, then a stone ring with water in the middle
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){if(i||j){put(x+i,g,z+j,3);put(x+i,g+1,z+j,3)}else put(x,g,z,9)}
@@ -44,7 +46,7 @@ qDef({id:'spring',n:'Родник',who:'arshak',
 
 // the echo: stand on the highest hill near the village and shout
 function qPeak(){const[vx,vz]=qV();let b=null;const out=(x,z)=>Math.abs(z-vz)<22&&Math.abs(x-vx)<36||Math.hypot(x-vx,z-vz)>80,tryAt=(x,z)=>{if(out(x,z))return;const y=qGround(x,z);if(y>SEA&&(!b||y>b[2]))b=[x,z,y]};
- for(let x=vx-80;x<=vx+80;x+=6)for(let z=vz-80;z<=vz+80;z+=6)tryAt(x,z);
+ for(let x=vx-80;x<=vx+80;x+=2)for(let z=vz-80;z<=vz+80;z+=2)tryAt(x,z);// a fine grid, so a narrow higher hill is not missed
  if(b){const[cx,cz]=b;for(let x=cx-6;x<=cx+6;x++)for(let z=cz-6;z<=cz+6;z++)tryAt(x,z)}return b||[vx+40,vz-40,qGround(vx+40,vz-40)]}
 function qEcho(){say('⛰ Ты крикнула: «Э-ге-гей!»');snd(660,.25);setTimeout(()=>snd(880,.3),180);
  [[1300,'🔊 …э-ге-гей!',.6],[2500,'🔉 …э-ге-гей…',.35],[3700,'🔈 …гей…',.18]].forEach(([t,s,k])=>setTimeout(()=>{const o=VOL;VOL=o*k;snd(660,.25);setTimeout(()=>snd(880,.3),180);setTimeout(()=>VOL=o,600);say(s)},t));
@@ -133,7 +135,7 @@ qDef({id:'mail',n:'Почта на скорость',who:'straight',
 // ================= step 3: fireflies, a crow with a key, a spider in the cellar =================
 // ---- fireflies (Nino): at night glowing dots wander over a meadow and dodge a little. Touch 5 of them. By day they hide.
 const QFN=7;
-function qFFNew(a,k){const an=rnd()*6.28,r=rnd()*9,x=a.m[0]+.5+Math.cos(an)*r,z=a.m[1]+.5+Math.sin(an)*r,y=Math.max(qGround(Math.floor(x),Math.floor(z)),SEA)+1.6,o=qObj('firefly'+k,[Math.floor(x),Math.floor(z),y],'firefly');
+function qFFNew(a,k){const an=rnd()*6.28,r=rnd()*9,x=a.m[0]+.5+Math.cos(an)*r,z=a.m[1]+.5+Math.sin(an)*r,y=Math.max(qGround(Math.floor(x),Math.floor(z)),SEA)+1.6;if(Math.hypot(x-p.x,z-p.z)<3.5)return;/* never pops up right on you (it would be caught at once) */const o=qObj('firefly'+k,[Math.floor(x),Math.floor(z),y],'firefly');
  if(o)o.ff={x,y,z,tx:x,ty:y,tz:z,t:rnd()*6,nt:0}}
 qDef({id:'firefly',n:'Светлячки',who:'curly',
  ask:'Ночью на лугу летают светлячки ✨ Они светятся, как маленькие фонарики! Поймай 5 штук в банку и принеси мне. Только ночью, днём они спят. Если сейчас день — поспи в кровати, и ночь настанет скорее 🛏',

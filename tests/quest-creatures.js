@@ -70,9 +70,10 @@ await sleep(1200);
 const w1=await A.ev(`(()=>{const f=QOB[__fk].ff;return[f.x,f.z,Math.hypot(f.x-p.x,f.z-p.z)]})()`);
 ok(Math.hypot(w1[0]-w0[0],w1[1]-w0[1])>.5&&w1[2]>2.6,'a firefly moves away when you come close ('+Math.round(w1[2]*10)/10+' blocks)');
 // catch 5 by touching them
+// two fireflies can sit close together, so one touch may catch two and the count runs ahead: wait for "a firefly, or the count already there"
 for(let i=1;i<=5;i++){
- ok(await A.until(`Object.keys(QOB).some(k=>/^firefly\\d/.test(k))`,90000),'a firefly is there');
- await A.ev(`(()=>{const k=Object.keys(QOB).find(k=>/^firefly\\d/.test(k)),f=QOB[k].ff;p.x=f.x;p.z=f.z;p.y=f.y-.9;p.vy=0;return 1})()`);
+ ok(await A.until(`QS.a.firefly.n>=${i}||Object.keys(QOB).some(k=>/^firefly\\d/.test(k))`,90000),'a firefly is there (or already caught)');
+ await A.ev(`(()=>{const k=Object.keys(QOB).find(k=>/^firefly\\d/.test(k)),f=k&&QOB[k].ff;if(f){p.x=f.x;p.z=f.z;p.y=f.y-.9;p.vy=0}return 1})()`);
  ok(await A.until(`QS.a.firefly.n>=${i}`,10000),'caught '+i+' of 5');
 }
 ok(await A.ev(`QS.a.firefly.st===1&&!Object.keys(QOB).some(k=>k.startsWith('firefly'))`),'jar is full, the fireflies are gone: '+await log());

@@ -49,7 +49,7 @@ ok(/Аршак/.test(await A.ev(`qEl('qLogT').textContent`)),'journal: '+await A
 await tp(vv[0]-5,vv[1]-3);await tap('arshak');ok(await done('spring'),'spring done');await btn('Спасибо');
 // ---- echo
 t=await tap('arshak');ok(/горк/.test(t),'Arshak offers the echo');await btn('Согласна');await btn('Иду');
-const pk=await A.ev(`QS.a.echo.e`);const hi=await A.ev(`(()=>{const[vx,vz]=QS.v,e=QS.a.echo.e;let m=0;for(let x=vx-80;x<=vx+80;x+=10)for(let z=vz-80;z<=vz+80;z+=10)if(Math.abs(z-vz)>=22||Math.abs(x-vx)>=36){const y=qGround(x,z);if(y>m)m=y}return[e[2],m,Math.hypot(e[0]-vx,e[1]-vz)]})()`);
+const pk=await A.ev(`QS.a.echo.e`);const hi=await A.ev(`(()=>{const[vx,vz]=QS.v,e=QS.a.echo.e;let m=0;for(let x=vx-80;x<=vx+80;x+=10)for(let z=vz-80;z<=vz+80;z+=10)if((Math.abs(z-vz)>=22||Math.abs(x-vx)>=36)&&Math.hypot(x-vx,z-vz)<=80){const y=qGround(x,z);if(y>m)m=y}return[e[2],m,Math.hypot(e[0]-vx,e[1]-vz)]})()`);
 ok(hi[0]>=hi[1]&&hi[2]<=80,'echo peak y='+hi[0]+' is the highest ('+hi[1]+' on a coarse grid), '+Math.round(hi[2])+' blocks away');
 ok(await A.ev(`(()=>{const g=qGoal('echo');return !g.r&&g.x===QS.a.echo.e[0]+.5})()`),'goal = the peak itself (a place, no search area)');
 await tp(pk[0]+9,pk[1],pk[2]+1.2);await new Promise(r=>setTimeout(r,1500));ok(await A.ev(`!QS.a.echo.st`),'not on the peak: no echo');
