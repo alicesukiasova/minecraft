@@ -40,7 +40,8 @@ let t=await tap('arshak');ok(/мост/.test(t),'Arshak: '+t.slice(0,50));await 
 ok(await done('bridge')&&await A.until(`!QOB.bridge0`,5000),'bridge done, flags gone');
 // the dug channel works too (even if the stream above was natural)
 const D=await A.ev(`(()=>{const d=qWaterDig(),[xl,xr,z,L]=d;const a={w:[xl,xr,z],fa:[xl,z,L+1],pr:0};let w=0;for(let x=xl+1;x<xr;x++)for(let k=-5;k<=5;k++)if(get(x,L,z+k)===9&&get(x,L-1,z+k)===9&&get(x,L-2,z+k)>0&&get(x,L-2,z+k)!==9)w++;
- const before=qBridgeScan(a);const dist=Math.hypot(xl+2-QS.v[0],z-QS.v[1]);for(let x=xl+1;x<xr;x++)put(x,L,z,3);return{w,before,after:qBridgeScan(a),width:xr-xl-1,dist}})()`);
+ const before=qBridgeScan(a);const dist=Math.hypot(xl+2-QS.v[0],z-QS.v[1]);for(let x=xl+1;x<xr;x++)put(x,L,z,3);return{d,w,before,after:qBridgeScan(a),width:xr-xl-1,dist}})()`);
+ok(await A.ev(`(()=>{const[xl,xr,z]=${JSON.stringify(D.d)};return !qInVill(xl-1,z-7,xr+1,z+6)})()`),'dug channel footprint (with margin) is outside the village rectangle');
 ok(D.w===3*11&&!D.before&&D.after&&D.dist>20&&D.dist<60,'dug channel: 3 wide x 11 water columns, 2 deep, '+Math.round(D.dist)+' from the village, impassable until bridged: '+JSON.stringify(D));
 
 // ---- 35: the shed
@@ -49,6 +50,7 @@ ok(await A.until(`!!qMob('arsen')&&!!qMob('bella')`,90000),'Arsen and Bella are 
 ok(await A.ev(`qNext('arsen').id==='shed'`),'after the roof, Arsen offers the shed');
 await take('arsen','домик');
 const P=await A.ev(`QS.a.shed.p`),[sx,sz,sg]=P;
+ok(await A.ev(`!qInVill(${sx},${sz},${sx}+4,${sz}+4)`),'whole 5x5 plot (with margin) is outside the village rectangle');
 ok(await A.ev(`(()=>{let ok=1;for(let i=0;i<5;i++)for(let j=0;j<5;j++){if(get(${sx}+i,${sg},${sz}+j)!==1)ok=0;for(let y=${sg}+1;y<=${sg}+5;y++)if(get(${sx}+i,y,${sz}+j))ok=0}return ok&&Math.hypot(${sx}-(QS.v[0]+21),${sz}-(QS.v[1]-4))<40&&(Math.abs(${sz}-QS.v[1])>=19||Math.abs(${sx}-QS.v[0])>=33)})()`),'plot '+JSON.stringify(P)+' is flat grass, empty above, near the pen and off the street');
 await tp(sx+2,sz-3);
 ok(await A.until(`[0,1,2,3].every(k=>!!QOB['shed'+k])`,20000),'4 corner flags');

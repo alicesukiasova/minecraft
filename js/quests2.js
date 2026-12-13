@@ -226,13 +226,15 @@ function qWaterFind(){const[vx,vz]=qV(),C=[];
 function qWaterDig(){const[vx,vz]=qV();let best=null;
  for(let t=0;t<60;t++){const[cx,cz]=qSpot(vx,vz,26,46);let lo=99,hi=0,bad=0;
   for(let x=cx-3;x<=cx+3;x++)for(let z=cz-7;z<=cz+6;z++){const y=qGround(x,z);if(y<=SEA)bad+=9;else{lo=Math.min(lo,y);hi=Math.max(hi,y);for(let k=1;k<=3;k++)if(get(x,y+k,z))bad++}}
-  const sc=hi-lo+bad;if(!best||sc<best[0])best=[sc,cx,cz];if(sc<=1)break}
+  const sc=hi-lo+bad+(qInVill(cx-3,cz-7,cx+3,cz+6)?99:0);if(!best||sc<best[0])best=[sc,cx,cz];if(sc<=1)break}
  const[,cx,cz]=best,L=qGround(cx,cz);
  for(let x=cx-3;x<=cx+3;x++)for(let z=cz-7;z<=cz+6;z++){const ch=Math.abs(x-cx)<=1,bank=Math.abs(x-cx)===2;if(!(ch||bank)||z<cz-6||z>cz+5)continue;
   const top=qGround(x,z);for(let y=L+1;y<=Math.max(top,L+4);y++)put(x,y,z,0);// clear the space above
   if(ch){put(x,L-2,z,2);put(x,L-1,z,9);put(x,L,z,9)}else{for(let y=Math.max(top,0)+1;y<L;y++)put(x,y,z,2);put(x,L,z,1)}}// water 2 deep; banks are grass at the same height
  return[cx-2,cx+2,cz,L]}
-function qBridgeScan(a){const[xl,xr,z]=a.w,seen=new Map(),s=qStand(xl,z,a.fa[2]);if(s<0)return;let q=[[xl,z,s]],mx=xl;seen.set(xl+','+z,1);
+// does a box (+1 margin) touch the village rectangle (yards, houses, street)?
+const qInVill=(x0,z0,x1,z1)=>{const[vx,vz]=qV();return x1+1>vx-33&&x0-1<vx+33&&z1+1>vz-19&&z0-1<vz+19};
+function qBridgeScan(a){const[xl,xr,z]=a.w,seen=new Map(),q=[];let mx=xl;for(let k=-2;k<=2;k++){const s=qStand(xl,z+k,a.fa[2]);if(s>=0){q.push([xl,z+k,s]);seen.set(xl+','+(z+k),1)}}if(!q.length)return;// start from any standable bank cell near the flag
  while(q.length){const[x,zz,y]=q.pop();mx=Math.max(mx,x);if(x===xr){a.pr=xr-xl;return true}
   for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=zz+dz,k=nx+','+nz;if(nx<xl||nx>xr||Math.abs(nz-z)>2||seen.has(k))continue;seen.set(k,1);const ny=qStand(nx,nz,y);if(ny>=0)q.push([nx,nz,ny])}}
  a.pr=mx-xl;return false}
@@ -259,7 +261,7 @@ qDef({id:'shed',n:'Домик для Беллы',who:'arsen',
  go:'Домик — внутри четырёх флажков 🚩 Он 5 на 5 блоков. Стены в 2 блока высотой, дверь — одна дырка в стене, и крыша сверху. Блоки бери из сумки 🧱',
  start(a){const[px,pz]=qPen(qV());let best=null;
   for(let t=0;t<60;t++){const[x,z]=qSpot(px,pz,12,34);let lo=99,hi=0,bad=0;for(let i=0;i<5;i++)for(let j=0;j<5;j++){const y=qGround(x+i,z+j);if(y<=SEA)bad+=9;else{lo=Math.min(lo,y);hi=Math.max(hi,y)}}
-   const sc=hi-lo+bad;if(!best||sc<best[0])best=[sc,x,z];if(sc===0)break}
+   const sc=hi-lo+bad+(qInVill(x,z,x+4,z+4)?99:0);if(!best||sc<best[0])best=[sc,x,z];if(sc===0)break}
   const[,x,z]=best,g=qGround(x+2,z+2);// level the plot once: clear it, fill holes, grass on top
   for(let i=0;i<5;i++)for(let j=0;j<5;j++){const t=qGround(x+i,z+j);for(let y=g+1;y<=Math.max(t,g+6);y++)put(x+i,y,z+j,0);for(let y=Math.max(t,0)+1;y<g;y++)put(x+i,y,z+j,2);put(x+i,g,z+j,1)}
   a.p=[x,z,g];a.b=1;a.n=[0,0]},
