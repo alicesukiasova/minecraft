@@ -29,6 +29,9 @@ function qSpr(txt,paper){const k=txt+(paper?'#':'');if(!QOC[k]){const c=document
   if(paper){x.fillStyle='#f4ecd0';x.fillRect(8,4,48,56);x.strokeStyle='#8a7a50';x.lineWidth=3;x.strokeRect(8,4,48,56);x.fillStyle='#2a2a6a';x.font='bold 40px sans-serif'}else x.font='48px sans-serif';
   x.textAlign='center';x.textBaseline='middle';x.fillText(txt,32,35);QOC[k]=new THREE.CanvasTexture(c)}
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:QOC[k],transparent:true}));return s}
+// a soft glowing dot (additive, so it shines in the dark)
+function qGlow(){if(!QOC.ff){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,30);gr.addColorStop(0,'rgba(255,255,200,1)');gr.addColorStop(.25,'rgba(210,255,90,.8)');gr.addColorStop(1,'rgba(160,255,40,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);QOC.ff=new THREE.CanvasTexture(c)}
+ return new THREE.Sprite(new THREE.SpriteMaterial({map:QOC.ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}))}
 function qObj(id,at,kind,txt){const o=QOB[id],key=at?kind+at.join(','):'';if(o&&o.key===key)return o;if(o){scene.remove(o.g);delete QOB[id]}if(!at)return null;
  let b=at.length>2?at[2]:qGround(at[0],at[1])+1;if(b<1)return null;const g=new THREE.Group();let spin=1;
  if(kind==='bell'){const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.15,.2,8),new THREE.MeshLambertMaterial({color:'#f0c020',emissive:'#5a4000'}));m.position.y=.15;g.add(m);
@@ -37,6 +40,10 @@ function qObj(id,at,kind,txt){const o=QOB[id],key=at?kind+at.join(','):'';if(o&&
   const l=qBox(g,.12,.1,.01,'#a8d4f2',k*.11,.18,0);l.material.transparent=true;l.material.opacity=.6});qBox(g,.05,.03,.03,'#111',0,.22,0)}
  else if(kind==='gift'){qBox(g,.5,.4,.5,txt||'#e02848',0,.2,0);qBox(g,.52,.42,.1,'#f0d040',0,.2,0);qBox(g,.1,.42,.52,'#f0d040',0,.2,0);qBox(g,.2,.12,.2,'#f0d040',0,.46,0)}
  else if(kind==='kitten'){spin=0;qBox(g,.3,.2,.2,'#e08a3a',0,.1,0);qBox(g,.2,.18,.18,'#e89a4a',.18,.26,0);[-.06,.06].forEach(k=>qBox(g,.05,.07,.04,'#c06a20',.2,.4,k));qBox(g,.04,.04,.04,'#222',.28,.28,-.05);qBox(g,.04,.04,.04,'#222',.28,.28,.05);qBox(g,.04,.04,.04,'#e07080',.29,.24,0);qBox(g,.22,.05,.05,'#e08a3a',-.24,.14,0).rotation.z=.5;qBox(g,.05,.12,.05,'#f4e8d0',.1,.0,.07)}// a kitten sitting
+ else if(kind==='crow'){spin=0;qBox(g,.34,.22,.2,'#1c1c26',0,.2,0);qBox(g,.18,.17,.17,'#26263a',.2,.34,0);qBox(g,.12,.05,.05,'#d8a020',.31,.32,0);qBox(g,.03,.03,.03,'#f0f0f0',.27,.38,-.07);qBox(g,.03,.03,.03,'#f0f0f0',.27,.38,.07);qBox(g,.22,.05,.12,'#14141c',-.26,.2,0);
+  g.userData.w=[-1,1].map(k=>{const w=new THREE.Group();w.position.set(0,.27,k*.1);qBox(w,.26,.03,.3,'#14141c',0,0,k*.15);g.add(w);return w});const ky=new THREE.Group();ky.position.set(.12,.05,0);qBox(ky,.05,.05,.05,'#f0c020',0,-.05,0);qBox(ky,.04,.14,.03,'#f0c020',0,-.14,0);g.add(ky);g.userData.key=ky}// a crow with a key in its beak
+ else if(kind==='key'){qBox(g,.06,.06,.3,'#f0c020',0,.2,0);qBox(g,.2,.2,.04,'#f0c020',0,.2,.2);qBox(g,.12,.05,.05,'#f0c020',0,.2,-.1);qBox(g,.1,.05,.04,'#f0c020',0,.2,-.15)}
+ else if(kind==='firefly'){spin=0;const sp=qGlow();sp.scale.set(.6,.6,1);g.add(sp);g.userData.sp=sp}// a glowing dot
  else if(kind==='flag'){spin=0;qBox(g,.1,3,.1,'#e8e8e8',0,1.5,0);qBox(g,.9,.6,.05,'#e02020',.5,2.6,0)}
  else{const sp=qSpr(kind==='note'?txt:'⭐',kind==='note');sp.scale.set(.7,.7,1);sp.position.y=.45;g.add(sp);spin=0}// a star or a note
  g.position.set(at[0]+.5,b,at[1]+.5);scene.add(g);return QOB[id]={g,key,b,spin,t:rnd()*6}}
@@ -217,7 +224,8 @@ qDef({id:'compass',n:'Компас',who:'bald',
   qSay(QN.bald,'Заблудилась? Можно начать сначала — с конца улицы.',[['🔁 Сначала',()=>{a.st=0;qTr='compass';qJournal();qBack()}],['Нет, иду дальше',qBack]]);return true}});
 
 // ---- night watch: beat 5 monsters near the village
-function qKill(m){if(!MOBS[m.i][11]||!QS||!QS.a)return;for(const id in QS.a){const q=QD[id];q&&q.kill&&q.kill(QS.a[id],m)}}
+// natural monsters and quest creatures (they have a vk) call the quests' kill hooks
+function qKill(m){if(!QS||!QS.a||!MOBS[m.i][11]&&!m.vk)return;for(const id in QS.a){const q=QD[id];q&&q.kill&&q.kill(QS.a[id],m)}}
 qDef({id:'night',n:'Ночной дозор',who:'bald',
  ask:'Здравствуй! Я дядя Вано. По ночам к деревне приходят монстры и топчут грядки 😟 Постой ночью на страже и прогони 5 монстров рядом с деревней! Возьми меч.',
  go:'Монстры приходят ночью 🌙 Ночь можно позвать кнопкой «🌗 Сменить время» в меню ⋯',
@@ -228,7 +236,7 @@ qDef({id:'night',n:'Ночной дозор',who:'bald',
  want:a=>a.st?'bald':null,
  talk(a,vk){if(vk!=='bald')return false;if(!a.st){qSay(QN.bald,`Пока прогнано ${a.k} из 5. Монстры приходят ночью 🌙`,[['Хорошо',qBack]]);return true}
   qWin(this,'Спасибо, храбрая стражница! Грядки целы. Держи настоящий алмазный меч ⚔',[[TOOL0+16,1]]);return true},
- kill(a,m){if(a.st)return;const[vx,vz]=qV();if(Math.hypot(m.x-vx,m.z-vz)>80)return;a.k++;say(`🌙 Монстр прогнан: ${a.k} из 5`);if(a.k>=5){a.st=1;qJingle()}qJournal()}});
+ kill(a,m){if(a.st||m.vk)return;const[vx,vz]=qV();if(Math.hypot(m.x-vx,m.z-vz)>80)return;a.k++;say(`🌙 Монстр прогнан: ${a.k} из 5`);if(a.k>=5){a.st=1;qJingle()}qJournal()}});
 
 // ---- the secret word: notes with letters around the village
 const QWORD=[['ДРУЖБА','ДОРОГА','ДУБИНА'],['СОЛНЦЕ','СЕРДЦЕ','СЛОНИК'],['РАДУГА','РАКЕТА','ДОРОГА'],['ПОДАРОК','ПОРОШОК','ПОВАРЁНОК']];
@@ -275,10 +283,12 @@ qDef({id:'bday',n:'День рождения Мариам',who:'straight',
 // ================= the engine =================
 // the next quest a villager can give: their quests go one after another
 // a quest that cannot be given now (cant() says why) is skipped when a later one can be given; if all are blocked, the first one is returned (its cant text is shown)
-function qNext(vk){if(!qGoat())return null;let bl=null;for(const q of QQ){if(q.who!==vk||qD(q.id))continue;if(qA(q.id))return null;if(q.cant&&q.cant()){bl=bl||q;continue}return q}return bl}
+function qNext(vk){if(!qGoat()||QQ.some(q=>q.who===vk&&qA(q.id)))return null;let bl=null;for(const q of QQ){if(q.who!==vk||qD(q.id))continue;if(q.cant&&q.cant()){bl=bl||q;continue}return q}return bl}
 // a quest's place in the journal: done, doing, open (who gives it) or locked (what to do first)
 function qStat(q){if(qD(q.id))return['done'];if(qA(q.id))return['act'];if(!qGoat())return['lock','Сначала помоги Арсену найти козу'];
- const n=qNext(q.who);if(n===q)return['open','Возьми у: '+QN[q.who]];const c=q.cant&&q.cant();if(c)return['lock',c];const prev=n||QQ.find(o=>o.who===q.who&&!qD(o.id));return['lock','Сначала: «'+prev.n+'»']}
+ const n=qNext(q.who);if(n===q)return['open','Возьми у: '+QN[q.who]];const c=q.cant&&q.cant();if(c)return['lock',c];
+ const act=QQ.find(o=>o.who===q.who&&qA(o.id));if(act)return['lock','Сначала закончи: «'+act.n+'»'];// a later quest is being done
+ const prev=n||QQ.find(o=>o.who===q.who&&!qD(o.id));return['lock','Сначала: «'+prev.n+'»']}
 function qStart(q){QS.d=QS.d||[];QS.a=QS.a||{};const a=QS.a[q.id]={st:0};q.start&&q.start(a);qTr=q.id;snd(660,.1);qJournal();
  if(!qOpen){if(q.go)qSay(QN[q.who],typeof q.go==='function'?q.go(a):q.go,[['Иду!',qBack]]);else qBack()}}
 // the helper moves on when its quest is done or stopped

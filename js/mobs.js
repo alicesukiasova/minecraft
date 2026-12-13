@@ -663,7 +663,7 @@ function updateMobs(dt){const night=isNight();hurtT-=dt;
  if(m.wings.length)m.wings.forEach((w,k)=>w.rotation.z=(k?1:-1)*Math.sin(m.t*32)*.6);
  if(m.tail)m.tail.rotation.y=Math.sin(m.t*(m.go?10:3))*.4;
  if(m.lids.length){const b=(m.t+m.bo)%3.7<.13;for(const l of m.lids)l.visible=b}
- m.g.scale.y=1+Math.sin(m.t*2.2+m.bo)*.012;
+ m.g.scale.y=(m.sc||1)*(1+Math.sin(m.t*2.2+m.bo)*.012);
  m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.ang}}
 // pixel icons for hearts and steaks (9x9)
 function pix(rows,pal,pe){const c=document.createElement('canvas');c.width=c.height=9;const x=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((ch,i)=>{const q=pe&&i>=5?pe:pal;if(ch!=='.'&&q[ch]){x.fillStyle=q[ch];x.fillRect(i,y,1,1)}}));return c.toDataURL()}

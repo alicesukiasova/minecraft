@@ -90,8 +90,8 @@ function heartTex(h){if(HTEX[h])return HTEX[h];const c=document.createElement('c
  const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return HTEX[h]=t}
 function heartsTick(dt){for(const m of mobs){m.hitT=(m.hitT||0)-dt;const show=m.hitT>0||Math.hypot(m.x-p.x,m.y-p.y,m.z-p.z)<6;
  if(!show){if(m.hs)m.hs.visible=false;continue}
- if(!m.hs){m.hs=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));m.hs.scale.set(1.3,1.3*8/73,1);m.g.add(m.hs)}
- m.hs.position.set(0,m.hh+.3,0);const h=Math.max(0,Math.ceil(m.hp??MHP[m.i]));if(m.hsH!==h){m.hsH=h;m.hs.material.map=heartTex(h);m.hs.material.needsUpdate=true}m.hs.visible=true}}
+ if(!m.hs){m.hs=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false}));m.hs.scale.set(1.3/(m.sc||1),1.3*8/73/(m.sc||1),1);m.g.add(m.hs)}
+ m.hs.position.set(0,(m.hh+.3)/(m.sc||1),0);const h=Math.max(0,Math.ceil(m.hp??MHP[m.i]));if(m.hsH!==h){m.hsH=h;m.hs.material.map=heartTex(h);m.hs.material.needsUpdate=true}m.hs.visible=true}}
 // the thing in your hand: tools and food are drawn as a flat picture in the hand
 const heldM=new THREE.Mesh(new THREE.PlaneGeometry(.38,.38),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.5,side:THREE.DoubleSide}));heldM.visible=false;let heldT=-1;const HTX={};
 function heldTick(){const t=HB[cur];if(t===heldT)return;heldT=t;const ok=t&&!isBlk(t)&&!isEgg(t)&&ICO[t];heldM.visible=!!ok;if(!ok)return;

@@ -129,3 +129,84 @@ qDef({id:'mail',n:'Почта на скорость',who:'straight',
   if(a.g[i])return false;// already delivered: let this villager's other quests work
   a.g[i]=1;if(a.g.every(Boolean))a.st=1;snd(900,.1);qJournal();
   qSay(QN[vk],a.st?'Письмо от Мариам! Ой, как приятно ✉ Это было последнее — беги скорее к Мариам!':'Письмо от Мариам! Ой, как приятно ✉ Спасибо! Беги к следующему, время идёт ⏱',[['Бегу!',qBack]]);return true}});
+
+// ================= step 3: fireflies, a crow with a key, a spider in the cellar =================
+// ---- fireflies (Nino): at night glowing dots wander over a meadow and dodge a little. Touch 5 of them. By day they hide.
+const QFN=7;
+function qFFNew(a,k){const an=rnd()*6.28,r=rnd()*9,x=a.m[0]+.5+Math.cos(an)*r,z=a.m[1]+.5+Math.sin(an)*r,y=Math.max(qGround(Math.floor(x),Math.floor(z)),SEA)+1.6,o=qObj('firefly'+k,[Math.floor(x),Math.floor(z),y],'firefly');
+ if(o)o.ff={x,y,z,tx:x,ty:y,tz:z,t:rnd()*6,nt:0}}
+qDef({id:'firefly',n:'Светлячки',who:'curly',
+ ask:'Ночью на лугу летают светлячки ✨ Они светятся, как маленькие фонарики! Поймай 5 штук в банку и принеси мне. Только ночью, днём они спят. Если сейчас день — поспи в кровати, и ночь настанет скорее 🛏',
+ go:'Светлячки живут на лугу недалеко от деревни. Ночью они светятся — просто касайся их, они ловятся! Они немножко пугливые ✨',
+ start(a){a.m=qSpot(...qV(),22,36);a.n=0},
+ log:a=>a.st?'Отнеси банку светлячков ✨ Нино ⭐':isNight()?`Поймай светлячков ✨ ${a.n} из 5 · просто коснись их`:'Светлячки прилетят ночью 🌙 Поспи в кровати — и ночь настанет скорее',
+ goal:a=>a.st?qWho('curly'):{x:a.m[0]+.5,z:a.m[1]+.5,t:isNight()?'✨ Луг светлячков':'✨ Луг светлячков (ночью)',r:14},
+ want:a=>a.st?'curly':null,
+ tick(a,dt){if(a.st||!isNight()){qObjDel('firefly');return}
+  for(let k=0;k<QFN;k++){const o=QOB['firefly'+k];
+   if(!o){if(qDist(a.m[0],a.m[1])<60&&rnd()<dt*2)qFFNew(a,k);continue}
+   const f=o.ff;f.t+=dt;const dx=f.x-p.x,dz=f.z-p.z,hd=Math.hypot(dx,dz);
+   if(Math.hypot(dx,f.y-(p.y+.9),dz)<1.3){qObjDel('firefly'+k);a.n++;snd(1300,.08);setTimeout(()=>snd(1700,.08),80);
+    if(a.n>=5){a.st=1;qObjDel('firefly');qJingle();say('✨ Банка светлячков полная! Неси её Нино')}else say('✨ Светлячок в банке! '+a.n+' из 5');qJournal();return}
+   if((f.nt-=dt)<=0||Math.hypot(f.tx-f.x,f.tz-f.z)<.5){f.nt=2+rnd()*3;const an=rnd()*6.28,r=rnd()*10;f.tx=a.m[0]+.5+Math.cos(an)*r;f.tz=a.m[1]+.5+Math.sin(an)*r;f.ty=Math.max(qGround(Math.floor(f.tx),Math.floor(f.tz)),SEA)+1.3+rnd()*1.5}
+   let vx=f.tx-f.x,vz=f.tz-f.z;const vl=Math.hypot(vx,vz)||1;vx=vx/vl*1.1;vz=vz/vl*1.1;
+   if(hd<4&&hd>.01){vx=dx/hd*2.4;vz=dz/hd*2.4}// dodges when you come close, but slower than you walk
+   f.x+=vx*dt;f.z+=vz*dt;const cx=f.x-a.m[0]-.5,cz=f.z-a.m[1]-.5,cd=Math.hypot(cx,cz);if(cd>13){f.x=a.m[0]+.5+cx/cd*13;f.z=a.m[1]+.5+cz/cd*13}
+   f.y+=(f.ty-f.y)*Math.min(1,dt*.8);const y=f.y+Math.sin(f.t*3)*.15;o.b=y;o.g.position.set(f.x,y,f.z);o.g.userData.sp.material.opacity=.65+.35*Math.sin(f.t*5+k*1.7)}},
+ talk(a,vk){if(vk!=='curly'||!a.st)return false;qWin(this,'Целая банка светлячков! ✨ Как красиво светится! Спасибо, ты настоящая ловкая охотница. Держи подарок!',[[60,6],[XB.torch,8]]);return true}});
+
+// ---- the crow (Vano): a crow with a key flies from perch to perch (a roof, a tree, a post). 4 times you catch up and it flies on; then it is tired and drops the key
+function qTop(x,z){for(let y=H-1;y>0;y--)if(get(x,y,z))return y;return 0}
+function qPerches(){const[vx,vz]=qV(),h=qVH(),P=[];
+ for(let t=0;t<400&&P.length<4;t++){const x=vx-34+Math.floor(rnd()*69),z=vz-22+Math.floor(rnd()*34),y=qTop(x,z);// something tall: a roof, a tree, a post
+  if(y>=h+2&&y<h+16&&get(x,y,z)!==9&&P.every(q=>Math.hypot(q[0]-x,q[1]-z)>=8))P.push([x,z,y+1])}
+ while(P.length<4){const s=qVSpot();P.push([s[0],s[1],s[2]+3])}// (nothing tall found: a little above the ground)
+ let low=qVSpot();for(let t=0;t<12&&Math.hypot(low[0]-P[3][0],low[1]-P[3][1])<8;t++)low=qVSpot();P.push(low);return P}// the last perch is on the ground: the key falls there
+function qCrowGo(o,x,y,z,gone){o.fl={x0:o.cx,y0:o.cy,z0:o.cz,x1:x,y1:y,z1:z,t:0,T:Math.max(1.4,Math.hypot(x-o.cx,z-o.cz)/6),gone}}
+function qCrowFly(o,dt){const f=o.fl,w=o.g.userData.w;let land=false;
+ if(f){f.t+=dt;const u=Math.min(1,f.t/f.T),s=u*u*(3-2*u),fl=Math.sin(f.t*28)*.9;o.cx=f.x0+(f.x1-f.x0)*s;o.cz=f.z0+(f.z1-f.z0)*s;o.cy=f.y0+(f.y1-f.y0)*s+Math.sin(u*Math.PI)*2.2;
+  o.g.rotation.y=Math.atan2(-(f.z1-f.z0),f.x1-f.x0);w[0].rotation.x=-fl;w[1].rotation.x=fl;if(u>=1){land=true;w[0].rotation.x=w[1].rotation.x=0}}
+ else o.g.rotation.y=Math.atan2(-(p.z-o.cz),p.x-o.cx);// sitting: looks at you
+ o.b=o.cy;o.g.position.set(o.cx,o.cy,o.cz);return land}
+function qCrowDrop(a,o){a.k=a.P[4].slice(0,3);a.st=1;o.g.userData.key.visible=false;snd(250,.2);setTimeout(()=>snd(500,.15),200);say('🗝 Ворона устала и уронила ключ! Подбери его');qJournal();qCrowGo(o,o.cx+25,o.cy+22,o.cz+10,1)}// then it flies away
+qDef({id:'crow',n:'Ключ и ворона',who:'bald',
+ ask:'Беда! Ворона 🐦‍⬛ утащила мой ключ 🗝 и теперь летает по деревне с крыши на крышу! Догони её. Только она хитрая: когда подойдёшь близко, она улетит. Но она устанет, и тогда уронит ключ. Поможешь?',
+ go:'Ворона сидит где-то повыше: на крыше, дереве или столбике. Помощник её видит! Подходи поближе — она каркнет и перелетит 🐦‍⬛',
+ start(a){a.P=qPerches();a.pi=0;a.c=0},
+ log:a=>a.st===0?`Догони ворону 🐦‍⬛ с ключом — подойди к ней поближе: ${a.c} из 4`:a.st===1?'Ворона устала и уронила ключ 🗝 Подбери его!':'Отнеси ключ 🗝 дяде Вано ⭐',
+ goal(a){if(a.st===2)return qWho('bald');if(a.st===1)return{x:a.k[0]+.5,z:a.k[1]+.5,t:'🗝 Ключ на земле'};const o=QOB.crow,P=a.P[a.pi];return{x:o?o.cx:P[0]+.5,z:o?o.cz:P[1]+.5,t:'🐦‍⬛ Ворона с ключом'}},
+ want:a=>a.st===2?'bald':null,
+ tick(a,dt){let o=QOB.crow;
+  if(!o&&a.st===0){const P=a.P[a.pi];o=qObj('crow',[P[0],P[1],P[2]],'crow');if(o){o.cx=P[0]+.5;o.cy=P[2];o.cz=P[1]+.5}}
+  if(o){const land=qCrowFly(o,dt);
+   if(land){const f=o.fl;o.fl=null;if(f.gone){qObjDel('crow');o=null}
+    else if(a.pi===4)qCrowDrop(a,o)}
+   else if(!o.fl&&a.st===0&&a.pi===4)qCrowDrop(a,o);// (saved while it was flying to the last perch)
+   else if(!o.fl&&a.st===0&&Math.hypot(p.x-o.cx,p.z-o.cz)<3.2&&Math.abs(p.y-o.cy)<9){a.c++;a.pi++;const P=a.P[a.pi];snd(300,.15);setTimeout(()=>snd(260,.2),180);say(a.c<4?'🐦‍⬛ Кар-р! Ворона перелетает дальше':'🐦‍⬛ Кар... Ворона уже совсем устала');qCrowGo(o,P[0]+.5,P[2],P[1]+.5);qJournal()}}
+  if(a.st===1)qPickOne('crowkey',a.k,'key',()=>{a.st=2;qJingle();say('🗝 Ты подняла ключ! Неси его дяде Вано');qJournal()})},
+ talk(a,vk){if(vk!=='bald'||a.st!==2)return false;qWin(this,'Мой ключ! 🗝 Спасибо! А эта ворона — хитрюга. Держи подарок!',[[60,8],[302,5]]);return true}});
+
+// ---- the spider in grandpa Arshak's cellar: a room is dug under his garden once, at start (6x5, 3 high, a stair down)
+const qCel=()=>[qV()[0]-23,qV()[1]-8,qVH()];// west x, north z, ground height of the cellar (the stair is its west column)
+function qCellar(){const[x0,z0,h]=qCel();
+ for(let x=x0-1;x<=x0+6;x++)for(let z=z0-1;z<=z0+5;z++)for(let y=h-4;y<=h-1;y++){const inside=x>=x0&&x<=x0+5&&z>=z0&&z<=z0+4&&y>=h-3;if(inside)put(x,y,z,0);else if(!get(x,y,z))put(x,y,z,3)}// room inside, solid walls around
+ for(let x=x0+1;x<=x0+5;x++)for(let z=z0;z<=z0+4;z++)if(!get(x,h,z))put(x,h,z,3);// a solid ceiling
+ for(let z=z0;z<=z0+2;z++){put(x0,h,z,0);put(x0,h+1,z,0);put(x0,h-1-(z-z0),z,3)}}// the stair: 3 steps down along the west wall, a hole in the garden
+function qSpiderLabel(m){const c=document.createElement('canvas');c.width=256;c.height=40;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,256,40);x.fillStyle='#ffd0d0';x.font='bold 26px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🕷 Большой паук',128,21);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(1.6/m.sc,.25/m.sc,1);s.position.set(0,(m.hh+.8)/m.sc,0);m.g.add(s)}
+qDef({id:'spider',n:'Паук в подвале',who:'arshak',
+ ask:'Ой, внученька, беда! В моём подвале поселился огромный паук 🕷 Я не могу достать картошку 🥔 Прогонишь его? Возьми меч и спустись по лесенке: вход — дырка в грядках у моего маленького домика. Там темно, будь смелой!',
+ go:'Паук сидит внизу, в подвале. Помощник покажет вход. Побей паука мечом 🗡 — он большой, придётся ударить много раз!',
+ start(a){qCellar();a.b=1;a.hp=30},
+ log:a=>a.st?'Паука больше нет! Скажи дедушке Аршаку ⭐':'Прогони «🕷 Большой паук» из подвала дедушки Аршака 🗡 Вход — лесенка вниз у его домика',
+ goal(a){if(a.st)return qWho('arshak');const[x,z]=qCel();return{x:x+.5,z:z+.5,t:'🕷 Подвал дедушки Аршака'}},
+ want:a=>a.st?'arshak':null,
+ slow(a){if(a.st)return;const[x0,z0,h]=qCel();let m=qMob('bigspider');
+  if(!m){if(qDist(x0,z0)<50&&get(x0+3,h-4,z0+2)){spawnMob(8,x0+3.5,h-2.9,z0+2.5,'bigspider');m=mobs[mobs.length-1];m.sc=1.7;m.g.scale.set(1.7,1.7,1.7);m.r*=1.7;m.hh*=1.7;m.hp=a.hp||30;m.home=[x0+3.5,z0+2.5];m.hr=2;qSpiderLabel(m)}return}
+  a.hp=m.hp},
+ tick(a){if(a.st)return;const m=qMob('bigspider');if(!m)return;const[x0,z0,h]=qCel();// it never leaves the cellar (and keeps off the stair)
+  m.x=Math.min(Math.max(m.x,x0+1+m.r),x0+6-m.r);m.z=Math.min(Math.max(m.z,z0+m.r),z0+5-m.r);if(m.y>h-1.5||m.y<h-4){m.y=h-2.9;m.vy=0}},
+ kill(a,m){if(a.st||m.vk!=='bigspider')return;a.st=1;qJingle();say('🕷 Большой паук побеждён! Расскажи дедушке Аршаку');qJournal()},
+ talk(a,vk){if(vk!=='arshak')return false;
+  if(!a.st){qSay(QN.arshak,'Паук ещё в подвале 🕷 Вход — дырка в грядках у моего маленького домика. Возьми меч, внученька!',[['Иду!',qBack]]);return true}
+  qWin(this,'Ай да молодец! Паука больше нет, картошка спасена 🥔 Держи рубиновый меч ⚔',[[TOOL0+20,1],[60,5]]);return true}});
