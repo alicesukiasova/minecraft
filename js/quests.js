@@ -342,7 +342,7 @@ function qMap2(mx,rot,C,dpr){const lim=C-9*dpr,put=(x,z,ch)=>{let[u,w]=rot(x,z);
 
 // ================= the journal =================
 const qJEl=qEl('qJ');
-function qJOpen(){const L=qEl('qJList');L.innerHTML='';const all=[{id:'goat',n:'Пропавшая коза',who:'arsen'}].concat(QQ);
+function qJOpen(){const L=qEl('qJList');L.innerHTML='';qEl('qJBox').firstChild.innerHTML='📜 Задания'+(qD('fest')?'<div style="font-size:14px;color:#ffd21a;margin-top:2px">🏅 Почётный житель Манглиси</div>':'');const all=[{id:'goat',n:'Пропавшая коза',who:'arsen'}].concat(QQ);
  const st=q=>q.id==='goat'?(qGoat()?['done']:QS&&QS.s>=1?['act']:['open','Возьми у: '+QN.arsen]):qStat(q);
  const order={act:0,open:1,lock:2,done:3};
  all.map(q=>[q,st(q)]).sort((a,b)=>order[a[1][0]]-order[b[1][0]]).forEach(([q,[s,why]])=>{

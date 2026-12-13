@@ -403,3 +403,70 @@ qDef({id:'treasure',n:'Клад Манглиси',who:'arshak',
  talk(a,vk){if(vk!=='arshak')return false;
   if(!a.st){qSay(QN.arshak,a.k<4?'Ищи записки в деревне, девочка. Вот загадка:\n'+QTR[a.k]:qTrWords(a),[['Иду!',qBack]]);return true}
   qWin(this,'Ты нашла клад Манглиси! 💰 Я искал его всю жизнь, а ты — за один день. Ты самая умная и смелая! Держи ещё подарок.',[[60,10],[17,2],[eggId(8),1]]);return true}});
+
+// ================= the finale: the monster king (bald) and the festival (straight) =================
+// every other quest is done; a quest blocked by cant() (no monsters in this world) counts as done, so such worlds can still reach the festival
+const qAllDone=skip=>QQ.every(q=>skip.includes(q.id)||qD(q.id)||!!(q.cant&&q.cant()));
+
+// ---- 40: the king: a big zombie with a crown and a health bar comes at night to a marked field; waves of 2-3 monsters help him
+const KH=40;
+function qKingField(){const[vx,vz]=qV();let best=null;
+ for(let t=0;t<30;t++){const[x,z]=qSpot(vx,vz,24,38),g=qGround(x,z);if(g<=SEA||g>H-10)continue;let lo=99,hi=0,bad=0;
+  for(let i=-6;i<=6;i+=3)for(let j=-6;j<=6;j+=3){const y=qGround(x+i,z+j);if(y<=SEA)bad+=9;else{lo=Math.min(lo,y);hi=Math.max(hi,y);for(let k=1;k<=6;k++)if(get(x+i,y+k,z+j))bad++}}
+  if(qInVill(x-6,z-6,x+6,z+6))continue;const sc=hi-lo+bad;if(!best||sc<best[0])best=[sc,x,z];if(sc<=2)break}
+ return best?[best[1],best[2]]:[vx+34,vz-30]}
+function qCrown(m){[[0,0,.26],[0,0,-.26],[.26,0,0],[-.26,0,0]].forEach(([x,y,z])=>qBox(m.g,x?.06:.52,.14,z?.06:.52,'#f0c020',x,m.hh+.05,z));[[.24,.24],[-.24,.24],[.24,-.24],[-.24,-.24],[0,0]].forEach(([x,z])=>qBox(m.g,.08,.2,.08,'#ffd84a',x,m.hh+.2,z))}
+function qKingDraw(m){const x=m.kl.c.getContext('2d'),f=Math.max(0,Math.min(1,m.hp/KH));x.clearRect(0,0,256,64);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,256,64);x.fillStyle='#ffe080';x.font='bold 24px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('👑 Король монстров',128,19);
+ x.fillStyle='#401010';x.fillRect(12,38,232,16);x.fillStyle=f>.5?'#40c040':f>.25?'#e0b020':'#e03030';x.fillRect(12,38,232*f,16);m.kl.t.needsUpdate=true;m.klh=m.hp}
+function qKingSpawn(a){const[x,z]=a.f,y=qGround(x,z);if(y<=0)return;spawnMob(7,x+.5,y+1.1,z+.5,'king');const m=mobs[mobs.length-1];qCrown(m);m.sc=2.2;m.g.scale.set(2.2,2.2,2.2);m.r*=2.2;m.hh*=2.2;m.hp=a.hp||KH;m.home=[x+.5,z+.5];m.hr=14;
+ const c=document.createElement('canvas');c.width=256;c.height=64;const t=new THREE.CanvasTexture(c),s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(2.6/m.sc,.65/m.sc,1);s.position.set(0,(m.hh+.9)/m.sc,0);m.g.add(s);m.kl={c,t};qKingDraw(m);
+ a.wn=0;a.wt=0;snd(90,.4);setTimeout(()=>snd(70,.4),300);say('👑 Король монстров вышел на поле! Бей его мечом 🗡')}
+function qKingWave(a){const m=qMob('king');if(!m)return;a.wn++;a.wt=9;const n=2+Math.floor(rnd()*2);
+ for(let i=0;i<n;i++){const an=rnd()*6.28,r=4+rnd()*3,x=Math.floor(m.x+Math.cos(an)*r),z=Math.floor(m.z+Math.sin(an)*r),y=qGround(x,z);if(y<=SEA)continue;spawnMob(6+Math.floor(rnd()*3),x+.5,y+1.1,z+.5,'kingm')}
+ snd(150,.3);say('⚔ К Королю пришли помощники!')}
+function qKingGone(a,txt){for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];if(m.vk==='king'||m.vk==='kingm'){burst(Math.floor(m.x),Math.floor(m.y),Math.floor(m.z),3);scene.remove(m.g);mobs.splice(i,1)}}a.hp=0;a.wn=0;if(txt){snd(200,.3);say(txt)}}
+qDef({id:'king',n:'Король монстров',who:'bald',
+ ask:'Внучка, у меня страшная новость! 😟 По ночам на поле за деревней появляется Король монстров 👑 Он огромный, в короне, и ему помогают другие монстры. Только ты можешь его победить! Возьми меч и приходи на поле ночью. Не бойся: если упадёшь, Король уйдёт, и можно попробовать ещё раз. Согласна?',
+ go:'Поле Короля отмечено флажками 🚩 Он приходит только ночью 🌙 Если сейчас день — поспи в кровати, и ночь настанет скорее. Бей Короля мечом много раз, а помощников побей тоже!',
+ cant:()=>!WS.mon?'В этом мире монстры выключены — Король не придёт 😊 Включи монстров в «🌍 Настройки мира», если хочешь с ним сразиться.':!qAllDone(['king','fest'])?'Король монстров — самое трудное дело. Сначала сделай все остальные задания в Манглиси 📜 Загляни в журнал!':'',
+ start(a){a.f=qKingField();a.hp=0;a.wn=0;a.wt=0},
+ log(a){if(a.st)return'Король монстров побеждён! Расскажи дедушке Аршаку ⭐';const m=qMob('king');if(m)return`Победи «👑 Короля монстров» 🗡 ❤ ${Math.max(0,Math.ceil(m.hp))} из ${KH} · помощников тоже бей!`;
+  return isNight()?'Иди на поле Короля 👑 за деревней: там флажки 🚩':'Король придёт ночью 🌙 Поспи в кровати — и ночь настанет скорее. Жди на поле у флажков 🚩'},
+ goal:a=>a.st?qWho('bald'):{x:a.f[0]+.5,z:a.f[1]+.5,t:'👑 Поле Короля монстров'},
+ want:a=>a.st?'bald':null,
+ tick(a,dt){if(a.st){qObjDel('king');return}[[-6,-6],[6,-6],[-6,6],[6,6]].forEach(([i,j],k)=>qObj('king'+k,[a.f[0]+i,a.f[1]+j],'flag'));
+  a.wt-=dt;const m=qMob('king');if(!m)return;
+  if(dead||!WS.mon||qDist(a.f[0],a.f[1])>90){qKingGone(a,dead?'👑 Король ушёл. Попробуй ещё раз, когда будешь готова!':'');return}
+  if(m.klh!==m.hp)qKingDraw(m)},
+ slow(a){if(a.st)return;const m=qMob('king');
+  if(!m){if(isNight()&&WS.mon&&!dead&&qDist(a.f[0],a.f[1])<30)qKingSpawn(a);return}
+  a.hp=m.hp;if(a.wt<=0&&a.wn<6&&!qMob('kingm'))qKingWave(a)},
+ kill(a,m){if(a.st||m.vk!=='king')return;a.st=1;qKingGone(a);qJingle();say('👑 Король монстров побеждён! Расскажи дедушке Аршаку');qJournal()},
+ talk(a,vk){if(vk!=='bald')return false;
+  if(!a.st){qSay(QN.bald,'Король приходит на поле ночью 🌙 Поле отмечено флажками 🚩 Возьми меч и будь смелой!',[['Иду!',qBack]]);return true}
+  qWin(this,'Ты победила Короля монстров! 👑 Теперь в Манглиси спокойно. Ты настоящая героиня! Держи подарок.',[[60,15],[17,3],[eggId(10),1],[TOOL0+21,1]]);return true}});
+
+// ---- 10: the festival: all the villagers gather in the middle of the street, fireworks fly for 15 seconds, everyone says thanks. Then you are an honorary citizen (QS.d has 'fest': the journal shows the title)
+const QFWC=['#ff4040','#ffd030','#40e060','#40b0ff','#d060ff','#ff90d0','#ffffff'],QFT={},QFV=['arsen','bald','curly','arshak','straight'],
+ QFS={arsen:'Спасибо, что вернула Беллу и построила ей домик! 🐐',bald:'Спасибо за ключ, очки и алмаз! А Короля монстров ты вообще победила! 👑',curly:'Спасибо за котёнка, кур и цветы! 🌸',arshak:'Спасибо за паука, мост и клад! 🕷🌉💰',straight:'Ты наша лучшая подружка! 💕'};
+function qFwTex(c){if(!QFT[c]){const k=document.createElement('canvas');k.width=k.height=32;const x=k.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,15);g.addColorStop(0,'#fff');g.addColorStop(.3,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,32,32);QFT[c]=new THREE.CanvasTexture(k)}return QFT[c]}
+function qFwGroup(){let o=QOB.festfw;if(!o){const g=new THREE.Group();scene.add(g);o=QOB.festfw={g,key:'',b:0,spin:0,t:0,P:[]}}return o}// (QOB: removed with the quest, and when a world loads)
+function qFwAdd(o,x,y,z,vx,vy,vz,life,col,size,rocket){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:qFwTex(col),transparent:true,depthWrite:false}));s.position.set(x,y,z);s.scale.set(size,size,1);o.g.add(s);o.P.push({s,vx,vy,vz,l:life,L:life,size,rocket})}
+function qFwFly(o,dt){for(let i=o.P.length-1;i>=0;i--){const q=o.P[i];q.l-=dt;q.s.position.x+=q.vx*dt;q.s.position.y+=q.vy*dt;q.s.position.z+=q.vz*dt;
+  if(q.rocket){if(q.l<=0){const{x,y,z}=q.s.position,c=QFWC[Math.floor(rnd()*QFWC.length)],c2=QFWC[Math.floor(rnd()*QFWC.length)];for(let k=0;k<30;k++){const a=rnd()*6.28,b=Math.acos(rnd()*2-1),v=4+rnd()*3;qFwAdd(o,x,y,z,Math.sin(b)*Math.cos(a)*v,Math.cos(b)*v,Math.sin(b)*Math.sin(a)*v,1.5+rnd()*.8,k%3?c:c2,.9,false)}
+    snd(110,.25);setTimeout(()=>snd(80,.3),90);setTimeout(()=>snd(1500+rnd()*800,.04),250);setTimeout(()=>snd(1800+rnd()*800,.04),380);o.g.remove(q.s);o.P.splice(i,1)}continue}
+  q.vy-=5*dt;q.vx*=1-dt;q.vz*=1-dt;const u=Math.max(0,q.l/q.L);q.s.material.opacity=Math.min(1,u*2);q.s.scale.set(q.size*(.5+u*.5),q.size*(.5+u*.5),1);if(q.l<=0){o.g.remove(q.s);o.P.splice(i,1)}}}
+function qFestGather(a){const[vx,vz]=qV();QFV.forEach((k,i)=>{const m=qMob(k);if(!m)return;const x=vx-6+i*3,z=vz-1+(i%2)*2,y=qGround(x,z);if(y<=0)return;m.home=[x+.5,z+.5];m.hr=1;m.fol=false;m.run=null;if(Math.hypot(m.x-x-.5,m.z-z-.5)>1.5){m.x=x+.5;m.z=z+.5;m.y=y+1.1;m.vy=0}})}
+qDef({id:'fest',n:'Праздник',who:'straight',
+ ask:'Ура! Ты помогла всем в Манглиси! 🥳 Давай устроим праздник! Все соберутся на улице, мы запустим салют 🎆 и скажем тебе спасибо. Придёшь?',
+ go:'Встань в середине улицы — туда соберутся все жители. Приходи! 🎆',
+ cant:()=>qAllDone(['fest'])?'':'Праздник будет, когда ты сделаешь все задания в Манглиси 🎆 Загляни в журнал 📜',
+ start(a){a.t=0},
+ log:a=>a.st?'Праздник! Смотри салют 🎆':'Приходи на праздник 🎆 Встань в середине улицы',
+ goal:a=>a.st?null:{x:qV()[0]+.5,z:qV()[1]+.5,t:'🎆 Середина улицы'},
+ tick(a,dt){if(!a.st){if(qDist(qV()[0]+.5,qV()[1]+.5)<7){a.st=1;a.t=0;a.ln=0;qFestGather(a);qJingle();say('🎉 Праздник начинается!');qJournal()}return}
+  a.t+=dt;a.fl=(a.fl||0)-dt;const o=qFwGroup(),[vx,vz]=qV(),h=qVH();qFwFly(o,dt);qFestGather(a);
+  if(a.t<12.5&&a.fl<=0){a.fl=.6+rnd()*.5;const x=vx-10+rnd()*20,z=vz-6+rnd()*12;qFwAdd(o,x,h+1,z,0,0,0,0,'#ffe080',.5,0);const q=o.P[o.P.length-1];q.vy=13+rnd()*3;q.vx=(rnd()-.5)*2;q.vz=(rnd()-.5)*2;q.l=1+rnd()*.3;q.rocket=true;snd(500,.1);setTimeout(()=>snd(700,.1),80);setTimeout(()=>snd(900,.1),160)}
+  if(a.ln<QFV.length&&a.t>=1+a.ln*2.4){const k=QFV[a.ln++],m=qMob(k);if(m)m.vy=6;say(QN[k]+': '+QFS[k])}
+  if(a.t>=15)qWin(this,'Праздник удался! 🎉 Все жители Манглиси говорят тебе спасибо. Теперь ты 🏅 Почётный житель Манглиси! Это звание будет в твоём журнале. Держи большой подарок!',[[60,20],[17,5],[eggId(10),1],[CAKE[0],3],[TOOL0+21,1]])},
+ talk(a,vk){if(vk!=='straight')return false;if(a.st)return false;qSay(QN.straight,'Праздник будет в середине улицы 🎆 Приходи туда — все жители уже собираются!',[['Иду!',qBack]]);return true}});
