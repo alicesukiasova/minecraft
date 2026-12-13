@@ -322,7 +322,7 @@ const QBYE={arsen:'Белла передаёт привет: бе-е! 🐐',bald
 // talking to a villager after the goat (Arsen) or any time (the others)
 const qWants=(q,a,k)=>{const w=q.want&&q.want(a);return w===k||Array.isArray(w)&&w.includes(k)};
 function qTalk(k,m){if(QS&&QS.a){const rank=id=>(qWants(QD[id],QS.a[id],k)?0:2)+(QD[id].pri?0:1);// e.g. speed mail is not stuck behind a quest that answers every tap
-  for(const id of Object.keys(QS.a).sort((x,y)=>rank(x)-rank(y))){const q=QD[id];if(!QS.a[id]||qBlk(q)&&!qWants(q,QS.a[id],k))continue;// a blocked quest can still be handed inif(q.talk&&q.talk(QS.a[id],k,m))return}}
+  for(const id of Object.keys(QS.a).sort((x,y)=>rank(x)-rank(y))){const q=QD[id];if(!QS.a[id]||qBlk(q)&&!qWants(q,QS.a[id],k))continue;/* a blocked quest can still be handed in */if(q.talk&&q.talk(QS.a[id],k,m))return}}
  if(k==='bella'){qSay('🐐 Белла','Бе-е-е! 🐐 Белла рада тебя видеть.',[['🙂',qBack]]);return}
  if(!QN[k]){qSay(/^frog/.test(k)?'🐸 Лягушка':'🐔 Курица',/^frog/.test(k)?'Ква-ква! 🐸':'Ко-ко-ко! 🐔',[['🙂',qBack]]);return}
  const who=QN[k];
