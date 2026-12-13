@@ -14,7 +14,7 @@ const done=id=>A.ev(`QS.d.includes('${id}')`);
 const log=()=>A.ev(`qEl('qLogT').textContent`);
 // ---- who may give what
 ok(await A.ev(`qNext('bald')===QD.king&&!QD.king.cant()&&qStat(QD.king)[0]==='open'`),'everything else done, monsters on: the King is offered');
-ok(await A.ev(`qNext('straight')===QD.fest&&!!QD.fest.cant()`),'festival is locked while the King is not beaten: '+await A.ev(`QD.fest.cant()`));
+ok(await A.ev(`qNext('straight')===QD.fest&&!!QD.fest.cant()&&qStat(QD.fest)[0]==='lock'&&!qOffer('straight')&&qOffer('bald')`),'festival is locked while the King is not beaten: '+await A.ev(`QD.fest.cant()`));
 ok(await A.ev(`(()=>{WS.mon=false;const r=!!QD.king.cant()&&QD.fest.cant()==='';WS.mon=true;return r})()`),'monsters off: the King is blocked but the festival is open');
 ok(await A.ev(`(()=>{QS.d.splice(QS.d.indexOf('cave'),1);const r=!!QD.king.cant()&&!!QD.fest.cant();QS.d.push('cave');return r})()`),'one quest missing: neither the King nor the festival is given');
 // ---- the King
@@ -63,6 +63,7 @@ ok(await A.until(`__says.filter(s=>/Спасибо|подружка/.test(s)).le
 ok(await A.until(`QS.d.includes('fest')`,120000),'the festival ends: quest done');
 ok(/Почётный/.test(await A.ev(`qEl('qText').textContent`)),'dialog: '+(await A.ev(`qEl('qText').textContent`)).slice(0,60));await btn('Спасибо');
 ok(await A.ev(`!QOB.festfw&&!QS.a.fest`),'fireworks cleaned up');
+ok(await A.ev(`['arsen','bald','curly','arshak','straight'].every(k=>{const m=qMob(k);return !m||!m.fh&&(m.hr!==1)})`),'villagers are not pinned any more');
 // ---- journal: the title and every quest done
 await A.ev(`qJOpen();1`);
 ok(/Почётный житель Манглиси/.test(await A.ev(`qEl('qJBox').firstChild.textContent`)),'journal header shows the title: '+await A.ev(`qEl('qJBox').firstChild.textContent`));

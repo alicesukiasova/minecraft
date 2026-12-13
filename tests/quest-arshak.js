@@ -5,7 +5,7 @@ await A.ev(`newWorld('manglisi','🏡 Манглиси',[]);1`);
 const vv=await A.ev(`(()=>{const v=qFarVill();return v&&[v.x,v.z]})()`);ok(vv,'village '+JSON.stringify(vv));
 await A.ev(`qLoad({s:4,v:${JSON.stringify(vv)},g:[0,0],d:['glasses','feed','compass','crow','cave'],a:{}});document.getElementById('help').style.display='none';1`);
 // ---- engine: a blocked quest is not skipped when it is the only one left (Arshak's (bald) "night" with monsters off)
-ok(await A.ev(`WS.mon=false;qNext('bald')===QD.night&&!!QD.night.cant()&&qStat(QD.night)[0]==='open'`),'only blocked quest left (monsters off): still offered, journal says open');
+ok(await A.ev(`WS.mon=false;qNext('bald')===QD.night&&!!QD.night.cant()&&qStat(QD.night)[0]==='lock'&&qStat(QD.night)[1]===QD.night.cant()&&!qOffer('bald')`),'only blocked quest left (monsters off): still talkable (shows reason), journal says lock with the reason, no ! mark');
 ok(await A.ev(`WS.mon=true;qNext('bald')===QD.night&&qStat(QD.night)[0]==='open'`),'monsters on: night is offered');
 await A.ev(`WS.mon=false;1`);
 const tp=(x,z,y)=>A.ev(`p.x=${x}+.5;p.z=${z}+.5;p.y=${y===undefined?`qGround(Math.floor(p.x),Math.floor(p.z))+1.2`:y};p.vy=0;1`);

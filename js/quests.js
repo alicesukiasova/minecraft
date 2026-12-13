@@ -288,9 +288,11 @@ qDef({id:'bday',n:'День рождения Насти',who:'straight',
 function qNext(vk){if(!qGoat()||QQ.some(q=>q.who===vk&&qA(q.id)))return null;let bl=null;for(const q of QQ){if(q.who!==vk||qD(q.id))continue;if(q.cant&&q.cant()){bl=bl||q;continue}return q}return bl}
 // a quest's place in the journal: done, doing, open (who gives it) or locked (what to do first)
 function qStat(q){if(qD(q.id))return['done'];if(qA(q.id))return['act'];if(!qGoat())return['lock','Сначала помоги Арсену найти козу'];
- const n=qNext(q.who);if(n===q)return['open','Возьми у: '+QN[q.who]];const c=q.cant&&q.cant();if(c)return['lock',c];
+ const c=q.cant&&q.cant();if(c)return['lock',c];const n=qNext(q.who);if(n===q)return['open','Возьми у: '+QN[q.who]];
  const act=QQ.find(o=>o.who===q.who&&qA(o.id));if(act)return['lock','Сначала закончи: «'+act.n+'»'];// a later quest is being done
  const prev=n||QQ.find(o=>o.who===q.who&&!qD(o.id));return['lock','Сначала: «'+prev.n+'»']}
+// a villager has a quest for you now (not one that is blocked: it only shows its reason when you talk)
+const qOffer=k=>{const n=qNext(k);return !!n&&!(n.cant&&n.cant())};
 function qStart(q){QS.d=QS.d||[];QS.a=QS.a||{};const a=QS.a[q.id]={st:0};q.start&&q.start(a);qTr=q.id;snd(660,.1);qJournal();
  if(!qOpen){if(q.go)qSay(QN[q.who],typeof q.go==='function'?q.go(a):q.go,[['Иду!',qBack]]);else qBack()}}
 // the helper moves on when its quest is done or stopped
@@ -310,7 +312,7 @@ function qTalk(k,m){if(QS&&QS.a)for(const id in QS.a){const q=QD[id];if(q.talk&&
 // every frame: marks over heads, the quests' own work, the helper
 let qT2=0;
 function qChain(dt){qGuide();if(!qGoat())return;
- for(const k in QN){const m=qMob(k);if(!m)continue;let ch=qNext(k)?'!':'';for(const id in QS.a){const q=QD[id];if(q.want&&q.want(QS.a[id])===k)ch='?'}qMark(m,ch)}
+ for(const k in QN){const m=qMob(k);if(!m)continue;let ch=qOffer(k)?'!':'';for(const id in QS.a){const q=QD[id];if(q.want&&q.want(QS.a[id])===k)ch='?'}qMark(m,ch)}
  for(const k in QOB){const o=QOB[k];o.t+=dt;if(o.spin)o.g.rotation.y+=dt*1.5;else o.g.position.y=o.b+Math.sin(o.t*2.5)*.08}
  if(qOpen)return;for(const id in QS.a){const q=QD[id];q.tick&&q.tick(QS.a[id],dt)}
  if((qT2-=dt)<=0){qT2=.5;for(const id in QS.a){const q=QD[id];q.slow&&q.slow(QS.a[id])}qJournal()}}
@@ -336,7 +338,7 @@ function qGuide(){const g=qTr&&!qOpen?qGoal(qTr):null;
  qPil.visible=!g.r&&d>6;if(qPil.visible){const y=qGround(Math.floor(g.x),Math.floor(g.z));qPil.position.set(g.x,Math.max(y,SEA)+36,g.z)}}
 // minimap: the goal (a star, or a yellow ring for a search area) and ❗ over villagers with a quest for you
 function qMap2(mx,rot,C,dpr){const lim=C-9*dpr,put=(x,z,ch)=>{let[u,w]=rot(x,z);const d=Math.hypot(u,w);if(d>lim){u*=lim/d;w*=lim/d}mx.fillText(ch,C+u,C+w)};
- if(qGoat())for(const k in QN)if(qNext(k)){const m=qMob(k);if(m)put(m.x,m.z,'❗')}
+ if(qGoat())for(const k in QN)if(qOffer(k)){const m=qMob(k);if(m)put(m.x,m.z,'❗')}
  const g=qTr&&qGoal(qTr);if(!g)return;
  if(g.r){const[u,w]=rot(g.x,g.z),R=g.r*(C*2/(mapBig?144:72));mx.fillStyle='rgba(255,210,26,.22)';mx.beginPath();mx.arc(C+u,C+w,R,0,7);mx.fill()}else put(g.x,g.z,'⭐')}
 

@@ -454,9 +454,10 @@ function qFwGroup(){let o=QOB.festfw;if(!o){const g=new THREE.Group();scene.add(
 function qFwAdd(o,x,y,z,vx,vy,vz,life,col,size,rocket){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:qFwTex(col),transparent:true,depthWrite:false}));s.position.set(x,y,z);s.scale.set(size,size,1);o.g.add(s);o.P.push({s,vx,vy,vz,l:life,L:life,size,rocket})}
 function qFwFly(o,dt){for(let i=o.P.length-1;i>=0;i--){const q=o.P[i];q.l-=dt;q.s.position.x+=q.vx*dt;q.s.position.y+=q.vy*dt;q.s.position.z+=q.vz*dt;
   if(q.rocket){if(q.l<=0){const{x,y,z}=q.s.position,c=QFWC[Math.floor(rnd()*QFWC.length)],c2=QFWC[Math.floor(rnd()*QFWC.length)];for(let k=0;k<30;k++){const a=rnd()*6.28,b=Math.acos(rnd()*2-1),v=4+rnd()*3;qFwAdd(o,x,y,z,Math.sin(b)*Math.cos(a)*v,Math.cos(b)*v,Math.sin(b)*Math.sin(a)*v,1.5+rnd()*.8,k%3?c:c2,.9,false)}
-    snd(110,.25);setTimeout(()=>snd(80,.3),90);setTimeout(()=>snd(1500+rnd()*800,.04),250);setTimeout(()=>snd(1800+rnd()*800,.04),380);o.g.remove(q.s);o.P.splice(i,1)}continue}
-  q.vy-=5*dt;q.vx*=1-dt;q.vz*=1-dt;const u=Math.max(0,q.l/q.L);q.s.material.opacity=Math.min(1,u*2);q.s.scale.set(q.size*(.5+u*.5),q.size*(.5+u*.5),1);if(q.l<=0){o.g.remove(q.s);o.P.splice(i,1)}}}
-function qFestGather(a){const[vx,vz]=qV();QFV.forEach((k,i)=>{const m=qMob(k);if(!m)return;const x=vx-6+i*3,z=vz-1+(i%2)*2,y=qGround(x,z);if(y<=0)return;m.home=[x+.5,z+.5];m.hr=1;m.fol=false;m.run=null;if(Math.hypot(m.x-x-.5,m.z-z-.5)>1.5){m.x=x+.5;m.z=z+.5;m.y=y+1.1;m.vy=0}})}
+    snd(110,.25);setTimeout(()=>snd(80,.3),90);setTimeout(()=>snd(1500+rnd()*800,.04),250);setTimeout(()=>snd(1800+rnd()*800,.04),380);o.g.remove(q.s);q.s.material.dispose();o.P.splice(i,1)}continue}
+  q.vy-=5*dt;q.vx*=1-dt;q.vz*=1-dt;const u=Math.max(0,q.l/q.L);q.s.material.opacity=Math.min(1,u*2);q.s.scale.set(q.size*(.5+u*.5),q.size*(.5+u*.5),1);if(q.l<=0){o.g.remove(q.s);q.s.material.dispose();o.P.splice(i,1)}}}
+function qFestGather(a){const[vx,vz]=qV();QFV.forEach((k,i)=>{const m=qMob(k);if(!m)return;const x=vx-6+i*3,z=vz-1+(i%2)*2,y=qGround(x,z);if(y<=0)return;if(!m.fh)m.fh={h:m.home,r:m.hr};m.home=[x+.5,z+.5];m.hr=1;m.fol=false;m.run=null;if(Math.hypot(m.x-x-.5,m.z-z-.5)>1.5){m.x=x+.5;m.z=z+.5;m.y=y+1.1;m.vy=0}})}
+const qFestFree=()=>QFV.forEach(k=>{const m=qMob(k);if(m&&m.fh){m.home=m.fh.h;m.hr=m.fh.r;delete m.fh}});// villagers walk about again
 qDef({id:'fest',n:'Праздник',who:'straight',
  ask:'Ура! Ты помогла всем в Манглиси! 🥳 Давай устроим праздник! Все соберутся на улице, мы запустим салют 🎆 и скажем тебе спасибо. Придёшь?',
  go:'Встань в середине улицы — туда соберутся все жители. Приходи! 🎆',
@@ -468,5 +469,5 @@ qDef({id:'fest',n:'Праздник',who:'straight',
   a.t+=dt;a.fl=(a.fl||0)-dt;const o=qFwGroup(),[vx,vz]=qV(),h=qVH();qFwFly(o,dt);qFestGather(a);
   if(a.t<12.5&&a.fl<=0){a.fl=.6+rnd()*.5;const x=vx-10+rnd()*20,z=vz-6+rnd()*12;qFwAdd(o,x,h+1,z,0,0,0,0,'#ffe080',.5,0);const q=o.P[o.P.length-1];q.vy=13+rnd()*3;q.vx=(rnd()-.5)*2;q.vz=(rnd()-.5)*2;q.l=1+rnd()*.3;q.rocket=true;snd(500,.1);setTimeout(()=>snd(700,.1),80);setTimeout(()=>snd(900,.1),160)}
   if(a.ln<QFV.length&&a.t>=1+a.ln*2.4){const k=QFV[a.ln++],m=qMob(k);if(m)m.vy=6;say(QN[k]+': '+QFS[k])}
-  if(a.t>=15)qWin(this,'Праздник удался! 🎉 Все жители Манглиси говорят тебе спасибо. Теперь ты 🏅 Почётный житель Манглиси! Это звание будет в твоём журнале. Держи большой подарок!',[[60,20],[17,5],[eggId(10),1],[CAKE[0],3],[TOOL0+21,1]])},
+  if(a.t>=15){qFestFree();qWin(this,'Праздник удался! 🎉 Все жители Манглиси говорят тебе спасибо. Теперь ты 🏅 Почётный житель Манглиси! Это звание будет в твоём журнале. Держи большой подарок!',[[60,20],[17,5],[eggId(10),1],[CAKE[0],3],[TOOL0+21,1]])}},
  talk(a,vk){if(vk!=='straight')return false;if(a.st)return false;qSay(QN.straight,'Праздник будет в середине улицы 🎆 Приходи туда — все жители уже собираются!',[['Иду!',qBack]]);return true}});
