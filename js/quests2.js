@@ -316,10 +316,10 @@ function qMazeGen(){const G=Array.from({length:QMZ},()=>Array(QMZ).fill(1)),seen
   if(!nb.length){st.pop();continue}const[a,b]=nb[Math.floor(rnd()*nb.length)],x=cx+a,z=cz+b;seen[x+','+z]=1;G[2*z+1][2*x+1]=0;G[2*cz+1+b][2*cx+1+a]=0;st.push([x,z])}
  G[QMZ-1][2*ci+1]=0;G[0][2*ce+1]=0;return{G,ci,ce}}// G[row=z][col=x]: 1 wall; the entrance is in the south row, the exit in the north row
 function qMazeBuild(a){const[vx,vz]=qV();let best=null;
- for(let t=0;t<120;t++){const[cx,cz]=qSpot(vx,vz,40,62),x=cx-15,z=cz-15;let lo=99,hi=0,bad=0;
+ for(let t=0;t<240;t++){const[cx,cz]=qSpot(vx,vz,t<120?40:62,t<120?62:90),x=cx-15,z=cz-15;let lo=99,hi=0,bad=0;
   for(let i=0;i<QMZ;i+=3)for(let j=0;j<QMZ+1;j+=3){const y=qGround(x+i,z+j);if(y<=SEA)bad+=9;else{lo=Math.min(lo,y);hi=Math.max(hi,y)}}
-  const sc=hi-lo+bad+(qInVill(x-1,z-1,x+QMZ,z+QMZ+1)?99:0);if(!best||sc<best[0])best=[sc,x,z];if(sc<=2)break}
- const[,x0,z0]=best,g=qGround(x0+15,z0+15),{G,ci,ce}=qMazeGen();// level the plot once (and the row in front of the entrance): clear it, fill holes, grass on top
+  if(qInVill(x-1,z-1,x+QMZ,z+QMZ+1))continue;const sc=hi-lo+bad;if(!best||sc<best[0])best=[sc,x,z];if(sc<=2)break}
+ const[,x0,z0]=best||[0,vx+36,vz-15],g=Math.max(qGround(x0+15,z0+15),SEA+1),{G,ci,ce}=qMazeGen();// level the plot once (and the row in front of the entrance): clear it, fill holes, grass on top
  for(let i=0;i<QMZ;i++)for(let j=0;j<QMZ+1;j++){const x=x0+i,z=z0+j,t=qGround(x,z),top=qTop(x,z);for(let y=g+1;y<=Math.max(top,g+5);y++)put(x,y,z,0);for(let y=Math.max(t,0)+1;y<g;y++)put(x,y,z,2);put(x,g,z,1)}
  for(let j=0;j<QMZ;j++)for(let i=0;i<QMZ;i++)if(G[j][i])for(let y=g+1;y<=g+3;y++)put(x0+i,y,z0+j,i%2||j%2?6:7);// leaves, with log posts at the crossings
  a.o=[x0,z0,g];a.m=G.map(r=>r.join(''));a.en=[x0+2*ci+1,z0+QMZ];a.gm=[x0+2*ce+1,z0+1];a.b=1}
@@ -334,7 +334,7 @@ qDef({id:'maze',n:'Лабиринт',who:'curly',
  goal(a){if(a.st)return qWho('curly');if(qMzIn(a,Math.floor(p.x),Math.floor(p.z))&&p.y<a.o[2]+4)return{x:a.o[0]+15.5,z:a.o[1]+15.5,t:'🌲 Найди выход!',r:26,in:'🌲 Найди выход!'};return{x:a.en[0]+.5,z:a.en[1]+.5,t:'🌲 Вход в лабиринт'}},
  want:a=>a.st?'curly':null,
  tick(a){if(a.st){qObjDel('maze');return}qObj('maze0',[a.en[0],a.en[1]+1],'flag');
-  if(qMzIn(a,Math.floor(p.x),Math.floor(p.z))&&(fly||p.y>a.o[2]+3.6)){qMazeBack(a,'Нечестно! 😜');return}
+  if(qMzIn(a,Math.floor(p.x),Math.floor(p.z))&&p.y<a.o[2]+9&&(fly||p.y>a.o[2]+3.6)){qMazeBack(a,'Нечестно! 😜');return}
   qPickOne('maze1',[a.gm[0],a.gm[1],a.o[2]+1],'gift',()=>{a.st=1;qJingle();say('🎁 Ты прошла лабиринт! Неси подарок Нино');qJournal()},'#3a7ad8')},
  slow(a){if(a.st||qDist(a.o[0]+15,a.o[1]+15)>45)return;if(qMazeFix(a)>0)qMazeBack(a,'Нечестно! 😜 Ёлки ломать нельзя')},
  talk(a,vk){if(vk!=='curly'||!a.st)return false;qWin(this,'Ты прошла весь лабиринт! 🌲 Я знала, что ты не заблудишься. Держи подарок!',[[60,8],[eggId(6),1]]);return true}});
@@ -394,7 +394,7 @@ qDef({id:'treasure',n:'Клад Манглиси',who:'arshak',
  goal(a){if(a.st)return qWho('arshak');if(a.k<4)return{x:qV()[0]+.5,z:qV()[1]+.5,t:'🏡 Деревня Манглиси'};
   const[x,z]=a.c||(a.c=qArea(a.s,12));return{x:x+.5,z:z+.5,t:'💰 Где-то тут клад',r:16,in:qHot(qDist(a.s[0]+.5,a.s[1]+.5))+' Копай!'}},
  want:a=>a.st?'arshak':null,
- tick(a){if(a.st){qObjDel('treasure');return}if(a.k<4){const k=a.k;qPickOne('treasure'+k,a.p[k],'note',()=>{a.k++;snd(900,.1);if(a.k===4){a.sn=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const x=a.s[0]+i,z=a.s[1]+j,y=qGround(x,z);for(let d=0;d<3;d++)a.sn.push([x,y-d,z])}}
+ tick(a){if(a.st){qObjDel('treasure');return}if(a.k<4){const k=a.k;qPickOne('treasure'+k,a.p[k],'note',()=>{a.k++;snd(900,.1);if(a.k===4){a.sn=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const x=a.s[0]+i,z=a.s[1]+j,y=qGround(x,z);for(let d=0;d<3;d++){const t=get(x,y-d,z);if(y-d>0&&t&&t!==9)a.sn.push([x,y-d,z])}}}
     qSay('📜 Записка',a.k<4?'Записка дедушки Аршака:\nСледующая загадка. '+QTR[a.k]:'Последняя записка:\n'+qTrWords(a),[['Понятно!',qBack]]);qJournal()},'📜')}},
  slow(a){if(a.st||a.k<4||!a.sn)return;const c=a.sn.find(([x,y,z])=>!get(x,y,z));if(!c)return;
   a.st=1;const[x,y,z]=c;put(x,y,z,XB.chest);rebuildAt(x,z);const ch=newChest();[[15,3],[17,2],[60,10],[eggId(9),1]].forEach((v,i)=>ch[i]=v);CHESTS[x+','+y+','+z]=ch;qJingle();say('💰 Клад! Открой сундук, а потом расскажи дедушке Аршаку');qJournal()},

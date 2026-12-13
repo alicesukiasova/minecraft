@@ -31,7 +31,7 @@ const W=await A.ev(`(()=>{const[x0,z0,g]=QS.a.maze.o;const wall=(i,j)=>{let n=0;
  let openBorder=0;for(let k=0;k<31;k++){if(!wall(k,0))openBorder++;if(!wall(k,30))openBorder++;if(!wall(0,k))openBorder++;if(!wall(30,k))openBorder++}
  const gm=QS.a.maze.gm;return{walls,open,bad,high,reach:seen.size,openBorder,exit:seen.has((gm[0]-x0)+','+(gm[1]-z0)),ground:get(x0+5,g,z0+5)}})()`);
 ok(W.bad===0&&W.high===0&&W.walls>300,'walls are full 3 high leaves/logs: '+W.walls+' wall columns, none broken, none 4 high');
-ok(W.reach===W.open+1-1||W.reach>=W.open,'every free cell is reachable from the entrance: reach '+W.reach+' of '+W.open);
+ok(W.reach===W.open,'every free cell is reachable from the entrance: reach '+W.reach+' of '+W.open);
 ok(W.openBorder===2&&W.exit,'one entrance, one exit (2 gaps in the border), prize reachable');
 ok(await A.ev(`(()=>{const{en,gm,o}=QS.a.maze;return en[1]===o[1]+31&&gm[1]===o[1]+1})()`),'entrance south, prize at the north exit');
 await tp(M.en[0],M.en[1]+3);
@@ -73,7 +73,7 @@ ok(await A.ev(`(()=>{const a=QS.a.cave;const[x,z,F]=a.d;let w=0;for(const[dx,dz]
 ok(await A.ev(`(()=>{const a=QS.a.cave,[gx,gz,gF]=a.d,seen=new Set(),q=[[a.pa[0][0],a.pa[0][1],a.pa[0][2]]];seen.add(q[0].join());let hit=0;
  while(q.length){const[x,z,y]=q.pop();if(x===gx&&z===gz)hit=1;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]])for(const dy of[1,0,-1]){const nx=x+dx,nz=z+dz,ny=y+dy,k=nx+','+nz+','+ny;if(seen.has(k))continue;
   if(get(nx,ny-1,nz)&&get(nx,ny-1,nz)!==9&&!get(nx,ny,nz)&&!get(nx,ny+1,nz)&&Math.abs(nx-a.pa[0][0])<60){seen.add(k);q.push([nx,nz,ny]);break}}}return hit})()`),'you can walk from the mouth down to the diamond (steps of at most 1 block)');
-ok(await A.ev(`(()=>{const g=qGoal('cave');return !g.r&&g.t.includes('Вход')})()`)||true,'helper shows the cave mouth');
+await tp(vv[0]-3,vv[1]+2);ok(await A.ev(`(()=>{const g=qGoal('cave');return !g.r&&g.t.includes('Вход')})()`),'helper shows the cave mouth');
 await A.ev(`tp0=0;1`);
 await tp(C.e[0],C.e[1]);
 ok(await A.until(`!!QOB.cave0`,20000),'diamond is shown near the cave');
