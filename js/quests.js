@@ -44,6 +44,7 @@ function qObj(id,at,kind,txt){const o=QOB[id],key=at?kind+at.join(','):'';if(o&&
   g.userData.w=[-1,1].map(k=>{const w=new THREE.Group();w.position.set(0,.27,k*.1);qBox(w,.26,.03,.3,'#14141c',0,0,k*.15);g.add(w);return w});const ky=new THREE.Group();ky.position.set(.12,.05,0);qBox(ky,.05,.05,.05,'#f0c020',0,-.05,0);qBox(ky,.04,.14,.03,'#f0c020',0,-.14,0);g.add(ky);g.userData.key=ky}// a crow with a key in its beak
  else if(kind==='key'){qBox(g,.06,.06,.3,'#f0c020',0,.2,0);qBox(g,.2,.2,.04,'#f0c020',0,.2,.2);qBox(g,.12,.05,.05,'#f0c020',0,.2,-.1);qBox(g,.1,.05,.04,'#f0c020',0,.2,-.15)}
  else if(kind==='firefly'){spin=0;const sp=qGlow();sp.scale.set(.6,.6,1);g.add(sp);g.userData.sp=sp}// a glowing dot
+ else if(kind==='flower'){spin=0;const c=txt||'#ff4080';qBox(g,.04,.36,.04,'#3a8a2a',0,.18,0);qBox(g,.14,.03,.07,'#3a8a2a',.07,.14,0);[[.1,0],[-.1,0],[0,.1],[0,-.1]].forEach(([x,z])=>qBox(g,.11,.04,.11,c,x,.4,z));qBox(g,.1,.06,.1,c==='#f0d020'?'#8a5a10':'#f0d020',0,.42,0)}// a flower: stem, 4 petals, a middle
  else if(kind==='flag'){spin=0;qBox(g,.1,3,.1,'#e8e8e8',0,1.5,0);qBox(g,.9,.6,.05,'#e02020',.5,2.6,0)}
  else{const sp=qSpr(kind==='note'?txt:'⭐',kind==='note');sp.scale.set(.7,.7,1);sp.position.y=.45;g.add(sp);spin=0}// a star or a note
  g.position.set(at[0]+.5,b,at[1]+.5);scene.add(g);return QOB[id]={g,key,b,spin,t:rnd()*6}}

@@ -210,3 +210,97 @@ qDef({id:'spider',n:'Паук в подвале',who:'arshak',
  talk(a,vk){if(vk!=='arshak')return false;
   if(!a.st){qSay(QN.arshak,'Паук ещё в подвале 🕷 Вход — дырка в грядках у моего маленького домика. Возьми меч, внученька!',[['Иду!',qBack]]);return true}
   qWin(this,'Ай да молодец! Паука больше нет, картошка спасена 🥔 Держи рубиновый меч ⚔',[[TOOL0+20,1],[60,5]]);return true}});
+
+// ================= step 4: building quests (a bridge, a shed for Bella, a heart picture) and flowers =================
+const qSol=t=>t&&t!==9&&!NOSOL[t],qFreeB=t=>!t||NOSOL[t]&&t!==9;// solid to stand on / free to walk through (water is neither)
+// where you can stand at (x,z) near height y: 1 up, same or 1 down; floor solid, 2 free blocks above, no water
+function qStand(x,z,y){for(const yy of[y+1,y,y-1])if(qSol(get(x,yy-1,z))&&qFreeB(get(x,yy,z))&&qFreeB(get(x,yy+1,z)))return yy;return-1}
+
+// ---- 15: the bridge (arshak). A stream 2-6 wide is looked for near the village (it must be crossable along x); if there is none a channel is dug once
+function qWaterFind(){const[vx,vz]=qV(),C=[];
+ for(let x=vx-60;x<=vx+60;x+=2)for(let z=vz-60;z<=vz+60;z+=2){if(Math.abs(z-vz)<22&&Math.abs(x-vx)<36||qGround(x,z)!==-1)continue;
+  let l=x,r=x;while(x-l<8&&qGround(l-1,z)===-1)l--;while(r-x<8&&qGround(r+1,z)===-1)r++;const xl=l-1,xr=r+1,w=xr-xl-1;if(w<2||w>6||C.some(c=>c[2]===z&&c[0]===xl))continue;
+  let ok=Math.hypot(x-vx,z-vz)<66;for(let k=-2;k<=2&&ok;k++){const a=qGround(xl,z+k),b=qGround(xr,z+k);if(a<SEA||a>SEA+4||b<SEA||b>SEA+4)ok=0;for(let i=xl+1;i<xr&&ok;i++)if(qGround(i,z+k)!==-1)ok=0}
+  if(ok)C.push([xl,xr,z])}
+ return C.length?C[Math.floor(rnd()*C.length)]:null}
+function qWaterDig(){const[vx,vz]=qV();let best=null;
+ for(let t=0;t<60;t++){const[cx,cz]=qSpot(vx,vz,26,46);let lo=99,hi=0,bad=0;
+  for(let x=cx-3;x<=cx+3;x++)for(let z=cz-7;z<=cz+6;z++){const y=qGround(x,z);if(y<=SEA)bad+=9;else{lo=Math.min(lo,y);hi=Math.max(hi,y);for(let k=1;k<=3;k++)if(get(x,y+k,z))bad++}}
+  const sc=hi-lo+bad;if(!best||sc<best[0])best=[sc,cx,cz];if(sc<=1)break}
+ const[,cx,cz]=best,L=qGround(cx,cz);
+ for(let x=cx-3;x<=cx+3;x++)for(let z=cz-7;z<=cz+6;z++){const ch=Math.abs(x-cx)<=1,bank=Math.abs(x-cx)===2;if(!(ch||bank)||z<cz-6||z>cz+5)continue;
+  const top=qGround(x,z);for(let y=L+1;y<=Math.max(top,L+4);y++)put(x,y,z,0);// clear the space above
+  if(ch){put(x,L-2,z,2);put(x,L-1,z,9);put(x,L,z,9)}else{for(let y=Math.max(top,0)+1;y<L;y++)put(x,y,z,2);put(x,L,z,1)}}// water 2 deep; banks are grass at the same height
+ return[cx-2,cx+2,cz,L]}
+function qBridgeScan(a){const[xl,xr,z]=a.w,seen=new Map(),s=qStand(xl,z,a.fa[2]);if(s<0)return;let q=[[xl,z,s]],mx=xl;seen.set(xl+','+z,1);
+ while(q.length){const[x,zz,y]=q.pop();mx=Math.max(mx,x);if(x===xr){a.pr=xr-xl;return true}
+  for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=zz+dz,k=nx+','+nz;if(nx<xl||nx>xr||Math.abs(nz-z)>2||seen.has(k))continue;seen.set(k,1);const ny=qStand(nx,nz,y);if(ny>=0)q.push([nx,nz,ny])}}
+ a.pr=mx-xl;return false}
+qDef({id:'bridge',n:'Мост',who:'arshak',
+ ask:'За деревней течёт ручей 💧 А моста через него нет! Мне, старику, трудно ходить вокруг. Построй мост из блоков 🧱 от одного флажка до другого — я хочу ходить на ту сторону. Поможешь?',
+ go:'Ручей — между двух флажков 🚩 Сделай дорожку из блоков от одного берега до другого. Строй по одному блоку вперёд, пока не дойдёшь! Блоки бери из сумки 🧱',
+ start(a){let w=qWaterFind();
+  if(!w){w=qWaterDig().slice(0,3);a.b=1}// a.b: dug by us
+  a.w=w;a.fa=[w[0],w[2],qGround(w[0],w[2])+1];a.fb=[w[1],w[2],qGround(w[1],w[2])+1];a.pr=0},
+ log:a=>a.st?'Мост готов! Расскажи дедушке Аршаку ⭐':`Построй мост 🌉 через ручей: дорожка из блоков от флажка до флажка · готово ${Math.min(a.pr,a.w[1]-a.w[0]-1)} из ${a.w[1]-a.w[0]-1} клеток`,
+ goal:a=>a.st?qWho('arshak'):{x:(a.w[0]+a.w[1])/2+.5,z:a.w[2]+.5,t:'🌉 Ручей без моста'},
+ want:a=>a.st?'arshak':null,
+ tick(a){if(a.st){qObjDel('bridge');return}qObj('bridge0',a.fa,'flag');qObj('bridge1',a.fb,'flag')},
+ slow(a){if(a.st||qDist(a.w[0],a.w[2])>90)return;if(qBridgeScan(a)){a.st=1;qJingle();say('🌉 Мост готов! Расскажи дедушке Аршаку');qJournal()}},
+ talk(a,vk){if(vk!=='arshak')return false;
+  if(!a.st){qSay(QN.arshak,'Ручей без моста 💧 Построй дорожку из блоков от одного флажка до другого. Сможешь перейти и не замочить ноги — значит, мост готов!',[['Строю!',qBack]]);return true}
+  qWin(this,'Какой крепкий мост! 🌉 Теперь я хожу на ту сторону сухим. Ты настоящий строитель! Держи подарок.',[[60,8],[15,3]]);return true}});
+
+// ---- 35: a shed for Bella (arsen). A 5x5 plot near her pen: walls 2 high (a 1-block gap for the door is fine), a roof over it
+const qShed=a=>{const[x0,z0,g]=a.p,sol=(x,y,z)=>qSol(get(x,y,z));let w=0,r=0;
+ for(let i=0;i<5;i++)for(let j=0;j<5;j++){if((i%4===0||j%4===0)&&sol(x0+i,g+1,z0+j)&&sol(x0+i,g+2,z0+j))w++;if(sol(x0+i,g+3,z0+j)||sol(x0+i,g+4,z0+j))r++}return[w,r]};
+qDef({id:'shed',n:'Домик для Беллы',who:'arsen',
+ ask:'Зимой Белле холодно в загоне 🥶 Построй ей домик из блоков! Я отметил место четырьмя флажками 🚩 Нужны стены и крыша. Только оставь дырку для двери — Белла ведь не умеет открывать двери 🐐',
+ go:'Домик — внутри четырёх флажков 🚩 Он 5 на 5 блоков. Стены в 2 блока высотой, дверь — одна дырка в стене, и крыша сверху. Блоки бери из сумки 🧱',
+ start(a){const[px,pz]=qPen(qV());let best=null;
+  for(let t=0;t<60;t++){const[x,z]=qSpot(px,pz,12,34);let lo=99,hi=0,bad=0;for(let i=0;i<5;i++)for(let j=0;j<5;j++){const y=qGround(x+i,z+j);if(y<=SEA)bad+=9;else{lo=Math.min(lo,y);hi=Math.max(hi,y)}}
+   const sc=hi-lo+bad;if(!best||sc<best[0])best=[sc,x,z];if(sc===0)break}
+  const[,x,z]=best,g=qGround(x+2,z+2);// level the plot once: clear it, fill holes, grass on top
+  for(let i=0;i<5;i++)for(let j=0;j<5;j++){const t=qGround(x+i,z+j);for(let y=g+1;y<=Math.max(t,g+6);y++)put(x+i,y,z+j,0);for(let y=Math.max(t,0)+1;y<g;y++)put(x+i,y,z+j,2);put(x+i,g,z+j,1)}
+  a.p=[x,z,g];a.b=1;a.n=[0,0]},
+ log:a=>a.st?'Белла в домике! Расскажи Арсену ⭐':`Построй домик для Беллы 🏠 внутри 4 флажков: стены ${a.n[0]} из 16, крыша ${a.n[1]} из 25 (в стене оставь дырку-дверь)`,
+ goal:a=>a.st?qWho('arsen'):{x:a.p[0]+2.5,z:a.p[1]+2.5,t:'🏠 Место для домика Беллы'},
+ want:a=>a.st?'arsen':null,
+ tick(a){if(a.st){qObjDel('shed');return}const[x,z,g]=a.p;[[-1,-1],[5,-1],[-1,5],[5,5]].forEach(([i,j],k)=>qObj('shed'+k,[x+i,z+j,g+1],'flag'))},
+ slow(a){const[x,z,g]=a.p,b=qMob('bella');
+  if(!a.st&&qDist(x,z)<90){a.n=qShed(a);if(a.n[0]>=15&&a.n[1]>=20){a.st=1;qJingle();say('🏠 Домик готов! Белла уже идёт внутрь')}}
+  if(a.st&&b){b.home=[x+2.5,z+2.5];b.hr=1.2;b.fol=false;if(!a.in){a.in=1;b.x=x+2.5;b.z=z+2.5;b.y=g+1.2;b.vy=0;snd(520,.1);setTimeout(()=>snd(390,.15),150);say('🐐 Белла зашла в свой домик! Расскажи Арсену');qJournal()}}},
+ talk(a,vk){if(vk!=='arsen'||!a.st)return false;qWin(this,'Какой тёплый домик! 🏠 Белла сразу легла спать. Спасибо, строитель! Держи подарок.',[[60,6],[eggId(3),1]]);return true}});
+
+// ---- 27: the heart picture (straight, Mariam). 7x6 red blocks on the back wall of the green-roof two-storey house (any place on that wall)
+const QHEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'],QHN=27,qRC={},
+ qRed=t=>t>0&&(qRC[t]===undefined?qRC[t]=/^Красн/.test(nameOf(t)):qRC[t]);
+const qHeartPic=()=>QHEART.map(r=>[...r].map(c=>c==='X'?'🟥':'⬜').join('')).join('\n');
+function qHeartCount(){const[vx,vz]=qV(),h=qVH(),hx=vx-7,zw=vz+12;let best=0;
+ for(const z of[zw+1,zw])for(let ox=0;ox<=2;ox++)for(let oy=1;oy<=2;oy++){let n=0;QHEART.forEach((row,r)=>{for(let c=0;c<7;c++)if(row[c]==='X'&&qRed(get(hx+ox+c,h+oy+5-r,z)))n++});best=Math.max(best,n)}return best}
+qDef({id:'heart',n:'Картина',who:'straight',
+ ask:'Хочу картину на стене 🖼 Сложи сердечко из красных блоков ❤ Вот такое:\n'+qHeartPic()+'\nСтена — задняя, во дворе двухэтажного дома с зелёной крышей. Красные блоки я дам. Сложишь?',
+ go:'Вот сердечко ❤ (красные клетки — красные блоки):\n'+qHeartPic()+'\nСтавь блоки прямо у стены, во дворе дома с зелёной крышей. Между флажками 🚩 Можно в любом месте стены.',
+ start(a){a.n=0;for(let i=0;i<QHN;i++)giveOrDrop(97)},
+ log:a=>a.st?'Картина готова! Покажи Мариам ⭐':`Сердечко из красных блоков ❤ на стене: ${a.n} из ${QHN}`,
+ goal:a=>a.st?qWho('straight'):{x:qV()[0]-2.5,z:qV()[1]+13.5,t:'❤ Стена для картины'},
+ want:a=>a.st?'straight':null,
+ tick(a){if(a.st){qObjDel('heart');return}const[vx,vz]=qV(),h=qVH();qObj('heart0',[vx-9,vz+14,h+1],'flag');qObj('heart1',[vx+3,vz+14,h+1],'flag')},
+ slow(a){if(a.st||qDist(...qV())>90)return;a.n=qHeartCount();if(a.n>=QHN){a.st=1;qJingle();say('❤ Сердечко готово! Покажи Мариам');qJournal()}},
+ talk(a,vk){if(vk!=='straight')return false;
+  if(!a.st){qSay(QN.straight,'Сердечко из красных блоков ❤ на задней стене двухэтажного дома с зелёной крышей:\n'+qHeartPic(),[['Строю!',qBack]]);return true}
+  qWin(this,'Ах, какое красивое сердечко! ❤ Это самая лучшая картина на свете! Держи подарок.',[[17,2],[60,4]]);return true}});
+
+// ---- 33: eight different flowers around the village for Nino's mum (curly)
+const QFL=[['ромашка','🌼','#ffffff'],['мак','🌺','#e02020'],['василёк','🔵','#3a5ae0'],['колокольчик','🔔','#8a5ad8'],['тюльпан','🌷','#ff8a20'],['одуванчик','🌻','#f0d020'],['фиалка','🪻','#5a2aa8'],['роза','🌹','#e0307a']];
+qDef({id:'flowers',n:'Цветы',who:'curly',
+ ask:'У мамы скоро праздник, и я хочу собрать ей букет 💐 Нужно 8 РАЗНЫХ цветов: ромашка, мак, василёк, колокольчик, тюльпан, одуванчик, фиалка и роза. Они растут на холмах вокруг деревни — в разные стороны. Поможешь найти?',
+ go:'Цветы растут далеко от деревни, в разных сторонах. Помощник покажет, где искать ближайший. Просто подойди к цветку — и он твой 🌸',
+ start(a){const[vx,vz]=qV(),a0=rnd()*6.28;a.f=QFL.map((_,k)=>{for(let t=0;t<60;t++){const an=a0+k*.785+(rnd()-.5)*.5,r=20+rnd()*50,x=Math.floor(vx+Math.cos(an)*r),z=Math.floor(vz+Math.sin(an)*r);
+   if(Math.abs(z-vz)<20&&Math.abs(x-vx)<34||qGround(x,z)<SEA)continue;return[x,z,0]}const s=qSpot(vx,vz,24,60);return[s[0],s[1],0]});a.c=a.f.map(f=>qArea(f,10));a.n=0},
+ log:a=>a.st?'Все 8 цветов собраны! Отнеси букет Нино ⭐':`Собери 8 разных цветов 💐: ${a.n} из 8 · ещё: `+QFL.filter((f,k)=>!a.f[k][2]).map(f=>f[0]).join(', '),
+ goal(a){if(a.st)return qWho('curly');let b=-1,bd=1e9;a.f.forEach((f,k)=>{const d=qDist(a.c[k][0],a.c[k][1]);if(!f[2]&&d<bd){bd=d;b=k}});return{x:a.c[b][0]+.5,z:a.c[b][1]+.5,t:QFL[b][1]+' Где-то тут: '+QFL[b][0],r:14,in:'🌸 Ищи цветок '+QFL[b][0]+' здесь!'}},
+ want:a=>a.st?'curly':null,
+ tick(a){if(a.st){qObjDel('flowers');return}a.f.forEach((f,k)=>{if(!f[2])qPickOne('flowers'+k,[f[0],f[1]],'flower',()=>{f[2]=1;a.n++;snd(1000,.08);setTimeout(()=>snd(1400,.08),90);
+   if(a.n>=8){a.st=1;qJingle();say('💐 Все 8 цветов! Неси букет Нино')}else say(QFL[k][1]+' Ты нашла: '+QFL[k][0]+'! '+a.n+' из 8');qJournal()},QFL[k][2])})},
+ talk(a,vk){if(vk!=='curly'||!a.st)return false;qWin(this,'Какой букет! 💐 Ромашка, мак, василёк... Мама будет так рада! Спасибо! Держи подарок.',[[60,7],[CAKE[0],1]]);return true}});
