@@ -272,7 +272,7 @@ qDef({id:'bday',n:'День рождения Насти',who:'straight',
  ask:'Сегодня мой день рождения! 🎂 Друзья спрятали для меня 4 подарка, а я не могу их найти. Спроси подсказки у Арсена, дедушки Аршака, Алисы и козы Беллы — и принеси подарки мне!',
  go:'Ура! Начни с подсказок. Нажми на каждого друга 🎁',
  start(a){const[vx,vz]=qV(),h=qVH(),gx=vx-29+Math.floor(rnd()*12);a.p=[[...qFreeAt(vx+17,vz-8,h+6),0],[...qFreeAt(gx,vz-6,h+1),0],[...qFreeAt(vx+21,vz-11,h+1),0],[...qFreeAt(vx-5,vz-13,h+5),0]]},
- log:a=>{const n=a.p.filter(q=>q[3]===2).length,ask=QBD.filter((d,i)=>!a.p[i][3]).map(d=>({arsen:'Арсена',bald:'дедушки Аршака',curly:'Алиса',bella:'Беллы'})[d[0]]);
+ log:a=>{const n=a.p.filter(q=>q[3]===2).length,ask=QBD.filter((d,i)=>!a.p[i][3]).map(d=>({arsen:'Арсена',bald:'дедушки Аршака',curly:'Алисы',bella:'Беллы'})[d[0]]);
   return n<4?`Подарки для Насти 🎁: ${n} из 4 · `+(ask.length?'спроси подсказки у '+ask.join(', '):'ищи по подсказкам'):'Отнеси подарки Насте ⭐'},
  goal(a){if(a.p.every(q=>q[3]===2))return qWho('straight');const i=a.p.findIndex(q=>q[3]===0);if(i>=0)return i===3?(()=>{const b=qMob('bella');return b?{x:b.x,z:b.z,t:'🐐 Белла'}:qWho('arsen')})():qWho(QBD[i][0]);return qVill2('🎁 Подарки по подсказкам')},
  want:a=>a.p.every(q=>q[3]===2)?'straight':(QBD.find((d,i)=>!a.p[i][3])||[null])[0],
