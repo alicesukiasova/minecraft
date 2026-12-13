@@ -63,7 +63,8 @@ qDef({id:'echo',n:'Эхо',who:'arshak',
 
 // ================= step 3: Bella on the roof, a kitten in a tree, speed mail =================
 // ---- Bella climbed onto the flat roof of Arsen's white house (the roof is 5 blocks up, with a low rim) and cannot come down
-const qRoofAt=()=>{const[vx,vz]=qV();return qFreeAt(vx+17,vz-8,qVH()+6)};
+const qRoofAt=()=>{const[vx,vz]=qV(),y=qVH()+6;for(let r=0;r<4;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){const x=vx+17+a,z=vz-8+b;if(get(x,y-1,z)&&!get(x,y,z)&&!get(x,y+1,z))return[x,z,y]}
+ const x=vx+17,z=vz-8;return[x,z,qGround(x,z)+1]};// a free block on the roof (else the ground beside the house)
 qDef({id:'roof',n:'Белла на крыше',who:'arsen',
  ask:'Беда! Белла забралась на крышу моего дома 🏠 и боится спрыгнуть! Крыша высокая, а лестницы у меня нет. Построишь лесенку из блоков 🧱 и снимешь её оттуда?',
  go:'Белла на плоской крыше белого дома. Построй лесенку из блоков, залезь к ней и нажми на неё 🐐 Потом отведи её в загон!',
@@ -89,10 +90,11 @@ qDef({id:'roof',n:'Белла на крыше',who:'arsen',
 
 // ---- Nino's kitten Murka sits at the top of a tall tree that is grown (once, at start) 24-42 blocks from the village
 function qKitTree(a){const[vx,vz]=qV();let best=null;
- for(let t=0;t<60&&!best;t++){const s=qSpot(vx,vz,24,42),g=qGround(s[0],s[1]);if(g<=SEA)continue;let ok=1;
-  for(let dx=-2;dx<=2&&ok;dx++)for(let dz=-2;dz<=2&&ok;dz++){const y=qGround(s[0]+dx,s[1]+dz);if(y<=SEA||Math.abs(y-g)>1)ok=0;else for(let k=1;k<=12;k++)if(get(s[0]+dx,g+k,s[1]+dz))ok=0}
-  if(ok)best=[s[0],s[1],g]}
- if(!best){const s=qSpot(vx,vz,24,42);best=[s[0],s[1],qGround(...s)]}
+ const want=(r0,r1,slope,free)=>{for(let t=0;t<80&&!best;t++){const s=qSpot(vx,vz,r0,r1),g=qGround(s[0],s[1]);if(g<=SEA||g>H-16)continue;let ok=1;
+  for(let dx=-2;dx<=2&&ok;dx++)for(let dz=-2;dz<=2&&ok;dz++){const y=qGround(s[0]+dx,s[1]+dz);if(y<=SEA||Math.abs(y-g)>slope)ok=0;else if(free)for(let k=1;k<=12;k++)if(get(s[0]+dx,g+k,s[1]+dz))ok=0}
+  if(ok)best=[s[0],s[1],g]}};
+ [[24,42,1,1],[18,60,1,1],[18,60,2,0],[60,90,2,0]].forEach(w=>{if(!best)want(...w)});// wider and looser, but never water
+ if(!best){const g=qGround(vx+30,vz-30);best=[vx+30,vz-30,Math.max(g,SEA+1)]}
  const[x,z,g]=best;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let k=1;k<=12;k++)put(x+dx,g+k,z+dz,0);
  for(let k=1;k<=9;k++)put(x,g+k,z,7);// trunk 9 high
  for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(const k of[7,8])if(Math.abs(dx)+Math.abs(dz)<=3&&(dx||dz))put(x+dx,g+k,z+dz,6);
@@ -124,6 +126,6 @@ qDef({id:'mail',n:'Почта на скорость',who:'straight',
   if(Math.ceil(a.t)!==n&&(n===31||n===11)){snd(500,.12);say('⏱ Осталось '+(n-1)+' секунд!')}},
  talk(a,vk){if(vk==='straight'&&a.st){qWin(this,'Все три письма доставлены! Ты быстрая, как ветер 💨 Держи подарок!',[[60,6],[CAKE[0],1]]);return true}
   const i=a.r.indexOf(vk);if(i<0||a.st)return false;
-  if(a.g[i]){qSay(QN[vk],'Письмо от Мариам я уже получил(а), спасибо! Беги к другим ✉',[['Бегу!',qBack]]);return true}
+  if(a.g[i])return false;// already delivered: let this villager's other quests work
   a.g[i]=1;if(a.g.every(Boolean))a.st=1;snd(900,.1);qJournal();
   qSay(QN[vk],a.st?'Письмо от Мариам! Ой, как приятно ✉ Это было последнее — беги скорее к Мариам!':'Письмо от Мариам! Ой, как приятно ✉ Спасибо! Беги к следующему, время идёт ⏱',[['Бегу!',qBack]]);return true}});

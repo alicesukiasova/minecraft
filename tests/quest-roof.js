@@ -31,7 +31,7 @@ ok(await A.ev(`QS.a.roof.st===1&&qMob('bella').fol===true`),'Bella follows you')
 const pen=await A.ev(`qPen(QS.v)`);await tp(pen[0]-3,pen[1]);await A.ev(`(()=>{const b=qMob('bella');b.x=p.x+1.5;b.z=p.z;b.y=p.y;b.vy=0;return 1})()`);
 ok(await A.until(`QS.a.roof.st===2`,30000),'Bella is back at her pen');
 t=await tap('arsen');ok(await done('roof'),'roof done: '+t.slice(-50));await btn('Спасибо');
-ok(await A.ev(`qMob('bella').fol===false&&!qMob('bella').home||true`),'Bella not following any more');
+ok(await A.ev(`(()=>{const b=qMob('bella');return b.fol===false&&!!b.home&&b.hr===3})()`),'Bella not following any more, home = her pen');
 // ---- 22: the kitten
 await tp(vv[0]+10,vv[1]);
 await take('curly','Мурка');
@@ -44,7 +44,9 @@ await tp(kx+9,kz);ok(await A.until(`__sn>=2`,20000),'near the tree the kitten me
 ok(await A.ev(`QS.a.kitten.st===0&&!!QOB.kitten`),'kitten model is in the world, not picked up yet');
 await tp(kx+1,kz,ky+.1);ok(await A.until(`QS.a.kitten.st===1`,20000),'on the crown: the kitten jumps on your shoulder');
 ok(/Нино/.test(await log()),'journal: '+await log());
-await tp(vv[0]+10,vv[1]);t=await tap('curly');ok(await done('kitten'),'kitten done: '+t.slice(-45));await btn('Спасибо');
+// mail is active and its letter to Nino is delivered: Nino must still accept the kitten
+await A.ev(`QS.a.mail={st:0,r:['curly','arsen','bald'],g:[1,0,0],t:100};1`);
+await tp(vv[0]+10,vv[1]);t=await tap('curly');ok(await done('kitten')&&await A.ev(`!!QS.a.mail`),'kitten turn-in works while mail is active (letter to Nino already delivered)');await btn('Спасибо');await A.ev(`delete QS.a.mail;1`);
 // ---- 16: speed mail
 await tp(vv[0]+10,vv[1]);
 await take('straight','почтальон');
