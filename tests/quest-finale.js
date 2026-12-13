@@ -48,6 +48,7 @@ await tp(vv[0]-8,vv[1]-3);t=await tap('bald');ok(await done('king')&&/Подар
 // ---- the festival
 await A.ev(`tod=PER*.12;1`);
 ok(await A.ev(`qNext('straight')===QD.fest&&QD.fest.cant()===''`),'all done: the festival is open');
+await A.ev(`(()=>{const m=qMob('straight');m.x=QS.v[0]+26.5;m.z=QS.v[1]+.5;return 1})()`);// meet her away from the street middle, so the festival does not start at once
 t=await tap('straight');ok(/Праздник|салют/.test(t),'straight offers the festival: '+t.slice(0,60));await btn('Помогу');await btn('Иду');
 ok(await A.ev(`QS.a.fest&&QS.a.fest.st===0&&!!qGoal('fest')`)&&/улиц/.test(await log()),'invited, helper leads to the street: '+await log());
 await A.ev(`window.__sn=0;if(!window.__so){window.__so=snd;snd=(f,d)=>{__sn++;__so(f,d)}}window.__says=[];if(!window.__sy){window.__sy=say;say=s=>{__says.push(s);__sy(s)}}1`);

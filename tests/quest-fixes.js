@@ -24,7 +24,7 @@ const build=async(id,box)=>{await A.ev(`window.S0=Object.assign({},chunks);qStar
 const B={};
 B.maze=await build('maze','[a.o[0],a.o[1],a.o[0]+30,a.o[1]+31]');
 B.cellar=await build('spider','(()=>{const[x,z]=qCel();return[x-1,z-1,x+6,z+5]})()');
-ok(true===await A.ev(`(()=>{const[x0,z0,h]=qCel();return !get(x0+3,h-2,z0+2)&&get(x0+3,h-4,z0+2)===3})()`),'the cellar is really dug (air inside, stone floor)');
+ok(true===await A.ev(`(()=>{const[x0,z0,h]=qCel();return !get(x0+3,h-2,z0+2)&&!!get(x0+3,h-4,z0+2)})()`),'the cellar is really dug (air inside, a solid floor: stone, or the dirt that was there)');
 B.cave=await build('cave','(()=>{let X0=1e9,Z0=1e9,X1=-1e9,Z1=-1e9;a.pa.forEach(([x,z])=>{X0=Math.min(X0,x);Z0=Math.min(Z0,z);X1=Math.max(X1,x);Z1=Math.max(Z1,z)});return[X0,Z0,X1,Z1]})()');
 B.kitten=await build('kitten','[a.tr[0]-2,a.tr[1]-2,a.tr[0]+2,a.tr[1]+2]');
 B.shed=await build('shed','[a.p[0],a.p[1],a.p[0]+4,a.p[1]+4]');
@@ -89,7 +89,7 @@ ok(true===await A.ev(`QBYE.arshak.includes('новое дело')&&qGriddle.toSt
 ok(true===await A.ev(`(()=>{WS.tm=2;const a=QD.firefly.ask(),k=QD.king.go(),l=QD.firefly.log({st:0,n:0});WS.tm=0;const b=QD.firefly.ask();return a.includes('Настройки мира')&&k.includes('Настройки мира')&&l.includes('Настройки мира')&&b.includes('Сменить время')&&!/кроват/.test(a+b+k)})()`),'night tip: «Настройки мира» when time stands still, «Сменить время» otherwise');
 
 // ---- 10: the heart may be anywhere on the wall, also high up on the gable
-ok(true===await A.ev(`(()=>{const[vx,vz]=qV(),h=qVH(),hx=vx-7,z=vz+13,ox=-2,oy=6,P=[];QHEART.forEach((row,r)=>{for(let c=0;c<7;c++)if(row[c]==='X'){const x=hx+ox+c,y=h+oy+5-r;P.push([x,y,z,get(x,y,z)]);put(x,y,z,97)}});const n=qHeartCount();P.forEach(([x,y,z,t])=>put(x,y,z,t));return n===QHN})()`),'a heart high on the wall, to the left, is counted');
+{const hr=await A.ev(`(()=>{const[vx,vz]=qV(),h=qVH(),hx=vx-7,z=vz+13,ox=-2,oy=6,P=[];QHEART.forEach((row,r)=>{for(let c=0;c<7;c++)if(row[c]==='X'){const x=hx+ox+c,y=h+oy+5-r;P.push([x,y,z,get(x,y,z)]);put(x,y,z,97)}});const n=qHeartCount();P.forEach(([x,y,z,t])=>put(x,y,z,t));return[n,QHN,h,P.filter(q=>q[3]).length]})()`);ok(hr&&hr[0]===hr[1],'a heart high on the wall, to the left, is counted '+JSON.stringify(hr))}
 
 // ---- 11: a tap on Bella that is not the rescue gives her birthday hint
 await load(ALL.filter(i=>!['roof','shed','bday','heart','mail','fest','king'].includes(i)),{},false);
