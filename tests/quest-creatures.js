@@ -60,7 +60,7 @@ await take('curly','светлячк');
 ok(/ночью/.test(await log())&&await A.ev(`qGoal('firefly').r>0`),'day: the journal says they come at night: '+await log());
 await sleep(1500);ok(await A.ev(`!Object.keys(QOB).some(k=>k.startsWith('firefly'))`),'no fireflies by day');
 const m=await A.ev(`QS.a.firefly.m`);
-await A.ev(`tod=PER*.6;1`);await tp(m[0],m[1]);
+await A.ev(`tod=PER*.6;1`);await tp(m[0]+20,m[1]);// stand off the meadow, so a wandering firefly does not fly into you while they come out
 ok(await A.until(`Object.keys(QOB).filter(k=>/^firefly\\d/.test(k)).length>=5`,60000),'night: 5+ fireflies over the meadow');
 ok(await A.ev(`(()=>{const o=QOB.firefly0||QOB.firefly1||QOB.firefly2;return o.g.userData.sp.material.blending===THREE.AdditiveBlending&&o.ff&&Math.hypot(o.ff.x-QS.a.firefly.m[0],o.ff.z-QS.a.firefly.m[1])<14})()`),'they glow (additive) and stay near the meadow');
 ok(/0 из 5/.test(await log()),'night log: '+await log());
