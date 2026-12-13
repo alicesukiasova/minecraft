@@ -331,12 +331,12 @@ function qTalk(k,m){if(QS&&QS.a){const rank=id=>(qWants(QD[id],QS.a[id],k)?0:2)+
  const mine=qBusy(k);if(mine){qSay(who,'Как дела? '+mine.log(qA(mine.id)),[['Стараюсь!',qBack]]);return}
  qSay(who,QBYE[k],[['Пока!',qBack]])}
 // every frame: marks over heads, the quests' own work, the helper
-let qT2=0;
+let qT2=0;const QERR=new Set(),qErr=(id,e)=>{if(!QERR.has(id)){QERR.add(id);console.error('quest',id,e)}};// report a broken quest once, not every frame
 function qChain(dt){qGuide();if(!qGoat())return;
  for(const k in QN){const m=qMob(k);if(!m)continue;let ch=qOffer(k)?'!':'';for(const id in QS.a){if(qWants(QD[id],QS.a[id],k))ch='?'}qMark(m,ch)}
  for(const k in QOB){const o=QOB[k];o.t+=dt;if(o.spin)o.g.rotation.y+=dt*1.5;else o.g.position.y=o.b+Math.sin(o.t*2.5)*.08}
- if(qOpen)return;for(const id in QS.a){const q=QD[id];if(q.tick)try{q.tick(QS.a[id],dt)}catch(e){console.warn('quest',id,e)}}
- if((qT2-=dt)<=0){qT2=.5;for(const id in QS.a){const q=QD[id];if(q.slow)try{q.slow(QS.a[id])}catch(e){console.warn('quest',id,e)}}qJournal()}}
+ if(qOpen)return;for(const id in QS.a){const q=QD[id];if(q.tick)try{q.tick(QS.a[id],dt)}catch(e){qErr(id,e)}}
+ if((qT2-=dt)<=0){qT2=.5;for(const id in QS.a){const q=QD[id];if(q.slow)try{q.slow(QS.a[id])}catch(e){qErr(id,e)}}qJournal()}}
 
 // ================= the helper: an arrow at the top, a star on the minimap, a light pillar over the goal =================
 // the nearest Manglisi village, even far away (for the goat before it starts)
